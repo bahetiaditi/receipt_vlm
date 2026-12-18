@@ -25,6 +25,14 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.5",
 ]
+# GPU side (Kaggle, Modal). torch is not listed: use the image's CUDA build.
+# Exact versions: requirements-train.txt.
+train = [
+    "transformers>=5.27",
+    "peft>=0.22",
+    "bitsandbytes>=0.51",
+    "accelerate>=1.16",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -39,6 +47,8 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Kaggle drivers are shell-heavy one-liners; the logic they call is linted in src/.
+extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

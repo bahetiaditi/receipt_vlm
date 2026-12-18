@@ -2,7 +2,7 @@
 
 Fine-tuning a 2B open vision-language model with QLoRA on one free T4 to turn receipt photos into structured data, then shipping it as a validated, monitored service on GPU and CPU.
 
-**Status:** C1 of 31 (scaffold). No results yet. Every number in this README will come from a committed run.
+**Status:** C2 of 31 (first Kaggle run: 4-bit model load, visual-token accounting). No results yet. Every number in this README will come from a committed run.
 
 ## Thesis
 
@@ -36,5 +36,7 @@ pip install -e ".[dev]" --no-deps
 pytest
 python scripts/smoke_c01.py
 ```
+
+GPU work runs on Kaggle through `notebooks/kaggle_driver.ipynb` (see `notebooks/README.md`), which also installs `requirements-train.txt`: the GPU-side lock, without torch, because the Kaggle image's own CUDA build of torch is used.
 
 Tests run on synthetic receipts rendered in code, so a clean clone needs no data and no GPU. The package must be installed in editable mode (`-e`), because config paths resolve from the repository root.
