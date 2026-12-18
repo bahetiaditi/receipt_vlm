@@ -13,17 +13,11 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from rvlm.data.schema import field_name, iter_leaves
+from rvlm.data.schema import AMOUNT_FIELDS, field_name, iter_leaves
 from rvlm.validate.arith import Outcome, check_items, check_receipt, parse_amount, separator_style
 from rvlm.vision.tokens import VisionSpec, visual_tokens
 
-PRICE_FIELDS = {
-    "menu.unitprice", "menu.price", "menu.discountprice", "menu.itemsubtotal",
-    "menu.sub.unitprice", "menu.sub.price", "void_menu.price",
-    "sub_total.subtotal_price", "sub_total.discount_price", "sub_total.service_price",
-    "sub_total.othersvc_price", "sub_total.tax_price", "total.total_price",
-    "total.cashprice", "total.changeprice", "total.creditcardprice", "total.emoneyprice",
-}  # fmt: skip
+PRICE_FIELDS = AMOUNT_FIELDS  # kept as an alias for readers of C3's code
 PIXEL_UNIT = 32 * 32  # one Qwen3-VL visual token (patch 16 x merge 2, measured in C2)
 
 

@@ -1,6 +1,6 @@
 # REFERENCE — Receipt VLM (Project 4)
 
-Exported from the live reference doc; regenerate this file whenever the doc changes. Last export: 2026-12-19 (C3.1).
+Exported from the live reference doc; regenerate this file whenever the doc changes. Last export: 2026-12-19 (C4, second build).
 
 ## 0. How to use this document
 
@@ -107,7 +107,7 @@ A prediction is parsed with its format’s decoder, converted to the canonical o
 
 - **Field-level F1 (headline):** each leaf is a (path, value) pair, with menu items matched to ground truth by Hungarian assignment on name similarity. Micro-averaged over all fields; also reported per field group (menu, sub\_total, total).
 - **Normalised tree-edit-distance accuracy:** Donut’s CORD metric, so numbers compare with published work.
-- **Normalisation before matching:** strip surrounding whitespace and collapse internal runs; prices compared as digit strings (separators removed); names compared exactly after case-folding. A value that matches only under looser rules counts as wrong. Fixed in `rvlm.eval.normalise` and unit-tested.
+- **Normalisation before matching:** amounts compare as signed whole-unit integers (“28,000”, “28.000” and “Rp 28.000” agree; “-2,727” and “2,727” do not; trailing decimals are dropped); counts compare as integers (“1 x” equals “1”); all other fields compare as text after trimming, collapsing whitespace and case-folding. A value that does not parse as its type, including a label holding several amounts, falls back to the text rule. Line items pair with gold items only if their normalised names reach a difflib similarity of 0.5 (\`eval.item\_match\_min\_name\_sim\`). A value that matches only under looser rules counts as wrong. Fixed in C4 in `rvlm.eval.normalise` and unit-tested.
 - **Unparseable output** scores 0 on every field for that receipt and is counted separately as a parse failure.
 
 ### 3.4 Named failure modes
@@ -122,7 +122,7 @@ A prediction is parsed with its format’s decoder, converted to the canonical o
 
 ## 4. Datasets
 
-**CORD v2 is the main benchmark, SROIE a second simpler one, and about 50 self-collected Indian receipts an out-of-distribution test.** Split sizes below are from the dataset cards as remembered; C3 re-derives every number and amends this section.
+**CORD v2 is the main benchmark, SROIE a second simpler one, and about 50 self-collected Indian receipts an out-of-distribution test.** CORD figures below were measured in C3.1; SROIE’s are from its dataset card until its loader is built.
 
 | Dataset | Receipts (train / val / test) | Labels | Source | Role |
 | --- | --- | --- | --- | --- |
@@ -137,14 +137,40 @@ A prediction is parsed with its format’s decoder, converted to the canonical o
 - **Indian set:** test only. Used once, after all decisions are frozen.
 - Every split’s receipt IDs are committed to git before any model run.
 
-### 4.2 Data facts to establish in C3
+### 4.2 CORD v2 as measured (C3.1, `results/c03/eda.json`)
 
-- Exact field list and frequencies in CORD; how many receipts have nested sub-items (these break TOON’s table layout; Section 5.2).
-- Image size distribution, which sets the default `max_pixels` and the resolution sweep range.
-- Number formats: CORD prices use dots or commas as thousand separators; the normaliser must handle both.
-- Licences: confirm CORD’s and the chosen SROIE mirror’s terms before publishing adapters or derived data.
+Dataset revision `7f0115a4b758a71d6473b8d085751692da2fef98`, 800 / 100 / 100 receipts, 2.3 GB of parquet. All 1,000 labels canonicalise; splits are frozen in `splits/cord.json` (format 2, fingerprints over image bytes and raw labels).
 
-### 4.3 Building the Indian OOD set
+| Fact | Value | What it decides |
+| --- | --- | --- |
+| Fields present (share of receipts) | menu.price 99.7%, menu.nm 99.5%, total.total\_price 97.2%, menu.cnt 91.0%, subtotal 66.2%, cash 64.8%, change 62.0%, tax 44.5%, menu.unitprice 35.6%, menuqty\_cnt 28.3%, sub-item names 15.6%, card 15.1%, service 12.3%; 16 more fields under 8% | Per-field F1 groups (C4); rare fields will have noisy scores |
+| Line items per receipt | median 2, p90 5, max 22; 2,577 items in total | Output length and the TOON saving, which grows with item count (C5) |
+| Receipts with sub-items | 157 (15.7%), covering 224 items | TOON table layout breaks on these (C5) |
+| Receipts whose items share one key set, no sub-items | 791 (79.1%) | Share that fits TOON’s table layout as-is |
+| Fields missing on some items within a receipt | unitprice 176, cnt 67, discountprice 63 | Option A (pad) vs B (list) in C5 |
+| Amount formats | 7,319 amounts: mostly comma thousands, then dot; about 250 with both separators; 251 with dropped decimals; 102 negative; 16 with no digits | Normaliser rules (C4) |
+| Printed quantities | “1 x”, “2 x” style is common | Count normalisation (C4) |
+| Image size | median 1296×864 (1.12 MP); p10 0.50 MP; p90 9.4 MP; max 12.2 MP | Resolution sweep (C15) |
+| Visual tokens, uncapped | median 1,080; p90 9,216; max 11,844 | Why a pixel cap is required |
+| Sweep levels R1–R5 (max\_pixels) | 2,097,152 / 1,247,232 / 741,376 / 441,344 / 262,144, about 2,048 / 1,218 / 724 / 431 / 256 tokens; median tokens 1,080 / 1,080 / 672 / 400 / 247 | C15; R2 is the provisional training cap |
+| Labels repaired by canonicalisation | single item stored as dict 431, sub-item dict 132, one sub\_total stored as a list, 15 duplicate list values collapsed, 54 differing list values joined | Known label noise (4.3) |
+
+### 4.3 Label noise and the gold-rule audit
+
+**CORD’s own labels break the arithmetic rules often enough that rules must be tuned before they can flag model errors.** Fail rates among receipts where a rule applies:
+
+| Rule | Exact | 0.1% tolerance | 2% tolerance | Verdict for C17 |
+| --- | --- | --- | --- | --- |
+| cash − total = change | 4.5% | 4.3% | 4.3% | Under the 5% bar |
+| subtotal + charges − discount = total | 9.7% | 2.9% | 2.3% | Under the bar with a small tolerance: most failures are rounding to the nearest 100 |
+| count × unit price = price | 6.9% | 6.6% | 6.6% | Over the bar; tolerance does not help; needs investigation (unit price after discount is one candidate) |
+| items sum to subtotal | 10.3% | 9.7% | 9.4% | Over the bar; likely unlabelled discounts or tax-inclusive item prices |
+
+The 54 differing list values are mostly `sub_total.etc` holding several printed amounts, two-step values (subtotal before and after discount, total before and after rounding) and a few clear labelling errors (a quantity of “TRIPPLE CHEESE”). They are kept as joined strings, so targets stay faithful to the labels; the amount parser should treat a value holding several space-separated amounts as unparseable (C4), so it stops producing nonsense totals in the rule audit.
+
+These figures exist so that C17 sets rule tolerances from training-split evidence and the claim 4 numbers are not inflated by rules that fire on correct receipts.
+
+### 4.4 Building the Indian OOD set
 
 1. Photograph about 50 receipts with a phone, mixed lighting and angles, at least 4 shop types.
 2. Redact card digits, phone numbers and loyalty IDs before the images leave your phone. Store only redacted images.
@@ -662,7 +688,8 @@ Draft now, fill numbers only when measured. **Every bracketed placeholder is cur
 
 | Date | Commit | What happened |
 | --- | --- | --- |
-| 2026-12-19 | C3.1 (delivered, awaiting Mac run) | C3’s first real run (dataset revision 7f0115a4, 2.3 GB of parquet) failed its smoke check on one receipt: cord\_train\_0692 labels sub\_total as a list of two blocks. It also showed two design faults. (1) Some CORD leaves are the same value labelled twice; joining them produced amounts such as “49,636 49,636”, which parsed as 4,963,649,636 and created false gold-rule failures. (2) Splits were fingerprinted on our canonical label, so any schema fix would look like the data had changed. Fixes: dict groups given as lists are merged; identical list leaves collapse to one value (different ones are still joined and reported with their raw values); splits now fingerprint the raw ground-truth string (format version 2) and are refrozen once, with the reason recorded in the file; change printed as a negative number is compared by size; the EDA now reports gold-rule fail rates at relative tolerances 0, 0.1%, 0.5%, 1% and 2%, and lists list-leaf examples. Pinned in config: dataset revision, the proposed sweep levels (2,097,152 / 1,247,232 / 741,376 / 441,344 / 262,144 pixels) and a provisional max\_pixels of 1,247,232 (R2, about 1,218 tokens). First-run figures to be confirmed by the C3.1 run: image median 1296×864 and 1,080 visual tokens, p90 9,216 tokens uncapped; items per receipt median 2, max 22; 15.7% of receipts have sub-items; 79% have uniform line items; gold-rule fail rates at zero tolerance between 6% and 11%, above the 5% bar, many from rounding to the nearest 100. 581 tests pass, 1 skipped. |
+| 2026-12-19 | C4 (second build, awaiting Mac run) | Scorer: rvlm.eval.normalise (typed comparison keys for amounts, counts and text), rvlm.eval.score (Hungarian item pairing on name similarity with sub-items paired inside each item, TP/FP/FN per leaf, micro F1, F1 per group and per field, exact match, parse-failure rate) and rvlm.eval.ted (Zhang-Shasha tree edit distance with Donut’s costs, our own implementation, matching the zss package on 15 random receipt pairs). The amount parser now returns no value for a label holding several amounts and reads a trailing minus as negative. Field types moved into the schema module; scipy added for the assignment. Worst case scored in 0.75 s (22 items with sub-items). Smoke script checks gold against itself on all 1,000 receipts and six corruptions on validation with directions fixed in advance (separator swap and item shuffle keep F1 at 1; a dropped item lowers recall only; a hallucinated field lowers precision only; a misread value lowers both; a parse failure scores 0), and re-runs the gold-rule audit with the new parser. First Mac run (not committed) failed two of seven checks. Shuffling items changed F1 on one validation receipt: when two rows share a name, the tie-break compared other fields as raw text and ignored sub-items, so the assignment depended on order. The tie-break now uses the scorer’s typed normalisation and counts shared sub-item leaves; a test with two same-name rows that differ only in add-ons failed before this fix (F1 0.5) and passes after. The hallucination corruption overwrote an existing emoneyprice instead of adding a missing field, so recall also fell; it now adds a field the receipt lacks. Gold-rule fail rates with the new parser (exact / 0.1%): cash-change 4.1 / 3.9%, count × unit 6.9 / 6.6%, items to subtotal 10.2 / 9.6%, total 9.3 / 2.5%. Scoring takes 13.8 ms per receipt on the Mac. 618 tests pass, 2 skipped. |
+| 2026-12-19 | C3.1 (edb932e) | C3’s first real run (dataset revision 7f0115a4, 2.3 GB of parquet) failed its smoke check on one receipt: cord\_train\_0692 labels sub\_total as a list of two blocks. It also showed two design faults. (1) Some CORD leaves are the same value labelled twice; joining them produced amounts such as “49,636 49,636”, which parsed as 4,963,649,636 and created false gold-rule failures. (2) Splits were fingerprinted on our canonical label, so any schema fix would look like the data had changed. Fixes: dict groups given as lists are merged; identical list leaves collapse to one value (different ones are still joined and reported with their raw values); splits now fingerprint the raw ground-truth string (format version 2) and are refrozen once, with the reason recorded in the file; change printed as a negative number is compared by size; the EDA now reports gold-rule fail rates at relative tolerances 0, 0.1%, 0.5%, 1% and 2%, and lists list-leaf examples. Pinned in config: dataset revision, the proposed sweep levels (2,097,152 / 1,247,232 / 741,376 / 441,344 / 262,144 pixels) and a provisional max\_pixels of 1,247,232 (R2, about 1,218 tokens). C3.1 run passed: 1,000 receipts canonicalise with no errors, splits refrozen once. Figures (full set in Section 4.2): image median 1296×864 and 1,080 visual tokens, p90 9,216 tokens uncapped; items per receipt median 2, max 22; 15.7% of receipts have sub-items; 79% have uniform line items; gold-rule fail rates at zero tolerance between 4.5% and 10.3%; with 0.1% tolerance the total rule falls to 2.9%, because most of its failures are rounding to the nearest 100. 581 tests pass, 1 skipped. |
 | 2026-12-18 | C3 (85b156b) | CORD v2 loader reading the Hugging Face parquet files directly (pyarrow + huggingface-hub, no datasets library) at a pinned dataset revision; canonical schema module that turns raw gt\_parse into the canonical object and records every repair (single items stored as dicts, flat v1-style sub\_\* keys, list leaves, unknown keys); frozen splits file with per-receipt fingerprints over image bytes and canonical label; amount parser and the four arithmetic rules, which report which variant passed (plain or with sub-items; strict or tax-inclusive); EDA covering field coverage, item structure, number formats, image sizes, a proposed 5-level resolution sweep and a gold-label rule audit. Vision constants measured in C2 moved into config. SROIE loader moved out of C3 to just before F-SROIE (C18): no source and licence could be verified yet, and CORD is the main benchmark. CORD licence confirmed as CC BY 4.0. Also carries C2’s results/c02/env.json, the notebook’s pytest summary fix and a bf16\_native field. 575 tests pass, 1 skipped without transformers; a full dry run on 1,000 synthetic receipts laid out as CORD parquet passed. |
 | 2026-12-18 | C2 | Kaggle driver notebook; GPU-side lock `requirements-train.txt` (transformers 5.27.1, peft 0.22.0, bitsandbytes 0.51.0, accelerate 1.16.0) generated by `scripts/compile_train_lock.py`, which drops torch and its CUDA subtree so the Kaggle image’s own torch build is kept; `rvlm.vision.tokens` reproduces Qwen’s image resizing to count visual tokens without a model (checked against transformers’ own processor in the sandbox: 15 of 15 sizes match, including max\_pixels overrides); `rvlm.infer.load` loads Qwen3-VL-2B in 4-bit NF4 on GPU 0 and runs one greedy generation with token counts and latency; `rvlm.env` snapshots versions, GPU and disk. 532 tests pass on the Mac path (1 skipped without transformers). Finding: without a pixel cap a 4032×3024 phone photo costs about 11,800 visual tokens versus 182 for a small receipt, so `max_pixels` is a first-order cost lever. Kaggle run passed: token parity 18 of 18 against the real Qwen3-VL processor (patch 16, merge 2); 4-bit peak memory 1.66 GB; 109 tokens in 17.6 s with transformers generate. Zero-shot output invented its own schema, listed unit prices and sub-items as separate line items, and normalised amounts (275.550 became 275550): the format problem fine-tuning has to solve. Package conflicts reported by pip (numba needs numpy < 2.3, gradio 6.30 needs pillow < 13) do not affect this project yet; the gradio one must be resolved for the Space in C27. |
 | 2026-12-18 | C1 | Scaffold: `rvlm` package, strict typed config (unknown keys fail; values measured later are null and fail loudly through `require`), pre-registered decision thresholds locked by a test, synthetic receipt generator (arithmetically consistent CORD-like labels with non-uniform rows, sub-items, card payments and both thousands separators), smoke script. 320 tests pass on Python 3.12 and 3.13, and on the Mac (3.12.5) as commit adfdc88. Python floor raised to 3.12 because numpy 2.5 requires it; the Mac and Kaggle both qualify. The Project 2 LLM-provider port moved from C1 to C20, the first commit that calls a hosted LLM. |

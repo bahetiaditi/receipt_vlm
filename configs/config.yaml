@@ -67,6 +67,10 @@ training:
   seeds: [0, 1, 2]
 
 eval:
+  # Scoring rule fixed in C4 before any model output exists: a predicted line item
+  # pairs with a gold item only if their normalised names are at least this similar
+  # (difflib ratio); otherwise both count as unmatched.
+  item_match_min_name_sim: 0.5
   bootstrap_resamples: 1000
   ci_level: 0.95
   golden_set_size: 50

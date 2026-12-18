@@ -1,0 +1,136 @@
+{
+ "revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
+ "min_name_sim": 0.5,
+ "ms_per_receipt": 16.0,
+ "gold_vs_gold": {
+  "f1": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "tp": 13379,
+  "fp": 0,
+  "fn": 0,
+  "exact": 1.0,
+  "ted": 1.0
+ },
+ "corruptions_on_validation": {
+  "drop_last_item": {
+   "micro": {
+    "f1": 0.8037,
+    "precision": 1.0,
+    "recall": 0.6719,
+    "tp": 817,
+    "fp": 0,
+    "fn": 399
+   },
+   "exact_match_rate": 0.0,
+   "ted_accuracy": 0.6056,
+   "parse_failure_rate": 0.0
+  },
+  "misread_total": {
+   "micro": {
+    "f1": 0.9194,
+    "precision": 0.9194,
+    "recall": 0.9194,
+    "tp": 1118,
+    "fp": 98,
+    "fn": 98
+   },
+   "exact_match_rate": 0.02,
+   "ted_accuracy": 0.9875,
+   "parse_failure_rate": 0.0
+  },
+  "swap_separators": {
+   "micro": {
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 1216,
+    "fp": 0,
+    "fn": 0
+   },
+   "exact_match_rate": 1.0,
+   "ted_accuracy": 0.9583,
+   "parse_failure_rate": 0.0
+  },
+  "shuffle_items": {
+   "micro": {
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 1216,
+    "fp": 0,
+    "fn": 0
+   },
+   "exact_match_rate": 1.0,
+   "ted_accuracy": 0.8444,
+   "parse_failure_rate": 0.0
+  },
+  "add_hallucination": {
+   "micro": {
+    "f1": 0.9605,
+    "precision": 0.924,
+    "recall": 1.0,
+    "tp": 1216,
+    "fp": 100,
+    "fn": 0
+   },
+   "exact_match_rate": 0.0,
+   "ted_accuracy": 0.9108,
+   "parse_failure_rate": 0.0
+  },
+  "parse_failure": {
+   "micro": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1216
+   },
+   "exact_match_rate": 0.0,
+   "ted_accuracy": 0.0,
+   "parse_failure_rate": 1.0
+  }
+ },
+ "checks": {
+  "gold_vs_gold_perfect": true,
+  "separator_swap_keeps_f1": true,
+  "shuffle_keeps_f1": true,
+  "drop_lowers_recall_only": true,
+  "hallucination_lowers_precision_only": true,
+  "misread_lowers_both": true,
+  "parse_failure_zero": true
+ },
+ "gold_rule_audit": {
+  "0.0": {
+   "cash_minus_total_is_change": 0.041,
+   "item_cnt_x_unit": 0.0687,
+   "items_sum_to_subtotal": 0.1019,
+   "subtotal_plus_charges_is_total": 0.0927
+  },
+  "0.001": {
+   "cash_minus_total_is_change": 0.0392,
+   "item_cnt_x_unit": 0.0659,
+   "items_sum_to_subtotal": 0.0957,
+   "subtotal_plus_charges_is_total": 0.0247
+  },
+  "0.005": {
+   "cash_minus_total_is_change": 0.0392,
+   "item_cnt_x_unit": 0.0659,
+   "items_sum_to_subtotal": 0.0941,
+   "subtotal_plus_charges_is_total": 0.0216
+  },
+  "0.01": {
+   "cash_minus_total_is_change": 0.0392,
+   "item_cnt_x_unit": 0.0659,
+   "items_sum_to_subtotal": 0.0926,
+   "subtotal_plus_charges_is_total": 0.0216
+  },
+  "0.02": {
+   "cash_minus_total_is_change": 0.0392,
+   "item_cnt_x_unit": 0.0659,
+   "items_sum_to_subtotal": 0.0926,
+   "subtotal_plus_charges_is_total": 0.0185
+  }
+ }
+}

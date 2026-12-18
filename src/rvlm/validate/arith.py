@@ -16,13 +16,26 @@ _DECIMAL_TAIL = re.compile(r"[.,](\d{1,2})$")
 
 @dataclass(frozen=True)
 class Amount:
-    value: int | None  # whole currency units; None if no digits
+    value: int | None  # whole currency units; None if no digits or several amounts
     had_decimals: bool  # a trailing ,dd or .dd after another separator was dropped
     negative: bool
+    multiple: bool = False  # the text holds several amounts, e.g. "18,182 15,455"
+
+
+_AMOUNT_LIKE = re.compile(r"^\d{1,3}([.,]\d{3})+([.,]\d{1,2})?$|^\d{3,}([.,]\d{1,2})?$")
+
+
+def _several_amounts(s: str) -> bool:
+    """True when whitespace separates two or more tokens that each look like a whole
+    amount. CORD joins multi-valued labels with spaces ("18,182 15,455"); a single
+    amount printed with a space as thousands separator ("28 000") has short groups and
+    is not caught, because "28" alone does not look like an amount."""
+    tokens = [re.sub(r"[^\d.,]", "", t) for t in s.split()]
+    return sum(1 for t in tokens if t and _AMOUNT_LIKE.match(t)) >= 2
 
 
 def parse_amount(text: str) -> Amount:
-    """Parse a printed amount such as "28,000", "Rp 28.000", "-5.000" or "28,000.00".
+    """Parse a printed amount such as "28,000", "Rp 28.000", "-5.000", "1,400 -" or "28,000.00".
 
     Indonesian receipts use "." or "," as thousands separators and rarely print cents.
     A trailing 1-2 digit group is treated as decimals only when another separator
@@ -30,7 +43,10 @@ def parse_amount(text: str) -> Amount:
     than 28 rupiah. Decimals are dropped, and recorded, rather than guessed.
     """
     s = text.strip()
-    negative = s.startswith("-") or (s.startswith("(") and s.endswith(")"))
+    if _several_amounts(s):
+        return Amount(None, False, False, multiple=True)
+    # Leading minus, trailing minus ("1,400 -", printed by some POS systems) or brackets.
+    negative = s.startswith("-") or s.endswith("-") or (s.startswith("(") and s.endswith(")"))
     body = re.sub(r"[^\d.,]", "", s)
     had_decimals = False
     m = _DECIMAL_TAIL.search(body)

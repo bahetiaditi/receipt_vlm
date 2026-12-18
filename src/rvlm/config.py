@@ -134,6 +134,7 @@ class TrainingCfg(_Strict):
 
 
 class EvalCfg(_Strict):
+    item_match_min_name_sim: float = Field(ge=0, le=1)
     bootstrap_resamples: int = Field(gt=0)
     ci_level: float = Field(gt=0, lt=1)
     golden_set_size: int = Field(gt=0)

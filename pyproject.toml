@@ -20,6 +20,7 @@ dependencies = [
     "pyyaml>=6.0",
     "huggingface-hub>=2.4",  # dataset download (C3)
     "pyarrow>=18",           # parquet reading (C3)
+    "scipy>=1.13",           # Hungarian item matching (C4), bootstrap later
 ]
 
 [project.optional-dependencies]

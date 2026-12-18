@@ -33,6 +33,16 @@ TOTAL_FIELDS = (
     "total_price", "total_etc", "cashprice", "changeprice", "creditcardprice",
     "emoneyprice", "menutype_cnt", "menuqty_cnt",
 )  # fmt: skip
+# How each field is compared when scoring (REFERENCE 3.3): amounts as signed digit
+# strings, counts as integers, everything else as case-folded text.
+AMOUNT_FIELDS = frozenset({
+    "menu.unitprice", "menu.price", "menu.discountprice", "menu.itemsubtotal",
+    "menu.sub.unitprice", "menu.sub.price", "void_menu.price",
+    "sub_total.subtotal_price", "sub_total.discount_price", "sub_total.service_price",
+    "sub_total.othersvc_price", "sub_total.tax_price", "total.total_price",
+    "total.cashprice", "total.changeprice", "total.creditcardprice", "total.emoneyprice",
+})  # fmt: skip
+COUNT_FIELDS = frozenset({"menu.cnt", "menu.sub.cnt", "total.menuqty_cnt", "total.menutype_cnt"})
 LIST_GROUPS = ("menu", "void_menu")
 DICT_GROUPS = {"sub_total": SUB_TOTAL_FIELDS, "total": TOTAL_FIELDS}
 GROUP_ORDER = ("menu", "void_menu", "sub_total", "total")
