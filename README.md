@@ -2,7 +2,7 @@
 
 Fine-tuning a 2B open vision-language model with QLoRA on one free T4 to turn receipt photos into structured data, then shipping it as a validated, monitored service on GPU and CPU.
 
-**Status:** C4 of 31 (scorer: normalisation, item pairing, field F1, tree-edit-distance accuracy). No model results yet. Every number in this README will come from a committed run.
+**Status:** C5 of 31 (JSON and TOON codecs, token accounting with the Qwen tokenizer). No model results yet. Every number in this README will come from a committed run.
 
 ## Thesis
 

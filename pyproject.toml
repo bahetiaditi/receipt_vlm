@@ -21,6 +21,8 @@ dependencies = [
     "huggingface-hub>=2.4",  # dataset download (C3)
     "pyarrow>=18",           # parquet reading (C3)
     "scipy>=1.13",           # Hungarian item matching (C4), bootstrap later
+    "toon-format>=1.2",      # official TOON encoder/decoder, spec v4.4 (C5)
+    "tokenizers>=0.23,<0.24",  # Qwen tokenizer counts without torch (C5); <0.24 for transformers 5.27
 ]
 
 [project.optional-dependencies]

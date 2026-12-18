@@ -31,7 +31,7 @@ regex==2026.12.10         # via transformers
 rich==15.0.0              # via typer
 safetensors==0.8.0        # via accelerate, peft, transformers
 shellingham==1.5.4        # via typer
-tokenizers==0.23.3        # via transformers
+tokenizers==0.23.3        # via transformers, -c requirements.txt
 tomlkit==0.15.3           # via kernels
 tqdm==4.70.2              # via huggingface-hub, peft, transformers, -c requirements.txt
 transformers==5.27.1      # via peft, -r top-level

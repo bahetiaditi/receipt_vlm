@@ -1,4 +1,4 @@
-# Pinned lock for receipt_vlm (C4). Resolved on Python 3.12; verified on 3.13 (Kaggle). numpy 2.5 needs Python >= 3.12.
+# Pinned lock for receipt_vlm (C5). Resolved on Python 3.12; verified on 3.13 (Kaggle). numpy 2.5 needs Python >= 3.12.
 # Install: pip install -r requirements.txt && pip install -e ".[dev]" --no-deps
 # GPU-side packages: requirements-train.txt (C2). Serving and OCR packages arrive in C8 and C22.
 annotated-types==0.8.0
@@ -25,6 +25,8 @@ pytest==9.2.0
 PyYAML==6.0.5
 ruff==0.17.8
 scipy==1.18.1
+tokenizers==0.23.3
+toon-format==1.2.0
 tqdm==4.70.2
 truststore==0.10.5
 typing-inspection==0.4.5

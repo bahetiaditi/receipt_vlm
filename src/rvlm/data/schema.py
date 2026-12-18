@@ -81,6 +81,30 @@ def _leaf(value, path: str, repairs: list[Repair]) -> str:
     raise SchemaError(f"unsupported leaf at {path}: {type(value).__name__}")
 
 
+def _non_empty(items: list[dict], path: str, repairs: list[Repair]) -> list[dict]:
+    """Drop items left with no fields (all empty or null) and report them."""
+    kept = [it for it in items if it]
+    if len(kept) != len(items):
+        repairs.append(Repair("empty_item_dropped", path))
+    return kept
+
+
+def _put(out: dict, key: str, value, path: str, repairs: list[Repair]) -> None:
+    """Store a leaf unless it is empty or null.
+
+    An empty field carries no information, and keeping none is what makes TOON's
+    padding lossless (C5: the decoder drops "" cells). Null leaves only come from
+    model output ("cnt": null) and mean the same as an absent field."""
+    if value is None:
+        repairs.append(Repair("null_leaf_dropped", path))
+        return
+    text = _leaf(value, path, repairs)
+    if text == "":
+        repairs.append(Repair("empty_leaf_dropped", path))
+        return
+    out[key] = text
+
+
 def _as_list(value, path: str, repairs: list[Repair]) -> list:
     if isinstance(value, list):
         return value
@@ -101,7 +125,7 @@ def _canon_sub_item(raw: dict, path: str, repairs: list[Repair]) -> dict:
     for k, v in raw.items():
         if k not in SUB_ITEM_FIELDS:
             repairs.append(Repair("unknown_key", f"{path}.{k}"))
-        out[k] = _leaf(v, f"{path}.{k}", repairs)
+        _put(out, k, v, f"{path}.{k}", repairs)
     return _ordered(out, SUB_ITEM_FIELDS)
 
 
@@ -115,14 +139,15 @@ def _canon_item(raw: dict, path: str, repairs: list[Repair]) -> dict:
     for k, v in raw.items():
         p = f"{path}.{k}"
         if k == "sub":
-            subs = [_canon_sub_item(s, f"{p}[{i}]", repairs) for i, s in
-                    enumerate(_as_list(v, p, repairs))]  # fmt: skip
+            subs = _non_empty(
+                [_canon_sub_item(s, f"{p}[{i}]", repairs) for i, s in
+                 enumerate(_as_list(v, p, repairs))], p, repairs)  # fmt: skip
             if subs:
                 out["sub"] = subs
             continue
         if k not in ITEM_FIELDS:
             repairs.append(Repair("unknown_key", p))
-        out[k] = _leaf(v, p, repairs)
+        _put(out, k, v, p, repairs)
     if flat:
         repairs.append(Repair("flat_sub_keys", path))
         if "sub" in out:
@@ -137,7 +162,9 @@ def _canon_item(raw: dict, path: str, repairs: list[Repair]) -> dict:
                 if i < len(vals):
                     entry[k] = vals[i]
             subs.append(_canon_sub_item(entry, f"{path}.sub[{i}]", repairs))
-        out["sub"] = subs
+        subs = _non_empty(subs, f"{path}.sub", repairs)
+        if subs:
+            out["sub"] = subs
     return _ordered(out, ITEM_FIELDS)
 
 
@@ -169,8 +196,9 @@ def canonicalize(gt_parse: dict) -> tuple[dict, list[Repair]]:
     out: dict = {}
     for group, value in gt_parse.items():
         if group in LIST_GROUPS:
-            items = [_canon_item(it, f"{group}[{i}]", repairs) for i, it in
-                     enumerate(_as_list(value, group, repairs))]  # fmt: skip
+            items = _non_empty(
+                [_canon_item(it, f"{group}[{i}]", repairs) for i, it in
+                 enumerate(_as_list(value, group, repairs))], group, repairs)  # fmt: skip
             if items:
                 out[group] = items
         elif group in DICT_GROUPS:
@@ -179,7 +207,7 @@ def canonicalize(gt_parse: dict) -> tuple[dict, list[Repair]]:
             for k, v in value.items():
                 if k not in DICT_GROUPS[group]:
                     repairs.append(Repair("unknown_key", f"{group}.{k}"))
-                fields[k] = _leaf(v, f"{group}.{k}", repairs)
+                _put(fields, k, v, f"{group}.{k}", repairs)
             if fields:
                 out[group] = _ordered(fields, DICT_GROUPS[group])
         else:
