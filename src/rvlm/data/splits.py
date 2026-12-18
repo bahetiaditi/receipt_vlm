@@ -1,8 +1,11 @@
 """Frozen splits: receipt IDs per split, with content fingerprints, committed to git.
 
-The fingerprint covers the image bytes and the canonical label, so a silent change
-upstream (a relabelled receipt, a re-encoded image) or in our canonicalisation is
-caught the next time the splits are verified, instead of quietly moving the numbers.
+The fingerprint covers the image bytes and the dataset's *raw* ground-truth string, so
+a silent change upstream (a relabelled receipt, a re-encoded image) is caught the next
+time the splits are verified. It deliberately does not cover our canonical label:
+improving canonicalisation is a code change, tracked by tests and git, and must not
+look like the data changed (C3.1 learned this when a schema fix would have "changed"
+a frozen receipt).
 """
 
 from __future__ import annotations
@@ -11,21 +14,23 @@ import hashlib
 import json
 from pathlib import Path
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2  # v1 (C3) fingerprinted the canonical label; v2 the raw ground truth
 
 
-def fingerprint(image_bytes: bytes, label: dict) -> str:
+def fingerprint(image_bytes: bytes, raw_ground_truth: str) -> str:
     h = hashlib.sha256()
     h.update(hashlib.sha256(image_bytes).digest())
-    h.update(json.dumps(label, sort_keys=False, ensure_ascii=False).encode("utf-8"))
+    h.update(raw_ground_truth.encode("utf-8"))
     return h.hexdigest()[:16]
 
 
 def build(dataset: str, revision: str, records) -> dict:
-    """records: iterable with receipt_id, split, image_bytes, label."""
+    """records: iterable with receipt_id, split, image_bytes, raw_gt."""
     splits: dict[str, dict[str, str]] = {}
     for r in records:
-        splits.setdefault(r.split, {})[r.receipt_id] = fingerprint(r.image_bytes, r.label)
+        if not r.raw_gt:
+            raise ValueError(f"{r.receipt_id}: no raw ground truth to fingerprint")
+        splits.setdefault(r.split, {})[r.receipt_id] = fingerprint(r.image_bytes, r.raw_gt)
     return {
         "format_version": FORMAT_VERSION,
         "dataset": dataset,
@@ -47,6 +52,9 @@ def read(path: Path) -> dict:
 def diff(frozen: dict, current: dict) -> list[str]:
     """Human-readable differences; empty means the data matches the frozen splits."""
     problems = []
+    if frozen.get("format_version") != current.get("format_version"):
+        return [f"format_version: frozen {frozen.get('format_version')} vs current "
+                f"{current.get('format_version')} (refreeze needed)"]  # fmt: skip
     for key in ("dataset", "revision"):
         if frozen[key] != current[key]:
             problems.append(f"{key}: frozen {frozen[key]!r} vs current {current[key]!r}")

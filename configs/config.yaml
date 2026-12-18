@@ -14,7 +14,7 @@ paths:
 data:
   cord:
     hf_id: naver-clova-ix/cord-v2   # CC BY 4.0 (github.com/clovaai/cord)
-    revision: null        # dataset commit SHA; set from C3's first run, then pinned
+    revision: 7f0115a4b758a71d6473b8d085751692da2fef98   # pinned from C3's first run
     splits_file: splits/cord.json   # frozen ids + fingerprints, committed
   sroie:
     hf_id: null           # chosen when the SROIE loader is built (before F-SROIE, C18)
@@ -37,8 +37,11 @@ vision:
   merge_size: 2
   min_pixels: 65536
   default_max_pixels: 16777216
-  max_pixels: null        # training/serving cap; provisional value from C3, final in C15
-  sweep_levels: []        # set from C3's EDA: five max_pixels levels R1 (highest) to R5
+  # Provisional training/serving cap = R2 (~1,218 tokens): keeps the median CORD image
+  # (1,080 tokens) at native resolution. Final level chosen in C15.
+  max_pixels: 1247232
+  # From C3's EDA: R1 keeps 90% of images native up to 2,048 tokens; span 8x.
+  sweep_levels: [2097152, 1247232, 741376, 441344, 262144]
   sweep_coverage_quantile: 0.9   # R1 keeps this share of images at native resolution...
   sweep_max_tokens: 2048         # ...unless that exceeds this many visual tokens
   sweep_span: 8.0                # R1 / R5
@@ -91,3 +94,4 @@ decision_rules:
 rules:
   tolerance: null         # set in C17 on validation predictions
   max_gold_failure_rate: 0.05   # a rule failing more gold labels than this is loosened or dropped
+  audit_tolerances: [0.0, 0.001, 0.005, 0.01, 0.02]   # relative; C3.1 EDA reports fail rates at each

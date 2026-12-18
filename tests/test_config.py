@@ -89,8 +89,8 @@ def test_decision_rules_are_locked():
 
 def test_unmeasured_settings_fail_loudly():
     cfg = load_config()
-    with pytest.raises(MissingSettingError, match="C3"):
-        require(cfg.vision.max_pixels, "vision.max_pixels", "C3")
+    with pytest.raises(MissingSettingError, match="C17"):
+        require(cfg.rules.tolerance, "rules.tolerance", "C17")
     with pytest.raises(MissingSettingError, match="C5"):
         require(cfg.formats.toon_delimiter, "formats.toon_delimiter", "C5")
     assert require(cfg.training.lora_r, "training.lora_r", "C1") == 16
@@ -100,3 +100,11 @@ def test_paths_resolve_inside_repo():
     cfg = load_config()
     results = cfg.resolve(cfg.paths.results_dir)
     assert results.parent == DEFAULT_CONFIG.parent.parent
+
+
+def test_values_measured_in_c3_are_pinned():
+    cfg = load_config()
+    assert cfg.data.cord.revision == "7f0115a4b758a71d6473b8d085751692da2fef98"
+    assert cfg.vision.max_pixels in cfg.vision.sweep_levels
+    assert cfg.vision.spec().max_pixels == cfg.vision.max_pixels
+    assert cfg.vision.spec(cfg.vision.default_max_pixels).max_pixels == 16777216

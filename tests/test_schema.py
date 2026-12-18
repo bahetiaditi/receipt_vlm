@@ -36,6 +36,31 @@ def test_list_leaf_is_joined_and_reported():
     canon, repairs = canonicalize({"menu": [{"nm": ["ICED", "LATTE"], "price": "1"}]})
     assert canon["menu"][0]["nm"] == "ICED LATTE"
     assert kinds(repairs) == ["list_leaf_joined"]
+    assert repairs[0].raw == '["ICED", "LATTE"]'
+
+
+def test_identical_list_leaf_collapses_instead_of_joining():
+    # Seen in CORD: the same subtotal labelled twice; joining gave "49,636 49,636".
+    canon, repairs = canonicalize({"sub_total": {"subtotal_price": ["49,636", " 49,636"]}})
+    assert canon["sub_total"]["subtotal_price"] == "49,636"
+    assert kinds(repairs) == ["list_leaf_deduped"]
+
+
+def test_dict_group_given_as_list_is_merged():
+    # Seen once in CORD train (cord_train_0692): sub_total as a list of blocks.
+    raw = {"sub_total": [{"subtotal_price": "10,000"}, {"tax_price": "1,000"}]}
+    canon, repairs = canonicalize(raw)
+    assert canon["sub_total"] == {"subtotal_price": "10,000", "tax_price": "1,000"}
+    assert kinds(repairs) == ["list_group_merged"]
+
+
+def test_merged_group_with_repeated_key_goes_through_list_leaf_rules():
+    same = {"sub_total": [{"subtotal_price": "10,000"}, {"subtotal_price": "10,000"}]}
+    canon, repairs = canonicalize(same)
+    assert canon["sub_total"]["subtotal_price"] == "10,000"
+    assert kinds(repairs) == ["list_group_merged", "list_leaf_deduped"]
+    diff = {"sub_total": [{"etc": "A"}, {"etc": "B"}]}
+    assert canonicalize(diff)[0]["sub_total"]["etc"] == "A B"
 
 
 def test_key_order_is_canonical_and_whitespace_stripped():

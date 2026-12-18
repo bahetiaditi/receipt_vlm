@@ -1,135 +1,558 @@
 {
- "receipts": 999,
+ "receipts": 1000,
  "by_split": {
-  "train": 799,
+  "train": 800,
   "validation": 100,
   "test": 100
  },
- "canonicalize_errors": [
-  {
-   "id": "cord_train_0692",
-   "error": "sub_total must be a dict, got list"
-  }
- ],
+ "canonicalize_errors": [],
  "repairs": {
   "by_kind": {
-   "dict_to_list": 563,
-   "list_leaf_joined": 68
+   "dict_to_list": 564,
+   "list_leaf_joined": 54,
+   "list_leaf_deduped": 15,
+   "list_group_merged": 1
   },
   "by_kind_and_field": {
    "dict_to_list:menu.sub": 132,
-   "dict_to_list:menu": 430,
+   "dict_to_list:menu": 431,
    "list_leaf_joined:sub_total.etc": 31,
-   "list_leaf_joined:sub_total.subtotal_price": 8,
-   "list_leaf_joined:sub_total.discount_price": 1,
+   "list_leaf_deduped:sub_total.subtotal_price": 7,
+   "list_leaf_deduped:sub_total.discount_price": 1,
    "list_leaf_joined:total.total_price": 1,
    "list_leaf_joined:menu.discountprice": 4,
-   "list_leaf_joined:sub_total.tax_price": 6,
-   "list_leaf_joined:total.cashprice": 8,
+   "list_leaf_joined:sub_total.tax_price": 5,
+   "list_leaf_joined:total.cashprice": 2,
+   "list_leaf_deduped:total.cashprice": 6,
    "dict_to_list:void_menu": 1,
    "list_leaf_joined:menu.nm": 4,
    "list_leaf_joined:sub_total.othersvc_price": 1,
+   "list_leaf_deduped:sub_total.tax_price": 1,
    "list_leaf_joined:total.changeprice": 1,
    "list_leaf_joined:menu.cnt": 1,
+   "list_leaf_joined:sub_total.subtotal_price": 2,
+   "list_group_merged:sub_total": 1,
    "list_leaf_joined:menu.num": 1,
    "list_leaf_joined:total.creditcardprice": 1
-  }
+  },
+  "examples": [
+   {
+    "id": "cord_train_0019",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"1,213,000\", \"60,000\", \"70,000\"]"
+   },
+   {
+    "id": "cord_train_0056",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"49.636\", \"49.636\"]"
+   },
+   {
+    "id": "cord_train_0088",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.discount_price",
+    "raw": "[\"0\", \"0\"]"
+   },
+   {
+    "id": "cord_train_0103",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"797,000\", \"83,000\", \"60,000\"]"
+   },
+   {
+    "id": "cord_train_0124",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"757,000\", \"100,000\", \"80,000\"]"
+   },
+   {
+    "id": "cord_train_0135",
+    "kind": "list_leaf_joined",
+    "path": "total.total_price",
+    "raw": "[\"55,834\", \"55,800\"]"
+   },
+   {
+    "id": "cord_train_0149",
+    "kind": "list_leaf_joined",
+    "path": "menu[1].discountprice",
+    "raw": "[\"1,400 -\", \"1,260-\"]"
+   },
+   {
+    "id": "cord_train_0149",
+    "kind": "list_leaf_joined",
+    "path": "menu[5].discountprice",
+    "raw": "[\"1,400 -\", \"790-\"]"
+   },
+   {
+    "id": "cord_train_0150",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"20,000\", \"20,000\"]"
+   },
+   {
+    "id": "cord_train_0191",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.tax_price",
+    "raw": "[\"30.273 200\", \"3.027\"]"
+   },
+   {
+    "id": "cord_train_0197",
+    "kind": "list_leaf_joined",
+    "path": "total.cashprice",
+    "raw": "[\"74,000\", \"100,000\"]"
+   },
+   {
+    "id": "cord_train_0232",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"40,000\", \"522,000\"]"
+   },
+   {
+    "id": "cord_train_0235",
+    "kind": "list_leaf_joined",
+    "path": "menu[3].discountprice",
+    "raw": "[\"8,600 -\", \"3,120-\"]"
+   },
+   {
+    "id": "cord_train_0239",
+    "kind": "list_leaf_deduped",
+    "path": "total.cashprice",
+    "raw": "[\"100,000\", \"100,000\"]"
+   },
+   {
+    "id": "cord_train_0253",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"0\", \"0\", \"2\"]"
+   },
+   {
+    "id": "cord_train_0264",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"39,000\", \"293,000\"]"
+   },
+   {
+    "id": "cord_train_0266",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"959,000\", \"86,000\", \"20,000\"]"
+   },
+   {
+    "id": "cord_train_0288",
+    "kind": "list_leaf_joined",
+    "path": "menu[0].nm",
+    "raw": "[\"-\", \"Gyro Platter Large\"]"
+   },
+   {
+    "id": "cord_train_0297",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.othersvc_price",
+    "raw": "[\"27,300\", \"0\"]"
+   },
+   {
+    "id": "cord_train_0297",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.tax_price",
+    "raw": "[\"0\", \"0\"]"
+   },
+   {
+    "id": "cord_train_0321",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"275,000\", \"1,095,000\", \"0\", \"120,000\"]"
+   },
+   {
+    "id": "cord_train_0327",
+    "kind": "list_leaf_joined",
+    "path": "menu[0].nm",
+    "raw": "[\"1\", \"MIE UP BSR C\"]"
+   },
+   {
+    "id": "cord_train_0351",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"31,363\", \"31,363\"]"
+   },
+   {
+    "id": "cord_train_0386",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"40,000\", \"988,000\"]"
+   },
+   {
+    "id": "cord_train_0392",
+    "kind": "list_leaf_deduped",
+    "path": "total.cashprice",
+    "raw": "[\"50.000\", \"50.000\"]"
+   },
+   {
+    "id": "cord_train_0400",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"110,003\", \"-3\"]"
+   },
+   {
+    "id": "cord_train_0418",
+    "kind": "list_leaf_deduped",
+    "path": "total.cashprice",
+    "raw": "[\"100,000\", \"100,000\"]"
+   },
+   {
+    "id": "cord_train_0425",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"135,003\", \"-3\"]"
+   },
+   {
+    "id": "cord_train_0429",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"32,000\", \"184,000\"]"
+   },
+   {
+    "id": "cord_train_0439",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"645000\", \"415000\"]"
+   },
+   {
+    "id": "cord_train_0475",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"797,000\", \"83,000\", \"60,000\"]"
+   },
+   {
+    "id": "cord_train_0478",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"Rp. 209.999\", \"Rp. 209.999\"]"
+   },
+   {
+    "id": "cord_train_0479",
+    "kind": "list_leaf_joined",
+    "path": "menu[0].discountprice",
+    "raw": "[\"-174,950\", \"-26,242\"]"
+   },
+   {
+    "id": "cord_train_0490",
+    "kind": "list_leaf_joined",
+    "path": "total.changeprice",
+    "raw": "[\"Rp. 250.000\", \"Rp. 0000\"]"
+   },
+   {
+    "id": "cord_train_0495",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.tax_price",
+    "raw": "[\"10.000%\", \"546\"]"
+   },
+   {
+    "id": "cord_train_0500",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"63,636\", \"63,636\"]"
+   },
+   {
+    "id": "cord_train_0525",
+    "kind": "list_leaf_joined",
+    "path": "menu[0].cnt",
+    "raw": "[\"TRIPPLE CHEESE\", \"1\"]"
+   },
+   {
+    "id": "cord_train_0527",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"716,000\", \"28,000\", \"50,000\"]"
+   },
+   {
+    "id": "cord_train_0586",
+    "kind": "list_leaf_deduped",
+    "path": "total.cashprice",
+    "raw": "[\"100,000\", \"100,000\"]"
+   },
+   {
+    "id": "cord_train_0603",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"73,638\", \"81,002\"]"
+   },
+   {
+    "id": "cord_train_0614",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"18.357\", \"- 27\"]"
+   },
+   {
+    "id": "cord_train_0623",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"415,000\", \"50,000\", \"20,000\"]"
+   },
+   {
+    "id": "cord_train_0653",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"376,000\", \"59,000\"]"
+   },
+   {
+    "id": "cord_train_0674",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"959,000\", \"86,000\", \"20,000\"]"
+   },
+   {
+    "id": "cord_train_0680",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"378,600\", \"20,000\", \"45,000\", \"313,600\"]"
+   },
+   {
+    "id": "cord_train_0691",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"52.636\", \"52.636\"]"
+   },
+   {
+    "id": "cord_train_0692",
+    "kind": "list_group_merged",
+    "path": "sub_total",
+    "raw": "[{\"subtotal_price\": \"18,182\", \"discount_price\": \"-2.727\", \"tax_price\": \"1,546\"}, {\"subtotal_price\": \"15,455\"}]"
+   },
+   {
+    "id": "cord_train_0692",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"18,182\", \"15,455\"]"
+   },
+   {
+    "id": "cord_train_0711",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"757,000\", \"100,000\", \"80,000\"]"
+   },
+   {
+    "id": "cord_train_0718",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"49,000\", \"258,000\"]"
+   },
+   {
+    "id": "cord_train_0726",
+    "kind": "list_leaf_deduped",
+    "path": "total.cashprice",
+    "raw": "[\"100,000\", \"100,000\"]"
+   },
+   {
+    "id": "cord_train_0732",
+    "kind": "list_leaf_joined",
+    "path": "menu[0].nm",
+    "raw": "[\"TAKEOUT(1):\", \"Viet Latte\"]"
+   },
+   {
+    "id": "cord_train_0744",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.tax_price",
+    "raw": "[\"9,817.8\", \"0\"]"
+   },
+   {
+    "id": "cord_train_0744",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"0\", \"0\", \"4.2\"]"
+   },
+   {
+    "id": "cord_train_0754",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"242,729\", \"30,910\"]"
+   },
+   {
+    "id": "cord_train_0763",
+    "kind": "list_leaf_joined",
+    "path": "menu[0].num",
+    "raw": "[\"SKE82285LB\", \"BK000004\"]"
+   },
+   {
+    "id": "cord_train_0777",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"1.198.000\", \"84,000\", \"30.000\"]"
+   },
+   {
+    "id": "cord_train_0778",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.tax_price",
+    "raw": "[\"4,954.1\", \"0\"]"
+   },
+   {
+    "id": "cord_train_0778",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"0\", \"0\", \"4.9\"]"
+   },
+   {
+    "id": "cord_validation_0034",
+    "kind": "list_leaf_joined",
+    "path": "total.creditcardprice",
+    "raw": "[\"283,338\", \"5962\"]"
+   },
+   {
+    "id": "cord_validation_0037",
+    "kind": "list_leaf_joined",
+    "path": "menu[1].nm",
+    "raw": "[\"-\", \"Gyro Platter Regular\"]"
+   },
+   {
+    "id": "cord_validation_0094",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"7.280\", \"+25\"]"
+   },
+   {
+    "id": "cord_test_0013",
+    "kind": "list_leaf_deduped",
+    "path": "sub_total.subtotal_price",
+    "raw": "[\"46.636\", \"46.636\"]"
+   },
+   {
+    "id": "cord_test_0058",
+    "kind": "list_leaf_deduped",
+    "path": "total.cashprice",
+    "raw": "[\"100,000\", \"100,000\"]"
+   },
+   {
+    "id": "cord_test_0070",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"1,213,000\", \"60,000\", \"70,000\"]"
+   },
+   {
+    "id": "cord_test_0074",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"64,000\", \"214,000\"]"
+   },
+   {
+    "id": "cord_test_0085",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"159.500\", \"20.000\"]"
+   },
+   {
+    "id": "cord_test_0095",
+    "kind": "list_leaf_joined",
+    "path": "total.cashprice",
+    "raw": "[\"62,000\", \"201\"]"
+   },
+   {
+    "id": "cord_test_0099",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.tax_price",
+    "raw": "[\"6,818\", \"0\"]"
+   },
+   {
+    "id": "cord_test_0099",
+    "kind": "list_leaf_joined",
+    "path": "sub_total.etc",
+    "raw": "[\"0\", \"0\", \"2\"]"
+   }
+  ]
  },
  "fields": {
   "menu.price": {
-   "receipts": 996,
+   "receipts": 997,
    "share": 0.997,
-   "leaves": 2558
+   "leaves": 2559
   },
   "menu.nm": {
-   "receipts": 994,
+   "receipts": 995,
    "share": 0.995,
-   "leaves": 2568
+   "leaves": 2569
   },
   "total.total_price": {
-   "receipts": 971,
+   "receipts": 972,
    "share": 0.972,
-   "leaves": 971
+   "leaves": 972
   },
   "menu.cnt": {
-   "receipts": 909,
-   "share": 0.9099,
-   "leaves": 2330
+   "receipts": 910,
+   "share": 0.91,
+   "leaves": 2331
   },
   "sub_total.subtotal_price": {
-   "receipts": 661,
-   "share": 0.6617,
-   "leaves": 661
+   "receipts": 662,
+   "share": 0.662,
+   "leaves": 662
   },
   "total.cashprice": {
    "receipts": 648,
-   "share": 0.6486,
+   "share": 0.648,
    "leaves": 648
   },
   "total.changeprice": {
    "receipts": 620,
-   "share": 0.6206,
+   "share": 0.62,
    "leaves": 620
   },
   "sub_total.tax_price": {
-   "receipts": 444,
-   "share": 0.4444,
-   "leaves": 444
+   "receipts": 445,
+   "share": 0.445,
+   "leaves": 445
   },
   "menu.unitprice": {
    "receipts": 356,
-   "share": 0.3564,
+   "share": 0.356,
    "leaves": 737
   },
   "total.menuqty_cnt": {
-   "receipts": 282,
-   "share": 0.2823,
-   "leaves": 282
+   "receipts": 283,
+   "share": 0.283,
+   "leaves": 283
   },
   "menu.sub.nm": {
    "receipts": 156,
-   "share": 0.1562,
+   "share": 0.156,
    "leaves": 404
   },
   "total.creditcardprice": {
    "receipts": 151,
-   "share": 0.1512,
+   "share": 0.151,
    "leaves": 151
   },
   "sub_total.service_price": {
    "receipts": 123,
-   "share": 0.1231,
+   "share": 0.123,
    "leaves": 123
   },
   "sub_total.etc": {
    "receipts": 76,
-   "share": 0.0761,
+   "share": 0.076,
    "leaves": 76
   },
   "menu.sub.price": {
    "receipts": 75,
-   "share": 0.0751,
+   "share": 0.075,
    "leaves": 157
   },
   "sub_total.discount_price": {
-   "receipts": 73,
-   "share": 0.0731,
-   "leaves": 73
+   "receipts": 74,
+   "share": 0.074,
+   "leaves": 74
   },
   "menu.sub.cnt": {
    "receipts": 70,
-   "share": 0.0701,
+   "share": 0.07,
    "leaves": 191
   },
   "total.menutype_cnt": {
    "receipts": 52,
-   "share": 0.0521,
+   "share": 0.052,
    "leaves": 52
   },
   "total.emoneyprice": {
-   "receipts": 50,
-   "share": 0.0501,
-   "leaves": 50
+   "receipts": 51,
+   "share": 0.051,
+   "leaves": 51
   },
   "menu.num": {
    "receipts": 45,
@@ -142,9 +565,9 @@
    "leaves": 97
   },
   "total.total_etc": {
-   "receipts": 32,
-   "share": 0.032,
-   "leaves": 32
+   "receipts": 33,
+   "share": 0.033,
+   "leaves": 33
   },
   "menu.sub.unitprice": {
    "receipts": 6,
@@ -166,12 +589,12 @@
    "share": 0.002,
    "leaves": 9
   },
-  "void_menu.price": {
+  "void_menu.nm": {
    "receipts": 1,
    "share": 0.001,
    "leaves": 1
   },
-  "void_menu.nm": {
+  "void_menu.price": {
    "receipts": 1,
    "share": 0.001,
    "leaves": 1
@@ -190,15 +613,15 @@
    "p90": 5.0,
    "p100": 22.0
   },
-  "total_items": 2576,
+  "total_items": 2577,
   "receipts_with_sub_items": 157,
   "items_with_sub_items": 224,
   "receipts_with_void_menu": 1,
-  "receipts_with_uniform_items": 790,
+  "receipts_with_uniform_items": 791,
   "item_field_frequency": {
-   "nm": 2568,
-   "price": 2558,
-   "cnt": 2330,
+   "nm": 2569,
+   "price": 2559,
+   "cnt": 2331,
    "unitprice": 737,
    "num": 108,
    "discountprice": 97,
@@ -219,10 +642,10 @@
  },
  "amounts": {
   "flags": {
-   "values": 7313,
+   "values": 7319,
    "no_digits": 16,
    "decimals_dropped": 251,
-   "negative": 101
+   "negative": 102
   },
   "separator_style": {
    "menu.discountprice": {
@@ -237,7 +660,7 @@
     "none": 1
    },
    "menu.price": {
-    "comma": 1722,
+    "comma": 1723,
     "none": 173,
     "both": 85,
     "dot": 576,
@@ -261,9 +684,8 @@
    },
    "sub_total.discount_price": {
     "comma": 25,
-    "none": 38,
-    "dot": 9,
-    "space": 1
+    "none": 39,
+    "dot": 10
    },
    "sub_total.othersvc_price": {
     "comma": 1
@@ -275,18 +697,18 @@
     "space": 2
    },
    "sub_total.subtotal_price": {
-    "comma": 479,
+    "comma": 480,
     "dot": 157,
     "none": 11,
     "both": 13,
     "space": 1
    },
    "sub_total.tax_price": {
-    "comma": 331,
+    "comma": 332,
     "dot": 71,
-    "none": 29,
+    "none": 30,
     "both": 11,
-    "space": 2
+    "space": 1
    },
    "total.cashprice": {
     "comma": 389,
@@ -308,10 +730,10 @@
    },
    "total.emoneyprice": {
     "dot": 24,
-    "comma": 26
+    "comma": 27
    },
    "total.total_price": {
-    "comma": 650,
+    "comma": 651,
     "dot": 270,
     "none": 14,
     "both": 37
@@ -397,16 +819,19 @@
  },
  "gold_rule_audit": {
   "cash_minus_total_is_change": {
-   "pass": 506,
-   "fail": 32,
-   "not_applicable": 461,
-   "fail_rate_when_applicable": 0.0595,
+   "pass": 514,
+   "fail": 24,
+   "not_applicable": 462,
+   "fail_rate_when_applicable": 0.0446,
    "pass_variants": {},
+   "fail_rate_by_tolerance": {
+    "0.0": 0.0446,
+    "0.001": 0.0428,
+    "0.005": 0.0428,
+    "0.01": 0.0428,
+    "0.02": 0.0428
+   },
    "fail_examples": [
-    {
-     "id": "cord_train_0002",
-     "detail": "cash=350000 total=334000 change=-16000"
-    },
     {
      "id": "cord_train_0041",
      "detail": "cash=45000 total=44999 change=0"
@@ -422,17 +847,28 @@
     {
      "id": "cord_train_0135",
      "detail": "cash=60000 total=5583455800 change=4200"
+    },
+    {
+     "id": "cord_train_0197",
+     "detail": "cash=74000100000 total=74000 change=26000"
     }
    ]
   },
   "item_cnt_x_unit": {
    "pass": 678,
    "fail": 50,
-   "not_applicable": 1848,
+   "not_applicable": 1849,
    "fail_rate_when_applicable": 0.0687,
    "pass_variants": {
     "plain": 676,
     "with_subs": 2
+   },
+   "fail_rate_by_tolerance": {
+    "0.0": 0.0687,
+    "0.001": 0.0659,
+    "0.005": 0.0659,
+    "0.01": 0.0659,
+    "0.02": 0.0659
    },
    "fail_examples": [
     {
@@ -458,11 +894,18 @@
    ]
   },
   "items_sum_to_subtotal": {
-   "pass": 577,
-   "fail": 73,
+   "pass": 584,
+   "fail": 67,
    "not_applicable": 349,
-   "fail_rate_when_applicable": 0.1123,
+   "fail_rate_when_applicable": 0.1029,
    "pass_variants": {},
+   "fail_rate_by_tolerance": {
+    "0.0": 0.1029,
+    "0.001": 0.0968,
+    "0.005": 0.0952,
+    "0.01": 0.0937,
+    "0.02": 0.0937
+   },
    "fail_examples": [
     {
      "id": "cord_train_0020",
@@ -481,19 +924,26 @@
      "detail": "sum=33000 subtotal=30000"
     },
     {
-     "id": "cord_train_0056",
-     "detail": "sum=49636 subtotal=4963649636"
+     "id": "cord_train_0063",
+     "detail": "sum=30500 subtotal=23600"
     }
    ]
   },
   "subtotal_plus_charges_is_total": {
-   "pass": 582,
-   "fail": 68,
+   "pass": 588,
+   "fail": 63,
    "not_applicable": 349,
-   "fail_rate_when_applicable": 0.1046,
+   "fail_rate_when_applicable": 0.0968,
    "pass_variants": {
-    "strict": 572,
+    "strict": 578,
     "inclusive": 10
+   },
+   "fail_rate_by_tolerance": {
+    "0.0": 0.0968,
+    "0.001": 0.0292,
+    "0.005": 0.0261,
+    "0.01": 0.0261,
+    "0.02": 0.023
    },
    "fail_examples": [
     {
@@ -505,16 +955,16 @@
      "detail": "expected=96003 total=96000"
     },
     {
-     "id": "cord_train_0056",
-     "detail": "expected=4963654600 total=54600"
-    },
-    {
      "id": "cord_train_0077",
      "detail": "expected=128836 total=118100"
     },
     {
      "id": "cord_train_0105",
      "detail": "expected=31999 total=32000"
+    },
+    {
+     "id": "cord_train_0115",
+     "detail": "expected=44501 total=44500"
     }
    ]
   }

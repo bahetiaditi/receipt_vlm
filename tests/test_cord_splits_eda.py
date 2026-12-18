@@ -16,7 +16,7 @@ def _png(img) -> bytes:
     return buf.getvalue()
 
 
-def write_fake_cord(path, seeds, bad_label_at=None):
+def write_fake_cord(path, seeds, bad_label_at=None, list_group_at=None):
     """A parquet file laid out like CORD v2 on Hugging Face, from synthetic receipts."""
     images, gts = [], []
     for i, s in enumerate(seeds):
@@ -24,6 +24,9 @@ def write_fake_cord(path, seeds, bad_label_at=None):
         gt_parse = r.label
         if i == bad_label_at:
             gt_parse = {"store": {"nm": "X"}}  # unknown top-level group
+        if i == list_group_at:  # CORD quirk seen in cord_train_0692
+            st = gt_parse["sub_total"]
+            gt_parse = dict(gt_parse, sub_total=[{k: v} for k, v in st.items()])
         # Raw CORD quirk: single-item menus are dicts.
         if len(gt_parse.get("menu", [])) == 1:
             gt_parse = dict(gt_parse, menu=gt_parse["menu"][0])
@@ -37,7 +40,7 @@ def write_fake_cord(path, seeds, bad_label_at=None):
 @pytest.fixture
 def fake_paths(tmp_path):
     return {
-        "train": [write_fake_cord(tmp_path / "train-0.parquet", range(0, 12))],
+        "train": [write_fake_cord(tmp_path / "train-0.parquet", range(0, 12), list_group_at=2)],
         "validation": [write_fake_cord(tmp_path / "validation-0.parquet", range(12, 15))],
         "test": [write_fake_cord(tmp_path / "test-0.parquet", range(15, 18), bad_label_at=1)],
     }
@@ -76,6 +79,10 @@ def test_iter_split_canonicalises_and_reports_errors(fake_paths):
     assert good[0].image_size() == (make_receipt(0).image.height, make_receipt(0).image.width)
     bad = [r for r in recs if r.error]
     assert bad[0].receipt_id == "cord_test_0001" and "store" in bad[0].error
+    merged = recs[2]
+    assert merged.error is None and merged.label == make_receipt(2).label
+    assert any(x.kind == "list_group_merged" for x in merged.repairs)
+    assert json.loads(merged.raw_gt)["meta"] == {"image_id": 2}
 
 
 def test_missing_columns_fail_loudly(tmp_path):
@@ -102,16 +109,22 @@ def test_splits_freeze_and_detect_changes(fake_paths, tmp_path):
     assert any("1 receipts changed" in p for p in problems)
 
 
-def test_fingerprint_sees_image_and_label():
-    a = splits.fingerprint(b"img", {"total": {"total_price": "1"}})
-    assert a != splits.fingerprint(b"img2", {"total": {"total_price": "1"}})
-    assert a != splits.fingerprint(b"img", {"total": {"total_price": "2"}})
+def test_fingerprint_sees_image_and_raw_label():
+    a = splits.fingerprint(b"img", '{"gt_parse": {"total": {"total_price": "1"}}}')
+    assert a != splits.fingerprint(b"img2", '{"gt_parse": {"total": {"total_price": "1"}}}')
+    assert a != splits.fingerprint(b"img", '{"gt_parse": {"total": {"total_price": "2"}}}')
+
+
+def test_format_version_change_demands_refreeze(fake_paths):
+    current = splits.build("fake/cord", "abc123", all_records(fake_paths))
+    old = dict(current, format_version=1)
+    assert "refreeze" in splits.diff(old, current)[0]
 
 
 def test_eda_on_synthetic(fake_paths):
     spec = load_config().vision.spec()
     report = eda.compute(all_records(fake_paths), spec, coverage_q=0.9, span=8.0,
-                         ceiling_tokens=2048)  # fmt: skip
+                         ceiling_tokens=2048, tolerances=(0.0, 0.01))  # fmt: skip
     assert report["receipts"] == 17
     assert report["by_split"] == {"train": 12, "validation": 3, "test": 2}
     assert len(report["canonicalize_errors"]) == 1
@@ -119,6 +132,9 @@ def test_eda_on_synthetic(fake_paths):
     # Synthetic receipts are arithmetically consistent: no gold-rule failures.
     for rule, stats in report["gold_rule_audit"].items():
         assert stats["fail"] == 0, rule
+        assert set(stats["fail_rate_by_tolerance"]) <= {"0.0", "0.01"}
+    ex = report["repairs"]["examples"]
+    assert any(e["kind"] == "list_group_merged" and e["id"] == "cord_train_0002" for e in ex)
     items = report["items"]
     assert items["total_items"] >= 17
     assert items["receipts_with_uniform_items"] <= 17

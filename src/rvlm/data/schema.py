@@ -44,6 +44,7 @@ class Repair:
 
     kind: str  # e.g. "dict_to_list", "flat_sub_keys", "list_leaf_joined", "unknown_key"
     path: str
+    raw: str = ""  # JSON of the original value, kept for list leaves so the EDA can show them
 
 
 class SchemaError(ValueError):
@@ -53,9 +54,17 @@ class SchemaError(ValueError):
 def _leaf(value, path: str, repairs: list[Repair]) -> str:
     if isinstance(value, str):
         return value.strip()
-    if isinstance(value, list) and all(isinstance(v, str) for v in value):
-        repairs.append(Repair("list_leaf_joined", path))
-        return " ".join(v.strip() for v in value)
+    if isinstance(value, list) and value and all(isinstance(v, str) for v in value):
+        parts = [v.strip() for v in value]
+        raw = json.dumps(value, ensure_ascii=False)
+        # CORD sometimes labels the same printed value twice (e.g. a subtotal shown on
+        # two lines). Joining "49,636" and "49,636" would make "49,636 49,636", which
+        # parses as a nonsense amount, so identical parts collapse to one.
+        if len(set(parts)) == 1:
+            repairs.append(Repair("list_leaf_deduped", path, raw))
+            return parts[0]
+        repairs.append(Repair("list_leaf_joined", path, raw))
+        return " ".join(parts)
     if isinstance(value, int | float) and not isinstance(value, bool):
         repairs.append(Repair("number_leaf", path))
         return str(value)
@@ -122,6 +131,26 @@ def _canon_item(raw: dict, path: str, repairs: list[Repair]) -> dict:
     return _ordered(out, ITEM_FIELDS)
 
 
+def _merge_group(value, group: str, repairs: list[Repair]) -> dict:
+    """A dict group is occasionally labelled as a list of dicts (seen once in CORD train:
+    a receipt with two sub_total blocks). Merge them; a key that appears in more than
+    one block becomes a list leaf, handled by ``_leaf`` like any other."""
+    if isinstance(value, dict):
+        return value
+    if not (isinstance(value, list) and all(isinstance(v, dict) for v in value)):
+        raise SchemaError(f"{group} must be a dict or list of dicts, got {type(value).__name__}")
+    repairs.append(Repair("list_group_merged", group, json.dumps(value, ensure_ascii=False)))
+    merged: dict = {}
+    for block in value:
+        for k, v in block.items():
+            if k in merged:
+                prev = merged[k] if isinstance(merged[k], list) else [merged[k]]
+                merged[k] = prev + (v if isinstance(v, list) else [v])
+            else:
+                merged[k] = v
+    return merged
+
+
 def canonicalize(gt_parse: dict) -> tuple[dict, list[Repair]]:
     """Turn a raw CORD ``gt_parse`` (or any CORD-like dict) into the canonical object."""
     if not isinstance(gt_parse, dict):
@@ -135,8 +164,7 @@ def canonicalize(gt_parse: dict) -> tuple[dict, list[Repair]]:
             if items:
                 out[group] = items
         elif group in DICT_GROUPS:
-            if not isinstance(value, dict):
-                raise SchemaError(f"{group} must be a dict, got {type(value).__name__}")
+            value = _merge_group(value, group, repairs)
             fields = {}
             for k, v in value.items():
                 if k not in DICT_GROUPS[group]:

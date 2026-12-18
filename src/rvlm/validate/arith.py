@@ -149,7 +149,8 @@ def check_receipt(receipt: dict, tolerance: float = 0.0) -> list[RuleResult]:
     if None in (cash, change, total):
         results.append(RuleResult("cash_minus_total_is_change", Outcome.NA))
     else:
-        ok = _close(cash - total, change, tolerance)
+        # Some receipts print change as "-16,000"; its size is what the rule checks.
+        ok = _close(cash - total, abs(change), tolerance)
         results.append(
             RuleResult(
                 "cash_minus_total_is_change",

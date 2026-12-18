@@ -177,6 +177,7 @@ class DecisionRulesCfg(_Strict):
 class RulesCfg(_Strict):
     tolerance: float | None = Field(default=None, ge=0)
     max_gold_failure_rate: float = Field(gt=0, lt=1)
+    audit_tolerances: list[float]
 
 
 class Config(_Strict):

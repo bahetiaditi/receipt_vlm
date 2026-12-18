@@ -38,8 +38,9 @@ def item_key_signature(item: dict) -> tuple[str, ...]:
     return tuple(k for k in item if k != "sub")
 
 
-def propose_sweep(pixels: list[int], spec: VisionSpec, coverage_q: float, span: float,
-                  ceiling_tokens: int) -> list[int]:  # fmt: skip
+def propose_sweep(
+    pixels: list[int], spec: VisionSpec, coverage_q: float, span: float, ceiling_tokens: int
+) -> list[int]:
     """Five descending max_pixels levels, geometric over ``span``, multiples of PIXEL_UNIT.
 
     R1 keeps the ``coverage_q`` quantile of images at native resolution (rounded up to
@@ -60,8 +61,19 @@ def propose_sweep(pixels: list[int], spec: VisionSpec, coverage_q: float, span: 
     return levels
 
 
-def compute(records, spec: VisionSpec, coverage_q: float = 0.9, span: float = 8.0,
-            ceiling_tokens: int = 2048, max_examples: int = 5) -> dict:  # fmt: skip
+EXAMPLE_REPAIRS = {"list_leaf_joined", "list_leaf_deduped", "list_group_merged"}
+
+
+def compute(
+    records,
+    spec: VisionSpec,
+    coverage_q: float = 0.9,
+    span: float = 8.0,
+    ceiling_tokens: int = 2048,
+    max_examples: int = 5,
+    tolerances: tuple[float, ...] = (0.0,),
+    max_repair_examples: int = 80,
+) -> dict:
     counts = Counter()
     repairs_by_kind, repairs_by_field = Counter(), Counter()
     field_receipts = Counter()  # receipts containing the field at least once
@@ -77,6 +89,9 @@ def compute(records, spec: VisionSpec, coverage_q: float = 0.9, span: float = 8.
     rule_examples: dict[str, list] = defaultdict(list)
     all_item_fields: Counter = Counter()
     errors = []
+    repair_examples = []
+    tol_fail: dict[str, Counter] = defaultdict(Counter)  # rule -> tolerance -> fails
+    tol_applicable: dict[str, Counter] = defaultdict(Counter)
 
     for r in records:
         if getattr(r, "error", None):
@@ -86,6 +101,10 @@ def compute(records, spec: VisionSpec, coverage_q: float = 0.9, span: float = 8.
         for rep in r.repairs:
             repairs_by_kind[rep.kind] += 1
             repairs_by_field[f"{rep.kind}:{field_name(rep.path)}"] += 1
+            if rep.kind in EXAMPLE_REPAIRS and len(repair_examples) < max_repair_examples:
+                repair_examples.append(
+                    {"id": r.receipt_id, "kind": rep.kind, "path": rep.path, "raw": rep.raw}
+                )
 
         names = set()
         for path, value in iter_leaves(r.label):
@@ -125,6 +144,12 @@ def compute(records, spec: VisionSpec, coverage_q: float = 0.9, span: float = 8.
         widths.append(w)
         pixels.append(h * w)
 
+        for tol in tolerances:
+            for res in check_items(r.label, tol) + check_receipt(r.label, tol):
+                if res.outcome is not Outcome.NA:
+                    tol_applicable[res.rule][tol] += 1
+                    tol_fail[res.rule][tol] += res.outcome is Outcome.FAIL
+
         for res in check_items(r.label) + check_receipt(r.label):
             rule_counts[res.rule][res.outcome.value] += 1
             if res.outcome is Outcome.PASS and res.detail.startswith("variant="):
@@ -151,6 +176,11 @@ def compute(records, spec: VisionSpec, coverage_q: float = 0.9, span: float = 8.
             "not_applicable": c["not_applicable"],
             "fail_rate_when_applicable": round(c["fail"] / applicable, 4) if applicable else None,
             "pass_variants": dict(rule_variants[rule]),
+            "fail_rate_by_tolerance": {
+                str(t): round(tol_fail[rule][t] / tol_applicable[rule][t], 4)
+                for t in tolerances
+                if tol_applicable[rule][t]
+            },
             "fail_examples": rule_examples[rule],
         }
 
@@ -158,7 +188,11 @@ def compute(records, spec: VisionSpec, coverage_q: float = 0.9, span: float = 8.
         "receipts": n,
         "by_split": dict(counts),
         "canonicalize_errors": errors,
-        "repairs": {"by_kind": dict(repairs_by_kind), "by_kind_and_field": dict(repairs_by_field)},
+        "repairs": {
+            "by_kind": dict(repairs_by_kind),
+            "by_kind_and_field": dict(repairs_by_field),
+            "examples": repair_examples,
+        },
         "fields": {
             name: {
                 "receipts": field_receipts[name],

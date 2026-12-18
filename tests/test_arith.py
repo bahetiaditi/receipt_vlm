@@ -100,3 +100,9 @@ def test_tolerance_is_relative():
     lab = {"menu": [{"nm": "A", "price": "1000"}], "sub_total": {"subtotal_price": "1005"}}
     assert check_receipt(lab, tolerance=0.0)[0].outcome is Outcome.FAIL
     assert check_receipt(lab, tolerance=0.01)[0].outcome is Outcome.PASS
+
+
+def test_negative_change_is_compared_by_size():
+    lab = {"total": {"total_price": "334,000", "cashprice": "350,000", "changeprice": "-16,000"}}
+    res = {r.rule: r.outcome for r in check_receipt(lab)}
+    assert res["cash_minus_total_is_change"] is Outcome.PASS

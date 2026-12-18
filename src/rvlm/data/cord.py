@@ -34,6 +34,7 @@ class CordRecord:
     meta: dict
     image_bytes: bytes = field(repr=False)
     error: str | None = None  # canonicalisation failure; label is {} when set
+    raw_gt: str = field(default="", repr=False)  # the parquet ground_truth string, unchanged
 
     def image(self) -> Image.Image:
         img = Image.open(io.BytesIO(self.image_bytes))
@@ -114,4 +115,4 @@ def iter_split(split: str, paths: list[Path]) -> Iterator[CordRecord]:
         except SchemaError as exc:
             # Keep going so one odd label shows up in the EDA instead of stopping the run.
             label, repairs, error = {}, [], str(exc)
-        yield CordRecord(rid, split, label, repairs, gt.get("meta", {}), img_bytes, error)
+        yield CordRecord(rid, split, label, repairs, gt.get("meta", {}), img_bytes, error, gt_json)
