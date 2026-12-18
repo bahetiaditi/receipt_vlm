@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Secrets
+.env
+
+# Data and heavy artifacts: datasets, adapters, merged weights and GGUF files
+# live on Hugging Face Hub or Kaggle, never in git.
+data/
+cache/
+checkpoints/
+outputs/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+
+# Fixtures generated at test time
+tests/_generated/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

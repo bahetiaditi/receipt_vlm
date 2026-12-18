@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rvlm"
+version = "0.1.0"
+description = "Receipt images to structured data with a QLoRA-tuned vision-language model: JSON vs TOON, visual-token budgets, and a validated production service."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Aditi Baheti" }]
+# Lower bounds only; exact versions live in requirements.txt (the lock).
+# Training, serving and OCR dependencies are added as extras in the commits
+# that first need them (C2, C8, C22), so the base install stays light.
+dependencies = [
+    "numpy>=1.26",
+    "pillow>=10.1",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rvlm = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

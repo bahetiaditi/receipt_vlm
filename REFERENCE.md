@@ -1,0 +1,664 @@
+# REFERENCE — Receipt VLM (Project 4)
+
+Exported from the live reference doc; regenerate this file whenever the doc changes. Last export: 2026-12-18 (C1).
+
+## 0. How to use this document
+
+This is the single source of truth for Project 4. Sections 1–3 hold the thesis and the task contract; read them once before writing code. Sections 4–10 are the technical specification, Section 12 is the commit plan, worked through in order, and Sections 13–15 are for shipping and interviewing. Amend this document after every commit, including when something did not work.
+
+There is no deadline. Phases are ordered by dependency; a phase is done when its exit criterion is met.
+
+**Repository name:** `receipt_vlm`, Python package `rvlm`. Short, says what it is, and reads well as a resume link.
+
+### 0.1 Working method: four places, one package
+
+**Decision: all logic lives in one tested Python package in git from commit 1. Kaggle, Modal and the Hugging Face Space only install that package at a pinned commit and run it.** This is Project 3’s method, extended to deployment.
+
+| Where | What runs there | Why |
+| --- | --- | --- |
+| MacBook Air | Code, unit tests, the API with a mock model backend, docker-compose for the monitoring stack | Fast iteration; tests use synthetic fixtures so a clean clone passes without data or a GPU |
+| Kaggle (T4, 30 GPU hours/week) | Zero-shot baselines, training, evaluation sweeps | Free GPU; driver notebooks clone the repo at a pinned SHA and run `scripts/` |
+| Modal (serverless GPU) | vLLM serving, load tests, the demo video; stopped afterwards | Per-second billing, scales to zero, $30/month free credit |
+| Hugging Face Space (free CPU) | Permanent public demo: llama.cpp serving a quantized model behind a Gradio page | Free, always reachable; anyone can try a receipt |
+
+How they connect:
+
+1. Every commit is a logical unit with `pytest` passing on the Mac. Tests use **synthetic fixtures generated in code**: tiny rendered receipt images with known labels, so a clean clone tests with no data downloaded.
+2. GPU work runs on Kaggle through a driver notebook that clones the repo, checks out the pinned commit, installs the pinned lock, runs `pip install -e`, executes `scripts/smoke_cNN.py`, and prints output you paste back. **Internet: On** and the T4 accelerator must be set in notebook settings.
+3. Heavy artifacts (LoRA adapters, merged weights, GGUF files, prediction caches) go to **Hugging Face Hub** with version tags, not git. Only small results (metrics JSON, figures, tables) go into git.
+4. Deployment code (Dockerfiles, Modal app, Space app, Grafana dashboards) lives in the same repo, so the deployed system is traceable to a commit.
+
+Per-commit delivery stays as in Projects 2 and 3: changed files as a zip with repo-relative paths, the full command set, you run tests and smoke and paste output back, and this document is amended after every commit.
+
+## 1. Thesis
+
+### 1.1 The one-sentence version
+
+This project fine-tunes a 2B open vision-language model with QLoRA on one free T4 to turn receipt photos into structured data. It tests whether fine-tuning lets the model write a token-efficient format (TOON) as accurately as JSON, measures how far visual tokens can be cut, and ships the result as a validated, monitored, load-tested service on both GPU and CPU.
+
+### 1.2 Why the obvious version is not worth building
+
+“Fine-tune Qwen-VL on CORD” is a common tutorial: train an adapter, report one accuracy number, stop. It shows you can run a training script. It does not show judgement about **what the model should output, what it costs to run, or what happens when it is wrong in production**, which is what a Gen AI Scientist is hired for.
+
+### 1.3 What this project adds
+
+- **An output-format experiment.** Token-saving formats like TOON are promoted for LLM *input*. For *generation*, an independent benchmark found plain JSON more accurate, and TOON never appears in pretraining data. Nobody has tested whether fine-tuning closes that gap.
+- **A visual-token budget study.** Qwen VL models turn image resolution into a variable number of visual tokens. The project measures the accuracy cost of cutting them.
+- **Honest baselines.** A strong zero-shot model and a conventional OCR-plus-LLM pipeline, so the fine-tuning gain is measured against what a company would actually run.
+- **Production failure handling.** Arithmetic and schema checks that catch wrong extractions and route them to human review, measured like a classifier.
+- **End-to-end deployment.** GPU serving with vLLM, CPU serving with llama.cpp, an API, a monitoring dashboard, CI with an accuracy gate, and load tests.
+
+### 1.4 The four claims this project will make
+
+1. **QLoRA fine-tuning of a 2B VLM beats the same model zero-shot and an OCR-plus-LLM pipeline** on field-level F1. *(Measured: B0, B2 vs F-JSON, Section 7.)*
+2. **Fine-tuning closes TOON’s generation gap:** a TOON-trained adapter matches the JSON-trained adapter’s accuracy with substantially fewer output tokens, while zero-shot TOON is clearly worse than zero-shot JSON. *(Measured: B0-TOON, F-TOON vs F-JSON.)*
+3. **Visual tokens can be cut sharply at small accuracy cost**, so serving cost depends more on resolution than on model size. *(Measured: resolution sweep R1–R5.)*
+4. **Cheap deterministic checks catch most wrong extractions.** Business-rule validation flags incorrect receipts with useful precision and recall. *(Measured: flag precision and recall against ground truth.)*
+
+Every claim has a pre-registered pass and fail threshold in Section 9.3, fixed before any test-set run. Any claim can fail, and a failed claim is reported as a finding.
+
+## 2. Prior work and the gap
+
+**Receipt parsing is a solved-looking benchmark; what is open is output format, cost, and production behaviour.** The table lists what exists and what this project adds.
+
+| Work | What it did | Gap this project fills |
+| --- | --- | --- |
+| Donut (Kim et al., ECCV 2022, arXiv 2111.15664; confirm before citing) | OCR-free document transformer; introduced tree-edit-distance accuracy on CORD | We use its metric and compare a modern general VLM fine-tuned with PEFT, plus deployment |
+| [Qwen3-VL technical report](https://arxiv.org/abs/2511.21631) (Nov 2025) | Dense 2B/4B/8B/32B and MoE VLMs with dynamic image resolution | Our base model; we measure what its resolution setting costs and buys |
+| [TOON format](https://github.com/toon-format/toon) | Compact JSON encoding: YAML-style nesting plus CSV-style tables for uniform arrays; benchmarks focus on LLMs *reading* it | We test models *writing* it after fine-tuning |
+| [Matveev, TOON vs JSON generation benchmark](https://arxiv.org/abs/2603.03306) (Feb 2026) | Plain JSON had the best one-shot and final accuracy; constrained JSON used the fewest tokens; TOON used in-context learning only | Its untested case: TOON learned through fine-tuning rather than one example |
+| [Kutschka & Geiger, Notation Matters](https://arxiv.org/abs/2605.29676) (May 2026) | Token-optimised formats (TOON, TRON) inside agentic tool loops | Different setting (tool calls); we cover vision-to-structure extraction |
+| Fine-tuning tutorials (Hugging Face, Unsloth, Roboflow) | Train a Qwen-VL adapter on CORD or similar, report accuracy | No format study, no cost study, no validation layer, no deployment |
+
+Also relevant: “Let Me Speak Freely?” (Tam et al., 2024), on how format restrictions affect LLM accuracy (title from memory; confirm before citing). It motivates measuring constrained decoding separately rather than assuming it is free.
+
+## 3. Task contract
+
+**One receipt image in, one canonical receipt object out; every system is scored on the same canonical object, whatever format it wrote.** This contract is fixed before any model runs, like Project 2’s agency contract and Project 3’s faithfulness contract.
+
+### 3.1 Input
+
+- One RGB receipt image (photo or scan), EXIF-rotated, resized so its pixel count is at most the run’s `max_pixels` (Section 5.3).
+- A fixed instruction: extract the receipt into the given format. The prompt is versioned in `configs/prompts/` and hashed into every result.
+
+### 3.2 Output: the canonical receipt object
+
+The canonical object follows the CORD v2 label hierarchy. C3 derives the exact field list from the data; the expected shape:
+
+```json
+{
+  "menu": [
+    {"nm": "ICED LATTE", "cnt": "2", "unitprice": "28,000", "price": "56,000"}
+  ],
+  "sub_total": {"subtotal_price": "56,000", "tax_price": "5,600"},
+  "total": {"total_price": "61,600", "cashprice": "100,000", "changeprice": "38,400"}
+}
+```
+
+Rules that keep scoring fair:
+
+- Values are strings exactly as printed. Normalisation happens only in the scorer (3.3), never in the targets.
+- Absent fields are omitted from the canonical object. Each format’s encoder decides how to write that (Section 5).
+- SROIE uses its own flat schema: `company`, `date`, `address`, `total`.
+
+### 3.3 Scoring
+
+A prediction is parsed with its format’s decoder, converted to the canonical object, then scored.
+
+- **Field-level F1 (headline):** each leaf is a (path, value) pair, with menu items matched to ground truth by Hungarian assignment on name similarity. Micro-averaged over all fields; also reported per field group (menu, sub\_total, total).
+- **Normalised tree-edit-distance accuracy:** Donut’s CORD metric, so numbers compare with published work.
+- **Normalisation before matching:** strip surrounding whitespace and collapse internal runs; prices compared as digit strings (separators removed); names compared exactly after case-folding. A value that matches only under looser rules counts as wrong. Fixed in `rvlm.eval.normalise` and unit-tested.
+- **Unparseable output** scores 0 on every field for that receipt and is counted separately as a parse failure.
+
+### 3.4 Named failure modes
+
+1. **Parse failure:** output cannot be decoded in its format.
+2. **Schema violation:** decodes, but has unknown keys or wrong nesting.
+3. **Missed field:** a ground-truth field is absent.
+4. **Hallucinated field:** a predicted field that the receipt does not contain.
+5. **Misread value:** right field, wrong characters (an OCR-type error).
+6. **Item merge or split:** two line items read as one, or one as two.
+7. **Arithmetic inconsistency:** fields decode but the numbers do not add up (Section 8.3).
+
+## 4. Datasets
+
+**CORD v2 is the main benchmark, SROIE a second simpler one, and about 50 self-collected Indian receipts an out-of-distribution test.** Split sizes below are from the dataset cards as remembered; C3 re-derives every number and amends this section.
+
+| Dataset | Receipts (train / val / test) | Labels | Source | Role |
+| --- | --- | --- | --- | --- |
+| CORD v2 | 800 / 100 / 100 | Nested: line items, subtotals, payment; about 30 field types | Indonesian shops and restaurants; Hugging Face `naver-clova-ix/cord-v2` | Main training and evaluation set |
+| SROIE (ICDAR 2019, Task 3) | 626 / — / 347 | Flat: company, date, address, total | Mostly Malaysian receipts; a Hugging Face mirror chosen in C3 | Second benchmark; tests a different schema with the same pipeline |
+| Indian OOD set | — / — / \~50 | CORD schema, hand-labelled | Your own receipts (grocery, restaurant, pharmacy, fuel) | Generalisation to unseen layouts, currency (₹) and mixed scripts; never trained on |
+
+### 4.1 Splits and how they are used
+
+- **CORD:** train for fitting; validation for every decision (prompt, hyperparameters, resolution, which adapter to deploy); test touched once, in Phase 5.
+- **SROIE:** no official validation split, so C3 carves 10% of train (fixed seed) as validation.
+- **Indian set:** test only. Used once, after all decisions are frozen.
+- Every split’s receipt IDs are committed to git before any model run.
+
+### 4.2 Data facts to establish in C3
+
+- Exact field list and frequencies in CORD; how many receipts have nested sub-items (these break TOON’s table layout; Section 5.2).
+- Image size distribution, which sets the default `max_pixels` and the resolution sweep range.
+- Number formats: CORD prices use dots or commas as thousand separators; the normaliser must handle both.
+- Licences: confirm CORD’s and the chosen SROIE mirror’s terms before publishing adapters or derived data.
+
+### 4.3 Building the Indian OOD set
+
+1. Photograph about 50 receipts with a phone, mixed lighting and angles, at least 4 shop types.
+2. Redact card digits, phone numbers and loyalty IDs before the images leave your phone. Store only redacted images.
+3. Pre-label with a **different, larger model** than the one being evaluated (a hosted model through Project 2’s provider layer), then correct every field by hand. Pre-labelling with the model under test would bias the labels toward its errors.
+4. Commit labels and a short labelling guide; publish images only if you are comfortable doing so.
+
+About 3–4 hours of work, and the strongest interview story in the project: “it worked on CORD; here is what happened on receipts from my own city.”
+
+## 5. Output formats and token accounting
+
+**The model writes either minified JSON or TOON; both decode losslessly to the same canonical object, and every token count uses Qwen's own tokenizer.** Counting with a different tokenizer (for example `tiktoken`) would measure the wrong thing.
+
+### 5.1 The two formats
+
+The same receipt in each format:
+
+```json
+{"menu":[{"nm":"ICED LATTE","cnt":"2","unitprice":"28,000","price":"56,000"},{"nm":"CROISSANT","cnt":"1","unitprice":"22,000","price":"22,000"}],"sub_total":{"subtotal_price":"78,000"},"total":{"total_price":"78,000"}}
+```
+
+```text
+menu[2|]{nm|cnt|unitprice|price}:
+  ICED LATTE|2|28,000|56,000
+  CROISSANT|1|22,000|22,000
+sub_total:
+  subtotal_price: 78,000
+total:
+  total_price: 78,000
+```
+
+JSON repeats every key on every line item; TOON writes the keys once as a table header. The saving grows with the number of line items, which is why receipts suit TOON. The exact TOON syntax above is illustrative; C5 follows the current [TOON spec](https://github.com/toon-format/toon) and its reference encoder.
+
+### 5.2 Format design decisions (settled in C5, on train data only)
+
+- **Delimiter.** CORD prices contain commas, so a comma-delimited TOON table must quote them, which costs tokens. C5 measures comma, tab and pipe delimiters and picks the cheapest that round-trips.
+- **Non-uniform items.** TOON's table layout needs every row to have the same keys. Items with missing fields or nested sub-items break it. Option A: pad missing fields with empty cells, and the decoder drops empties. Option B: fall back to TOON's list layout for those receipts. C5 reports the share of receipts each option covers and picks one.
+- **JSON variant.** Minified, keys exactly as in CORD. Pretty-printed JSON is not used; it inflates the baseline and would flatter TOON.
+- **Round-trip test.** Every training target is encoded, decoded and compared with the canonical object. Any mismatch fails the build.
+
+### 5.3 Visual tokens
+
+Qwen VL models split the image into patches and merge them, so the number of visual tokens grows with pixel count. The processor's `min_pixels` and `max_pixels` settings bound it. C2 measures the exact tokens-per-image curve for Qwen3-VL-2B instead of assuming a patch size.
+
+The resolution sweep (Section 7.2) uses five `max_pixels` levels, chosen in C3 from the image size distribution, spanning roughly 8× in visual tokens.
+
+### 5.4 Cost accounting per receipt
+
+Every prediction records: visual tokens, prompt text tokens, output tokens, time to first token, total latency, and the backend (Kaggle T4, Modal GPU, or CPU). Cost per 1,000 receipts is computed from measured throughput and the provider's per-second price, never estimated by hand.
+
+### 5.5 Constrained decoding
+
+vLLM can force output to match a JSON schema at serving time. That guarantees parseable JSON but can change accuracy, so it is measured as its own condition (F-JSON-CD), not assumed free. TOON has no equivalent grammar in common serving stacks; that trade-off (fewer tokens vs guaranteed validity) is reported, and a TOON grammar is listed as future work.
+
+## 6. Model and training
+
+**Qwen3-VL-2B-Instruct, QLoRA on the language model only, vision encoder frozen, trained in fp16 on one Kaggle T4.** Qwen3-VL-4B-Instruct is the zero-shot bigger-model reference and the optional step up if budget remains.
+
+### 6.1 Why this model
+
+- Small enough for QLoRA on a 16 GB T4, and for a quantized CPU build.
+- Supported in vLLM and, since late October 2025, in llama.cpp as GGUF, so both deployment paths exist ([Unsloth’s Qwen3-VL guide](https://unsloth.ai/docs/models/tutorials/qwen3-how-to-run-and-fine-tune/qwen3-vl-how-to-run-and-fine-tune)).
+- Dynamic image resolution, which makes the visual-token study possible.
+
+### 6.2 Training configuration (defaults in `config.yaml`)
+
+| Setting | Default | Why |
+| --- | --- | --- |
+| Quantization | 4-bit NF4, double quantization | Standard QLoRA; fits base weights in about 1.5 GB |
+| Compute dtype | fp16 | The T4 has no bf16 support |
+| LoRA targets | q, k, v, o, gate, up, down projections in the language model | Most of the adaptation is learning the output format and field mapping, which lives in the language model |
+| Frozen | Vision encoder and vision-language merger | Saves memory; ablation A3 tests unfreezing the merger |
+| LoRA rank / alpha / dropout | 16 / 32 / 0.05 | Common starting point; ablation A2 tests rank 8 and 64 |
+| Loss | Assistant tokens only | Prompt and image tokens are masked out |
+| Optimizer | Paged AdamW 8-bit, learning rate 2e-4, cosine, 3% warmup | Memory-light |
+| Batch | Micro-batch 1–2, gradient accumulation to an effective 16 | Fits T4 memory; C10 measures the largest micro-batch |
+| Epochs | Up to 3, best checkpoint by validation F1 | 800 receipts is small; overfitting is the main risk |
+| Memory | Gradient checkpointing on | Needed at higher resolutions |
+
+Libraries: `transformers`, `peft`, `bitsandbytes` and TRL’s `SFTTrainer`. Unsloth is the fallback if memory or speed is a problem; the plain stack comes first because every step is visible and explainable in an interview.
+
+### 6.3 Checks before any real training run
+
+- **Overfit test (C10):** 10 receipts, 100 steps. Training loss must approach zero and the model must reproduce those 10 targets exactly. If it cannot, the data pipeline is broken.
+- **Label masking test:** a unit test asserts that only assistant tokens carry labels.
+- **fp16 stability:** watch for NaN loss and overflow warnings. The fallback is a short paid run on a bf16-capable GPU on Modal, recorded in the build log.
+
+### 6.4 Seeds
+
+The two main conditions (F-JSON and F-TOON) are trained with 3 seeds each. Results report the mean and the range across seeds, so a format difference smaller than seed noise is not claimed.
+
+### 6.5 From adapter to deployable weights
+
+1. **Merge.** Load the base model in fp16 (not 4-bit), merge the LoRA weights, and save. Merging into a 4-bit base loses precision.
+2. **Post-merge check.** Validation F1 of the merged model must be within 0.5 points of the adapter-on-4-bit model. A larger gap is investigated and logged.
+3. **GGUF for CPU.** Convert the merged model with llama.cpp’s converter (language model plus a separate vision projector file), then quantize to Q8\_0 and Q4\_K\_M. Validation F1 is measured for each quantization level; the CPU demo uses the smallest one within 2 points of fp16.
+4. **Publish** adapters, merged weights and GGUF files to Hugging Face Hub with version tags and a model card.
+
+## 7. Experimental conditions and ablations
+
+**Nine conditions answer the four claims; ablations are ranked Must, Should and Could so the GPU budget cuts from the bottom.** C11 measures the real cost of one training run and this section is re-planned around it.
+
+### 7.1 Main conditions (CORD)
+
+| ID | System | Format | Answers claim | Priority |
+| --- | --- | --- | --- | --- |
+| B0-JSON | Qwen3-VL-2B zero-shot, schema plus one example in the prompt | JSON | 1, 2 | Must |
+| B0-TOON | Same, with a TOON format description plus one example | TOON | 2 | Must |
+| B1 | Qwen3-VL-4B zero-shot | JSON | 1 (bigger-model reference) | Should |
+| B2 | PaddleOCR text in reading order, then Qwen3-VL-2B in text-only mode | JSON | 1 (the pipeline companies run today, same model size) | Must |
+| B2-L | PaddleOCR, then a large hosted LLM through Project 2’s provider layer | JSON | 1 (ceiling for the OCR route) | Could |
+| F-JSON | QLoRA adapter trained on JSON targets, 3 seeds | JSON | 1, 2, 3 | Must |
+| F-TOON | QLoRA adapter trained on TOON targets, 3 seeds, same data and budget | TOON | 2, 3 | Must |
+| F-JSON-CD | F-JSON with schema-constrained decoding in vLLM | JSON | 2 (validity vs accuracy) | Must |
+| F-SROIE | F-JSON and F-TOON retrained on SROIE, 1 seed each | Both | 1, 2 on a second schema | Should |
+
+Everything except the format is held fixed between F-JSON and F-TOON: images, receipts, steps, learning rate, rank, seed set. That is what makes the format comparison clean.
+
+### 7.2 Resolution sweep (claim 3)
+
+Five `max_pixels` levels, R1 (highest) to R5 (lowest), spanning about 8× in visual tokens. Run at inference time on B0-JSON, F-JSON and F-TOON over CORD validation, then once on test at the chosen levels. Output: F1 against visual tokens and against latency, one curve per system.
+
+### 7.3 Ablations
+
+| ID | Change | Isolates | Priority |
+| --- | --- | --- | --- |
+| A1 | Train at the low resolution chosen in 7.2 instead of training high and inferring low | Whether the model can learn to read small images if trained on them | Should |
+| A4 | Plain LoRA in fp16 instead of QLoRA | What 4-bit quantization costs in accuracy, and saves in memory and time | Should |
+| A5 | Learning curve: train on 100, 200, 400 and 800 receipts | How much labelled data a company would need | Should |
+| A2 | LoRA rank 8 and 64 | Sensitivity to adapter capacity | Could |
+| A3 | Also train the vision-language merger | Whether adapting the vision side helps | Could |
+
+**Cut rule:** if the budget runs short, drop Could items first, then Should, bottom up. Must items are never dropped; if they do not fit, the project waits for next week’s Kaggle quota rather than cutting them.
+
+## 8. Production system
+
+**One FastAPI service validates every extraction and talks to either backend through the same OpenAI-compatible client: vLLM on a Modal GPU for the recorded demo and load tests, llama.cpp on a free Hugging Face Space CPU as the permanent public demo.** Prometheus metrics and a Grafana dashboard cover both.
+
+### 8.1 Architecture
+
+```mermaid
+flowchart LR
+    U["Client or Gradio demo"] --> A["FastAPI /v1/extract<br/>limits, EXIF fix, resize to max_pixels"]
+    A --> B{"Backend<br/>(OpenAI-compatible)"}
+    B -- GPU --> V["vLLM on Modal<br/>base + JSON and TOON adapters"]
+    B -- CPU --> L["llama.cpp on HF Space<br/>GGUF + vision projector"]
+    V --> D["Decoder<br/>JSON or TOON to canonical"]
+    L --> D
+    D --> S["Schema check<br/>Pydantic"]
+    S --> R["Business rules<br/>sums, tax, change"]
+    R --> O{"All pass?"}
+    O -- yes --> AC["accepted"]
+    O -- no --> NR["needs_review<br/>with failed checks"]
+    A -.-> M["/metrics<br/>Prometheus to Grafana"]
+```
+
+The two backends both expose an OpenAI-compatible chat endpoint, so the API needs one client class with a configurable base URL. A `MockBackend` replays recorded model outputs, so the whole service runs and is tested on the Mac with no model.
+
+### 8.2 API contract
+
+- `POST /v1/extract`: multipart image (JPEG or PNG, at most 5 MB), optional `format` (`json` or `toon`, default from config).
+- Response: `status` (`accepted`, `needs_review` or `failed`), the canonical `receipt`, a list of `checks` with pass or fail and reason, `model_version`, and `usage` (visual tokens, output tokens, latency in ms).
+- `GET /healthz` (process up), `GET /readyz` (backend reachable and model loaded), `GET /metrics` (Prometheus).
+- **Retry policy:** on a parse failure, one retry. JSON retries with constrained decoding; TOON retries in JSON. A second failure returns `failed`. Retries are counted in metrics.
+
+### 8.3 Validation and business rules
+
+All rules are pure Python with a configurable tolerance for rounding:
+
+1. Each line item: count × unit price = price, when all three are present.
+2. Sum of line-item prices = subtotal.
+3. Subtotal + tax + service − discount = total.
+4. Cash paid − total = change.
+5. Schema: known keys only, correct nesting, numeric fields parse as numbers.
+
+**Measured like a classifier (claim 4).** Ground truth: a receipt is “wrong” if any field is wrong. We report the flag rate, precision (flagged receipts that really are wrong) and recall (wrong receipts that get flagged). Real receipts have discounts and rounding that break naive rules, so C3 first measures how often the **gold labels** themselves fail each rule. A rule that fails on more than 5% of gold labels is loosened or dropped, and that is logged.
+
+### 8.4 Serving backends
+
+|  | GPU path | CPU path |
+| --- | --- | --- |
+| Engine | vLLM, OpenAI-compatible server | llama.cpp `llama-server`, OpenAI-compatible |
+| Weights | Base model plus both LoRA adapters, selected per request by model name (merged models as fallback if vLLM’s LoRA support for Qwen3-VL falls short) | Merged model as GGUF (Q4\_K\_M or Q8\_0, Section 6.5) plus vision projector |
+| Host | Modal, scales to zero, per-second billing | Hugging Face Space, free CPU tier |
+| Lifetime | Up for the load tests and demo video, then stopped | Permanent public demo |
+| Extra | Schema-constrained decoding available | Slow; the UI states expected wait time |
+
+The GPU type on Modal (T4 or L4) is chosen in C21 by cost per 1,000 receipts, measured, not assumed. Free Spaces may sleep when idle; C22 checks the current free-tier behaviour and the demo page says if a cold start is expected.
+
+### 8.5 Observability and dashboard
+
+The API exports Prometheus metrics: request count by status, end-to-end and model latency histograms, visual and output token histograms, parse failures, retries, rule failures by rule, `needs_review` rate, and the model version. vLLM exports its own metrics (queue length, cache use, throughput), scraped alongside.
+
+The Grafana dashboard is committed as JSON and provisioned automatically, with panels for p50 and p95 latency, throughput, review rate over time, rule failures by rule, tokens per receipt by format, and errors. One alert rule as an example: review rate above a threshold for an hour.
+
+- **During the GPU phase:** `docker compose up` on the Mac runs Prometheus and Grafana, scraping the Modal endpoint (protected by a token). The load test and the dashboard are recorded together for the video.
+- **Permanent CPU demo:** the Space has a small built-in stats tab (recent latency, review rate, request count) so anyone can see live behaviour without a monitoring stack. Hosting the full Grafana dashboard permanently (for example on Grafana Cloud’s free tier) is an open decision; check current free-tier limits first.
+
+### 8.6 CI/CD and model registry
+
+- **Every push:** lint, unit tests on synthetic fixtures, the API with `MockBackend`, and a **replay test**: committed model outputs from the last evaluation are run through decoder, schema and rules. Parser or rule regressions fail the build with no GPU needed.
+- **Every tag:** build and push Docker images to GitHub Container Registry, and deploy the Space app.
+- **Accuracy gate:** a manually triggered workflow runs a 50-receipt golden set (from CORD validation) against a deployed endpoint. A release is blocked if F1 falls more than 1 point below the last release, whose score is stored in `results/releases.json`.
+- **Model registry:** Hugging Face Hub repos for adapters, merged weights and GGUF files, tagged by version; every API response carries the version it was served with.
+
+### 8.7 Load testing
+
+Locust scenarios against the GPU endpoint at 1, 4, 16 and 32 concurrent users, and against the CPU endpoint at 1 and 2. Reported per scenario: throughput (receipts per second), p50 and p95 latency, error rate and cost per 1,000 receipts. Each scenario runs once with the JSON adapter and once with TOON, which tests whether fewer output tokens become real latency savings (claim 2’s practical side); the effect should be largest on CPU, where decoding is slowest.
+
+### 8.8 Privacy and safety
+
+Receipts carry personal data (names, card digits, phone numbers). Images are processed in memory and never stored; logs keep only a hash of the image. The GPU endpoint needs an API key; the public demo is rate-limited per IP and rejects files over the size limit or of the wrong type.
+
+## 9. Evaluation protocol
+
+**The headline number is field-level F1 on the 100 CORD test receipts, compared between conditions on the same receipts with paired bootstrap intervals.** Every threshold below is committed before any test-set run, so the analysis is effectively pre-registered, as in Projects 2 and 3.
+
+### 9.1 Evaluation samples
+
+| Sample | Size | Used for |
+| --- | --- | --- |
+| CORD validation | 100 receipts | Every decision: prompts, hyperparameters, checkpoints, resolution, format settings, which adapter to deploy |
+| Golden set | 50 of the CORD validation receipts | CI accuracy gate and deployment smoke checks |
+| CORD test | 100 receipts | Reported numbers; each condition run once |
+| SROIE test | 347 receipts | Second-benchmark numbers; run once |
+| Indian OOD set | \~50 receipts | Generalisation numbers and case studies; run once, after everything is frozen |
+
+### 9.2 Metrics
+
+- **Accuracy:** field-level F1 (headline), per-group F1, normalised tree-edit-distance accuracy, exact-match rate per receipt.
+- **Format reliability:** parse-failure rate, schema-violation rate, retry rate.
+- **Cost:** visual tokens, output tokens, latency (time to first token and total), cost per 1,000 receipts per backend.
+- **Validation layer:** flag rate, precision and recall of `needs_review` against “receipt has any wrong field”.
+- **Failure taxonomy:** counts of each failure mode in Section 3.4 for the main conditions, hand-checked on 30 receipts per condition.
+
+### 9.3 Pre-registered decision rules
+
+| Claim | Supported if | Falsified if |
+| --- | --- | --- |
+| 1. Fine-tuning beats zero-shot and OCR | F-JSON F1 ≥ B0-JSON + 5 points and ≥ B2 + 3 points, with paired 95% intervals excluding 0 | F-JSON − B0-JSON < 2 points |
+| 2a. A zero-shot TOON gap exists | B0-TOON F1 ≥ 3 points below B0-JSON | B0-TOON within 1 point of B0-JSON (then there is no gap to close, and 2b is reported descriptively) |
+| 2b. Fine-tuning closes it | F-TOON within 1.5 points of F-JSON and ≥ 25% fewer output tokens | F-TOON > 3 points below F-JSON, or < 15% token saving |
+| 3. Visual tokens can be cut | A level with ≤ 50% of R1’s visual tokens keeps F-JSON within 2 points of R1 | Every level at ≤ 50% of R1’s tokens costs > 5 points |
+| 4. Rules catch wrong extractions | `needs_review` recall ≥ 50% at precision ≥ 70% for F-JSON on CORD test | Precision < 50% |
+
+Results between the two columns are reported as inconclusive, with the numbers.
+
+### 9.4 Statistics
+
+- 95% bootstrap intervals with 1,000 resamples **over receipts**, not fields, because fields within a receipt are correlated.
+- Paired comparisons on the same receipts. For fine-tuned conditions, per-receipt scores are averaged over the 3 seeds before bootstrapping, and the seed range is reported alongside.
+- 100 test receipts give wide intervals; every number states its sample size, and the writeup says so plainly.
+- Each test set is used once for the final run. Any re-run after a bug fix is logged in the build log with the reason.
+
+## 10. Stack, compute and cost
+
+**Training and evaluation fit in Kaggle’s free 30 GPU hours a week; the only spend is Modal beyond its $30 monthly credit and a few hosted-LLM calls.** C2 and C11 measure real numbers and replace the estimates here.
+
+### 10.1 Dependencies
+
+| Package | Purpose |
+| --- | --- |
+| `transformers`, `peft`, `bitsandbytes`, `trl`, `accelerate` | Model loading, QLoRA, supervised fine-tuning |
+| `qwen-vl-utils` (if needed by the processor) | Image preprocessing for Qwen VL |
+| `datasets`, `pillow` | Data loading and image handling |
+| `paddleocr` | OCR baseline B2 |
+| TOON reference encoder (Python port chosen in C5) | TOON encode and decode |
+| `vllm` | GPU serving, constrained decoding, batched evaluation |
+| `llama.cpp` (binary or `llama-cpp-python`) | GGUF conversion, CPU serving |
+| `fastapi`, `uvicorn`, `pydantic`, `httpx` | API, schema, backend client |
+| `prometheus-client` | Metrics |
+| `gradio` | Demo UI on the Space |
+| `modal` | GPU deployment |
+| `locust` | Load testing |
+| `scipy`, `numpy` | Bootstrap and Hungarian matching |
+| `pytest`, `ruff` | Tests and lint |
+
+All versions pinned in C1. Qwen3-VL needs a recent `transformers`; the Kaggle image’s preinstalled versions are overridden by the pinned lock, as in Project 3. Serving dependencies (`vllm`, `llama.cpp`) live in separate Docker images so the training environment stays light.
+
+### 10.2 Compute budget
+
+- **Kaggle:** T4 with 16 GB, 30 GPU hours a week. C2 records session limits, RAM and disk. Every long job checkpoints and resumes.
+- **Training cost:** unknown until C11 times one F-JSON run. The 7 Must training runs (F-JSON × 3, F-TOON × 3, plus the overfit test) are scheduled first; Should and Could runs fill later weeks.
+- **Evaluation:** batched with vLLM on the T4 where possible, which is much faster than generating one receipt at a time with `transformers`. Predictions are cached by (model version, prompt hash, image hash, max\_pixels), so nothing is generated twice.
+- **Modal:** the Starter plan includes $30 a month of compute credit with per-second billing ([Modal pricing](https://modal.com/pricing)). The GPU phase (deploy, load test, video) targets that credit; check current GPU prices on the pricing page before C21.
+- **Hosted LLM:** pre-labelling the Indian set and the optional B2-L baseline go through Project 2’s provider layer on DeepInfra; a few hundred calls.
+- **Hugging Face:** free account for the Space and model repos.
+
+## 11. Repository structure
+
+The package under `src/rvlm/` holds all logic; `notebooks/` holds only Kaggle drivers; `deploy/` holds everything needed to run the service; `configs/` holds every tunable value.
+
+```
+receipt_vlm/
+├── README.md                  # thesis first, results table, demo link, architecture
+├── REFERENCE.md               # this document, exported from the doc
+├── MODEL_CARD.md              # intended use, data, metrics, limits, privacy
+├── pyproject.toml
+├── requirements.txt           # pinned, training and eval
+├── configs/
+│   ├── config.yaml            # paths, splits, training, sweep levels, thresholds
+│   ├── prompts/               # versioned prompts, hashed into results
+│   └── rules.yaml             # business-rule tolerances
+├── src/rvlm/
+│   ├── data/                  # CORD, SROIE, Indian set loaders; canonical schema; splits
+│   ├── formats/               # JSON and TOON codecs, round-trip, token counting
+│   ├── baselines/             # zero-shot, OCR pipeline
+│   ├── train/                 # collator, label masking, QLoRA trainer, merge, GGUF export
+│   ├── infer/                 # batched inference, prediction cache, backends
+│   ├── eval/                  # normaliser, matcher, F1, TED, bootstrap, tables, plots
+│   ├── validate/              # Pydantic schema, business rules, review routing
+│   ├── serving/               # FastAPI app, OpenAI-compatible client, MockBackend, metrics
+│   └── llm/                   # hosted-LLM provider + cache, ported from Project 2
+├── deploy/
+│   ├── docker/                # api, vllm, llamacpp Dockerfiles
+│   ├── compose/               # docker-compose: api + backend + prometheus + grafana
+│   ├── grafana/               # dashboard JSON and provisioning
+│   ├── modal_app.py           # GPU deployment
+│   └── space/                 # Hugging Face Space app (Gradio + llama.cpp)
+├── loadtest/                  # Locust scenarios
+├── .github/workflows/         # ci.yml, release.yml, eval-gate.yml
+├── notebooks/                 # Kaggle drivers only
+├── scripts/                   # smoke_cNN.py per commit
+├── tests/                     # synthetic fixtures; replayed model outputs
+├── annotations/               # Indian set labels, labelling guide, failure-mode hand checks
+└── results/                   # metrics JSON, figures, releases.json
+```
+
+Synthetic fixtures are receipt images rendered in code (text drawn onto a blank image) with their labels. They are ugly, but they let every commit’s tests run on a clean clone, including the serving path through `MockBackend`.
+
+## 12. Commit plan
+
+**31 commits in 8 phases, each a logical unit with passing tests; GPU and deployment commits also have a smoke run whose output you paste back.** Phases 0–5 are the research; Phase 6 is the production build; every phase exit is a shippable checkpoint.
+
+### Phase 0 — Foundations
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C1 | Scaffold: package, pinned requirements, `config.yaml`, README thesis, synthetic receipt fixture generator | Clean-venv install; `pytest` green | Local |
+| C2 | Kaggle driver; load Qwen3-VL-2B in 4-bit on the T4; one inference; tokens-per-image curve; memory and session limits | Inference returns text; numbers written into Sections 5.3 and 10.2 | Kaggle |
+
+**Exit:** the package installs on Kaggle at a pinned commit and the model runs.
+
+### Phase 1 — Data, scoring and formats
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C3 | CORD and SROIE loaders, canonical schema, frozen splits; EDA: field frequencies, sub-items, image sizes, number formats, how often gold labels fail each business rule | Split sizes and EDA numbers written into Section 4; split IDs committed | Local |
+| C4 | Normaliser, item matcher, field F1, tree-edit-distance accuracy | Hand-built cases (missing, hallucinated, misread, merged items) score as expected; perfect prediction scores 1.0 | Local |
+| C5 | JSON and TOON codecs; delimiter and non-uniform-item decisions; token statistics per format on train | Every train target round-trips exactly; token saving per receipt recorded | Local |
+
+**Exit:** a fixed scorer and two lossless formats, with the expected token saving known before any model runs.
+
+### Phase 2 — Baselines
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C6 | Batched inference harness (vLLM on T4), prediction cache, resumable runs | Second identical run makes zero model calls | Kaggle |
+| C7 | B0-JSON and B0-TOON; prompt iteration on validation only | Validation F1, parse rate and tokens recorded; prompts frozen and hashed | Kaggle |
+| C8 | B2: PaddleOCR then text-only Qwen3-VL-2B | Validation F1 recorded; OCR text cached | Kaggle |
+| C9 | B1: Qwen3-VL-4B zero-shot (Should) | Validation F1 recorded | Kaggle |
+
+**Exit:** the numbers fine-tuning has to beat.
+
+### Phase 3 — Training
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C10 | Collator, label masking, QLoRA trainer; overfit test on 10 receipts | Label-mask unit test; the 10 targets reproduced exactly | Kaggle |
+| C11 | F-JSON, seed 0; timing; budget re-plan of Section 7 | Validation F1; GPU hours per run written into Section 10.2 | Kaggle |
+| C12 | F-TOON, seed 0 | Validation F1 and output tokens vs F-JSON | Kaggle |
+| C13 | Seeds 1 and 2 for both formats | Seed range reported | Kaggle |
+| C14 | Merge into fp16 base, post-merge check, push to Hugging Face Hub | Merged F1 within 0.5 points of adapter | Kaggle |
+
+**Exit:** two trained, versioned models with validation numbers.
+
+### Phase 4 — Efficiency, decoding and validation
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C15 | Resolution sweep R1–R5 on validation | F1 vs visual tokens curve; serving resolution chosen | Kaggle |
+| C16 | F-JSON-CD: schema-constrained decoding | Parse rate and F1 vs F-JSON | Kaggle |
+| C17 | Validation layer: schema, business rules, review routing; tolerances set on validation predictions | Rules pass ≥ 95% of gold labels; flag precision and recall on validation | Local |
+| C18 | Ablations as budget allows (A1, A4, A5, then A2, A3) and F-SROIE | Each ablation’s table; cut items logged | Kaggle |
+
+**Exit:** every setting frozen on validation.
+
+### Phase 5 — Evaluation (test sets used once)
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C19 | Freeze configs; run all conditions on CORD and SROIE test | All predictions cached and committed as replay fixtures | Kaggle |
+| C20 | Indian OOD set: port Project 2’s LLM provider and cache for pre-labelling; collect, redact, pre-label, hand-correct, run (collection can start any time earlier) | Labels committed; F1 and case studies | Local + Kaggle |
+| C21 | Bootstrap intervals, decision rules from 9.3, failure taxonomy hand checks | Every claim marked supported, falsified or inconclusive | Local |
+
+**Exit:** the numbers exist, whatever they say.
+
+### Phase 6 — Production
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C22 | FastAPI service, OpenAI-compatible client, `MockBackend`, retry policy, Prometheus metrics | API tests pass with the mock; `/metrics` exposes every metric in 8.5 | Local |
+| C23 | Docker images; docker-compose with Prometheus and Grafana; dashboard JSON | `docker compose up` shows live panels from mock traffic | Local |
+| C24 | GGUF conversion and quantization; llama.cpp backend | F1 per quant level; same outputs through the API as through the harness on 20 receipts | Kaggle + Local |
+| C25 | Modal deployment: vLLM with both adapters, API in front | Golden-set F1 through the live endpoint matches C19 within 1 point | Modal |
+| C26 | Locust load tests; record dashboard and demo video; stop the GPU app | Throughput, p50/p95 and cost per 1,000 receipts per scenario; video saved | Modal + Local |
+| C27 | Hugging Face Space: Gradio + llama.cpp, stats tab, rate limit; CPU load test | Public URL works from a fresh browser; CPU latency recorded | HF Space |
+| C28 | GitHub Actions: CI with replay test, release to GHCR and Space, eval gate; `releases.json` | A deliberately broken rule fails CI; the gate blocks a worse model | GitHub |
+
+**Exit:** a public demo anyone can try, plus recorded GPU numbers.
+
+### Phase 7 — Shipping
+
+| Commit | What | Check | Runs on |
+| --- | --- | --- | --- |
+| C29 | Figures and case studies: a clean receipt, a TOON win, a flagged wrong total, an Indian receipt failure | Each figure readable alone, with a caption | Local |
+| C30 | Writeup, model card, README with results table, demo link and video | A new reader can state the four claims | Local |
+| C31 | Cleanup; clean-clone reproduction on synthetic fixtures | `pytest` green from a fresh clone | Local |
+
+## 13. Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| The zero-shot base model is already strong, so fine-tuning gains are small | Claim 1’s thresholds are pre-registered; a small gain is reported honestly. The story shifts to cost: a fine-tuned 2B model matching a 4B model or an OCR pipeline at lower cost |
+| fp16 training on the T4 is unstable (NaN loss) | Watch for overflow from the first steps; fall back to a short bf16 run on a Modal GPU and log it |
+| Kaggle quota runs out mid-plan | Must, Should, Could priorities (Section 7.3); checkpoints resume across sessions; wait for the weekly reset rather than cut Must items |
+| Receipt items are too non-uniform for TOON’s table layout | C5 measures coverage before training; option A (pad empties) keeps the table; if the saving is small, that is itself a finding |
+| vLLM’s LoRA support does not cover Qwen3-VL as needed | Serve two merged models instead of two adapters |
+| Converting the fine-tuned model to GGUF fails or loses accuracy | Measure F1 per quant level; fall back to Q8\_0, or to `transformers` on CPU with a clear latency warning |
+| CPU inference on the free Space is too slow to be usable | Lowest resolution that passes claim 3, smallest acceptable quant, TOON output; the UI states the expected wait |
+| Business rules fire on correct receipts (discounts, rounding) | Gold-label audit in C3 and tolerance tuning on validation in C17; rules that misfire on gold labels are loosened or dropped |
+| 100 CORD test receipts give wide intervals | Paired bootstrap; SROIE’s 347 receipts as a second check; sample sizes stated everywhere |
+| Modal costs exceed the free credit | GPU phase is short and planned; load tests have fixed durations; the app is stopped right after the video |
+| Personal data in the Indian set | Redact before images leave the phone; publish images only by choice |
+| Scope creep | Out of scope: Kubernetes, multi-page invoices, handwriting, a TOON decoding grammar, a labelling UI. Listed as future work |
+
+## 14. Resume bullets and interview narrative
+
+### 14.1 Resume bullets
+
+Draft now, fill numbers only when measured. **Every bracketed placeholder is currently false and must not appear on a resume until it exists.**
+
+1. Fine-tuned Qwen3-VL-2B with QLoRA on a single T4 to extract structured data from receipt images, improving field-level F1 on CORD from \[X\] (zero-shot) and \[Y\] (OCR + LLM pipeline) to \[Z\].
+2. Showed that fine-tuning lets the model generate token-efficient TOON at \[within X points\] of JSON accuracy with \[Y%\] fewer output tokens, and that cutting visual tokens by \[X%\] cost \[Y\] F1 points.
+3. Deployed the model end to end: FastAPI with schema and arithmetic validation routing \[X%\] of wrong extractions to human review, vLLM on serverless GPU (\[X\] receipts/s, p95 \[Y\] s), a public llama.cpp CPU demo, Prometheus/Grafana monitoring, and CI with an accuracy gate.
+
+### 14.2 Interview narrative
+
+**“Walk me through the project.”** Companies process receipts and invoices at scale and pay per token. I fine-tuned a small open vision model to read receipts into structured data, then asked three questions tutorials skip: what format should it write, how much image detail does it need, and how do you catch it when it is wrong. Then I deployed it on GPU and CPU with monitoring. \[Results.\]
+
+**“Why not just use GPT or Gemini?”** For a company processing millions of documents, cost, latency, data privacy and vendor lock-in matter. A fine-tuned 2B model runs on hardware you control. I measured the cost per 1,000 receipts rather than asserting it.
+
+**“Why QLoRA?”** It fits training on a free 16 GB GPU by storing base weights in 4-bit while training small adapters in higher precision. I also measured what the quantization cost against plain LoRA. \[A4 numbers.\]
+
+**“What is TOON and why test it?”** It writes the keys of repeated items once, like a CSV header, so receipts with many line items need fewer output tokens. Prior benchmarks found models generate it less accurately than JSON because they never saw it in training. Fine-tuning is exactly the fix for that, so I tested it. \[Result.\]
+
+**“How do you know when the model is wrong in production?”** Receipts check themselves: items add up to a subtotal, subtotal plus tax is the total. Those rules route suspicious extractions to review, and I measured their precision and recall like a classifier.
+
+**“How did you deploy it?”** Same API, two backends: vLLM on a serverless GPU for throughput, llama.cpp on a free CPU for an always-on demo. Monitoring tracks latency, tokens and review rate; CI blocks a release if accuracy drops on a golden set.
+
+**“How does this connect to your other work?”** Meghnad turns call audio into structured insights; this turns images into structured data. Projects 2 and 3 never trust an LLM’s output without an outside check, and this project applies the same idea with arithmetic validation.
+
+**“What failed?”** \[Fill from C21: the weakest claim, the worst Indian-receipt failure, and anything that broke during deployment.\]
+
+## 15. Reading list
+
+**Read closely before Phase 1:**
+
+- [Token-Oriented Object Notation vs JSON: A Benchmark of Plain and Constrained Decoding Generation](https://arxiv.org/abs/2603.03306) — Matveev, Feb 2026. The result this project tries to overturn with fine-tuning.
+- [TOON specification and benchmarks](https://github.com/toon-format/toon) — know the table syntax, delimiters, and when the format falls back.
+- [Qwen3-VL Technical Report](https://arxiv.org/abs/2511.21631) — architecture, image resolution handling, model sizes.
+
+**Read for implementation (titles from memory; confirm details before citing):**
+
+- Dettmers et al., 2023, “QLoRA: Efficient Finetuning of Quantized LLMs” — NF4, double quantization, paged optimizers.
+- Hu et al., 2021, “LoRA: Low-Rank Adaptation of Large Language Models”.
+- Kim et al., 2022, “OCR-free Document Understanding Transformer” (Donut) — the CORD metric.
+- Park et al., 2019, “CORD: A Consolidated Receipt Dataset for Post-OCR Parsing”.
+- Huang et al., 2019, ICDAR 2019 Competition on Scanned Receipt OCR and Information Extraction (SROIE).
+- Kwon et al., 2023, “Efficient Memory Management for Large Language Model Serving with PagedAttention” (vLLM).
+- [Unsloth’s Qwen3-VL run and fine-tune guide](https://unsloth.ai/docs/models/tutorials/qwen3-how-to-run-and-fine-tune/qwen3-vl-how-to-run-and-fine-tune) — practical settings and GGUF notes.
+
+**Read for positioning (skim):**
+
+- [Notation Matters: A Benchmark Study of Token-Optimized Formats in Agentic AI Systems](https://arxiv.org/abs/2605.29676) — Kutschka & Geiger, May 2026.
+- Tam et al., 2024, “Let Me Speak Freely?” on format restrictions and LLM accuracy (title from memory; confirm).
+- [vLLM LoRA adapters documentation](https://docs.vllm.ai/en/stable/features/lora/) — serving and dynamically loading adapters.
+
+## 16. Progress tracker, open decisions and build log
+
+| Phase | Commits | Status | Exit criterion |
+| --- | --- | --- | --- |
+| 0 — Foundations | C1–C2 | Not started | Package installs on Kaggle; model runs on the T4 |
+| 1 — Data, scoring and formats | C3–C5 | Not started | Fixed scorer; lossless JSON and TOON; expected token saving known |
+| 2 — Baselines | C6–C9 | Not started | Zero-shot and OCR numbers on validation |
+| 3 — Training | C10–C14 | Not started | Two trained, merged, versioned models |
+| 4 — Efficiency, decoding and validation | C15–C18 | Not started | Every setting frozen on validation |
+| 5 — Evaluation | C19–C21 | Not started | Decision rules applied on test sets |
+| 6 — Production | C22–C28 | Not started | Public CPU demo; recorded GPU load test and video; CI live |
+| 7 — Shipping | C29–C31 | Not started | Writeup, model card, README, clean-clone reproduction |
+
+**Open decisions** (settle each at the commit named):
+
+- [ ] TOON delimiter and non-uniform-item handling (C5)
+- [ ] Final `max_pixels` for training and serving (C3 sets the sweep range; C15 picks the level)
+- [ ] Which adapter the CPU demo serves: JSON or TOON (after C21)
+- [ ] Modal GPU type, T4 or L4, by measured cost per 1,000 receipts (C25)
+- [ ] Permanent hosted Grafana dashboard (for example Grafana Cloud free tier) or the Space’s stats tab only (C27)
+- [ ] Whether to publish the Indian receipt images or only their labels (C20)
+- [ ] Licences of CORD and the chosen SROIE mirror for publishing adapters (C3)
+- [ ] When to start Project 4 relative to Projects 2 and 3, which are still in progress
+
+**Build log** (newest first):
+
+| Date | Commit | What happened |
+| --- | --- | --- |
+| 2026-12-18 | C1 | Scaffold: `rvlm` package, strict typed config (unknown keys fail; values measured later are null and fail loudly through `require`), pre-registered decision thresholds locked by a test, synthetic receipt generator (arithmetically consistent CORD-like labels with non-uniform rows, sub-items, card payments and both thousands separators), smoke script. 320 tests pass on Python 3.12 and 3.13. Python floor raised to 3.12 because numpy 2.5 requires it; the Mac and Kaggle both qualify. The Project 2 LLM-provider port moved from C1 to C20, the first commit that calls a hosted LLM. |
+| 2026-12-18 | — | Plan agreed: receipt-to-structured-data with Qwen3-VL-2B QLoRA on Kaggle; JSON vs TOON as the format comparison; GPU serving on Modal for load tests and a demo video, then stopped; permanent CPU demo on a Hugging Face Space; Grafana dashboard included. Replaces the cancelled ChartQA VLM project, which stopped over GPU-resource concerns. |
