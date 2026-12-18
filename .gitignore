@@ -13,11 +13,12 @@ dist/
 .env
 
 # Data and heavy artifacts: datasets, adapters, merged weights and GGUF files
-# live on Hugging Face Hub or Kaggle, never in git.
-data/
-cache/
-checkpoints/
-outputs/
+# live on Hugging Face Hub or Kaggle, never in git. Anchored with a leading "/" so
+# that src/rvlm/data/ (code) is not caught by the data/ rule.
+/data/
+/cache/
+/checkpoints/
+/outputs/
 *.safetensors
 *.gguf
 *.bin

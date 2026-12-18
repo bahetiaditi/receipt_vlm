@@ -1,6 +1,6 @@
 # REFERENCE — Receipt VLM (Project 4)
 
-Exported from the live reference doc; regenerate this file whenever the doc changes. Last export: 2026-12-18 (C2).
+Exported from the live reference doc; regenerate this file whenever the doc changes. Last export: 2026-12-18 (C3).
 
 ## 0. How to use this document
 
@@ -127,13 +127,13 @@ A prediction is parsed with its format’s decoder, converted to the canonical o
 | Dataset | Receipts (train / val / test) | Labels | Source | Role |
 | --- | --- | --- | --- | --- |
 | CORD v2 | 800 / 100 / 100 | Nested: line items, subtotals, payment; about 30 field types | Indonesian shops and restaurants; Hugging Face `naver-clova-ix/cord-v2` | Main training and evaluation set |
-| SROIE (ICDAR 2019, Task 3) | 626 / — / 347 | Flat: company, date, address, total | Mostly Malaysian receipts; a Hugging Face mirror chosen in C3 | Second benchmark; tests a different schema with the same pipeline |
+| SROIE (ICDAR 2019, Task 3) | 626 / — / 347 | Flat: company, date, address, total | Mostly Malaysian receipts; source chosen when its loader is built, just before F-SROIE (C18) | Second benchmark; tests a different schema with the same pipeline |
 | Indian OOD set | — / — / \~50 | CORD schema, hand-labelled | Your own receipts (grocery, restaurant, pharmacy, fuel) | Generalisation to unseen layouts, currency (₹) and mixed scripts; never trained on |
 
 ### 4.1 Splits and how they are used
 
 - **CORD:** train for fitting; validation for every decision (prompt, hyperparameters, resolution, which adapter to deploy); test touched once, in Phase 5.
-- **SROIE:** no official validation split, so C3 carves 10% of train (fixed seed) as validation.
+- **SROIE:** no official validation split, so its loader (C18) carves 10% of train (fixed seed) as validation.
 - **Indian set:** test only. Used once, after all decisions are frozen.
 - Every split’s receipt IDs are committed to git before any model run.
 
@@ -186,7 +186,7 @@ JSON repeats every key on every line item; TOON writes the keys once as a table 
 
 ### 5.3 Visual tokens
 
-Qwen VL models split the image into patches and merge them, so the number of visual tokens grows with pixel count. The processor's `min_pixels` and `max_pixels` settings bound it. C2 measures the exact tokens-per-image curve for Qwen3-VL-2B instead of assuming a patch size.
+Qwen VL models split the image into patches and merge them, so the number of visual tokens grows with pixel count. The processor's `min_pixels` and `max_pixels` settings bound it. Measured in C2: Qwen3-VL-2B uses patch size 16 and merge size 2, so one visual token covers 32×32 pixels. The default bounds are 65,536 to 16,777,216 pixels (64 to 16,384 tokens). With those defaults a 450×420 receipt costs 182 tokens, a 1000×750 scan 713, and a 4032×3024 phone photo 11,844; capping at 1,048,576 pixels brings the photo to 972. `rvlm.vision.tokens` matched the real processor on all 18 checked sizes and caps.
 
 The resolution sweep (Section 7.2) uses five `max_pixels` levels, chosen in C3 from the image size distribution, spanning roughly 8× in visual tokens.
 
@@ -425,7 +425,9 @@ All versions pinned in C1. Qwen3-VL needs a recent `transformers`; the Kaggle im
 
 ### 10.2 Compute budget
 
-- **Kaggle:** T4 with 16 GB, 30 GPU hours a week. C2 records session limits, RAM and disk. Every long job checkpoints and resumes.
+- **Kaggle:** measured in C2: Python 3.13.16, torch 2.11.0+cu130, 2× Tesla T4 (15.6 GB each, compute capability 7.5), 4 CPUs, 33.7 GB RAM, 20.9 GB free disk; 30 GPU hours a week. Every long job checkpoints and resumes. torch reports bf16 as supported on the T4, but compute capability 7.5 has no native bf16, so training stays in fp16.
+  - **Model footprint (C2):** Qwen3-VL-2B in 4-bit peaks at 1.60 GB after loading and 1.66 GB after one generation, leaving most of the T4 free for training activations. Loading took 51 s including the 4.26 GB first download.
+  - **Generation speed (C2):** one greedy `transformers` generation of 109 tokens took 17.6 s (about 6 tokens per second, first call, warm-up included). At that rate one evaluation pass over 100 receipts would take over an hour, so evaluation runs through vLLM (C6), and the 4-bit model is used for training memory, not for evaluation speed.
 - **Training cost:** unknown until C11 times one F-JSON run. The 7 Must training runs (F-JSON × 3, F-TOON × 3, plus the overfit test) are scheduled first; Should and Could runs fill later weeks.
 - **Evaluation:** batched with vLLM on the T4 where possible, which is much faster than generating one receipt at a time with `transformers`. Predictions are cached by (model version, prompt hash, image hash, max\_pixels), so nothing is generated twice.
 - **Modal:** the Starter plan includes $30 a month of compute credit with per-second billing ([Modal pricing](https://modal.com/pricing)). The GPU phase (deploy, load test, video) targets that credit; check current GPU prices on the pricing page before C21.
@@ -491,7 +493,7 @@ Synthetic fixtures are receipt images rendered in code (text drawn onto a blank 
 
 | Commit | What | Check | Runs on |
 | --- | --- | --- | --- |
-| C3 | CORD and SROIE loaders, canonical schema, frozen splits; EDA: field frequencies, sub-items, image sizes, number formats, how often gold labels fail each business rule | Split sizes and EDA numbers written into Section 4; split IDs committed | Local |
+| C3 | CORD v2 loader, canonical schema, frozen splits; EDA: field frequencies, sub-items, image sizes, number formats, how often gold labels fail each business rule | Split sizes and EDA numbers written into Section 4; split IDs committed | Local |
 | C4 | Normaliser, item matcher, field F1, tree-edit-distance accuracy | Hand-built cases (missing, hallucinated, misread, merged items) score as expected; perfect prediction scores 1.0 | Local |
 | C5 | JSON and TOON codecs; delimiter and non-uniform-item decisions; token statistics per format on train | Every train target round-trips exactly; token saving per receipt recorded | Local |
 
@@ -527,7 +529,7 @@ Synthetic fixtures are receipt images rendered in code (text drawn onto a blank 
 | C15 | Resolution sweep R1–R5 on validation | F1 vs visual tokens curve; serving resolution chosen | Kaggle |
 | C16 | F-JSON-CD: schema-constrained decoding | Parse rate and F1 vs F-JSON | Kaggle |
 | C17 | Validation layer: schema, business rules, review routing; tolerances set on validation predictions | Rules pass ≥ 95% of gold labels; flag precision and recall on validation | Local |
-| C18 | Ablations as budget allows (A1, A4, A5, then A2, A3) and F-SROIE | Each ablation’s table; cut items logged | Kaggle |
+| C18 | Ablations as budget allows (A1, A4, A5, then A2, A3); SROIE loader and F-SROIE | Each ablation’s table; cut items logged | Kaggle |
 
 **Exit:** every setting frozen on validation.
 
@@ -636,7 +638,7 @@ Draft now, fill numbers only when measured. **Every bracketed placeholder is cur
 
 | Phase | Commits | Status | Exit criterion |
 | --- | --- | --- | --- |
-| 0 — Foundations | C1–C2 | Not started | Package installs on Kaggle; model runs on the T4 |
+| 0 — Foundations | C1–C2 | In progress | Package installs on Kaggle; model runs on the T4 |
 | 1 — Data, scoring and formats | C3–C5 | Not started | Fixed scorer; lossless JSON and TOON; expected token saving known |
 | 2 — Baselines | C6–C9 | Not started | Zero-shot and OCR numbers on validation |
 | 3 — Training | C10–C14 | Not started | Two trained, merged, versioned models |
@@ -653,13 +655,14 @@ Draft now, fill numbers only when measured. **Every bracketed placeholder is cur
 - [ ] Modal GPU type, T4 or L4, by measured cost per 1,000 receipts (C25)
 - [ ] Permanent hosted Grafana dashboard (for example Grafana Cloud free tier) or the Space’s stats tab only (C27)
 - [ ] Whether to publish the Indian receipt images or only their labels (C20)
-- [ ] Licences of CORD and the chosen SROIE mirror for publishing adapters (C3)
+- [ ] SROIE source and licence (C18); CORD is CC BY 4.0, confirmed in C3
 - [ ] When to start Project 4 relative to Projects 2 and 3, which are still in progress
 
 **Build log** (newest first):
 
 | Date | Commit | What happened |
 | --- | --- | --- |
-| 2026-12-18 | C2 (delivered, awaiting Kaggle run) | Kaggle driver notebook; GPU-side lock `requirements-train.txt` (transformers 5.27.1, peft 0.22.0, bitsandbytes 0.51.0, accelerate 1.16.0) generated by `scripts/compile_train_lock.py`, which drops torch and its CUDA subtree so the Kaggle image’s own torch build is kept; `rvlm.vision.tokens` reproduces Qwen’s image resizing to count visual tokens without a model (checked against transformers’ own processor in the sandbox: 15 of 15 sizes match, including max\_pixels overrides); `rvlm.infer.load` loads Qwen3-VL-2B in 4-bit NF4 on GPU 0 and runs one greedy generation with token counts and latency; `rvlm.env` snapshots versions, GPU and disk. 532 tests pass on the Mac path (1 skipped without transformers). Finding: without a pixel cap a 4032×3024 phone photo costs about 11,800 visual tokens versus 182 for a small receipt, so `max_pixels` is a first-order cost lever. |
+| 2026-12-18 | C3 (delivered, awaiting Mac run) | CORD v2 loader reading the Hugging Face parquet files directly (pyarrow + huggingface-hub, no datasets library) at a pinned dataset revision; canonical schema module that turns raw gt\_parse into the canonical object and records every repair (single items stored as dicts, flat v1-style sub\_\* keys, list leaves, unknown keys); frozen splits file with per-receipt fingerprints over image bytes and canonical label; amount parser and the four arithmetic rules, which report which variant passed (plain or with sub-items; strict or tax-inclusive); EDA covering field coverage, item structure, number formats, image sizes, a proposed 5-level resolution sweep and a gold-label rule audit. Vision constants measured in C2 moved into config. SROIE loader moved out of C3 to just before F-SROIE (C18): no source and licence could be verified yet, and CORD is the main benchmark. CORD licence confirmed as CC BY 4.0. Also carries C2’s results/c02/env.json, the notebook’s pytest summary fix and a bf16\_native field. 575 tests pass, 1 skipped without transformers; a full dry run on 1,000 synthetic receipts laid out as CORD parquet passed. |
+| 2026-12-18 | C2 | Kaggle driver notebook; GPU-side lock `requirements-train.txt` (transformers 5.27.1, peft 0.22.0, bitsandbytes 0.51.0, accelerate 1.16.0) generated by `scripts/compile_train_lock.py`, which drops torch and its CUDA subtree so the Kaggle image’s own torch build is kept; `rvlm.vision.tokens` reproduces Qwen’s image resizing to count visual tokens without a model (checked against transformers’ own processor in the sandbox: 15 of 15 sizes match, including max\_pixels overrides); `rvlm.infer.load` loads Qwen3-VL-2B in 4-bit NF4 on GPU 0 and runs one greedy generation with token counts and latency; `rvlm.env` snapshots versions, GPU and disk. 532 tests pass on the Mac path (1 skipped without transformers). Finding: without a pixel cap a 4032×3024 phone photo costs about 11,800 visual tokens versus 182 for a small receipt, so `max_pixels` is a first-order cost lever. Kaggle run passed: token parity 18 of 18 against the real Qwen3-VL processor (patch 16, merge 2); 4-bit peak memory 1.66 GB; 109 tokens in 17.6 s with transformers generate. Zero-shot output invented its own schema, listed unit prices and sub-items as separate line items, and normalised amounts (275.550 became 275550): the format problem fine-tuning has to solve. Package conflicts reported by pip (numba needs numpy < 2.3, gradio 6.30 needs pillow < 13) do not affect this project yet; the gradio one must be resolved for the Space in C27. |
 | 2026-12-18 | C1 | Scaffold: `rvlm` package, strict typed config (unknown keys fail; values measured later are null and fail loudly through `require`), pre-registered decision thresholds locked by a test, synthetic receipt generator (arithmetically consistent CORD-like labels with non-uniform rows, sub-items, card payments and both thousands separators), smoke script. 320 tests pass on Python 3.12 and 3.13, and on the Mac (3.12.5) as commit adfdc88. Python floor raised to 3.12 because numpy 2.5 requires it; the Mac and Kaggle both qualify. The Project 2 LLM-provider port moved from C1 to C20, the first commit that calls a hosted LLM. |
 | 2026-12-18 | — | Plan agreed: receipt-to-structured-data with Qwen3-VL-2B QLoRA on Kaggle; JSON vs TOON as the format comparison; GPU serving on Modal for load tests and a demo video, then stopped; permanent CPU demo on a Hugging Face Space; Grafana dashboard included. Replaces the cancelled ChartQA VLM project, which stopped over GPU-resource concerns. |

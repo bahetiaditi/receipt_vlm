@@ -35,6 +35,8 @@ class PathsCfg(_Strict):
 
 class CordCfg(_Strict):
     hf_id: str
+    revision: str | None
+    splits_file: str
 
 
 class SroieCfg(_Strict):
@@ -71,8 +73,22 @@ class FormatsCfg(_Strict):
 
 
 class VisionCfg(_Strict):
+    patch_size: int = Field(gt=0)
+    merge_size: int = Field(gt=0)
+    min_pixels: int = Field(gt=0)
+    default_max_pixels: int = Field(gt=0)
     max_pixels: int | None = Field(default=None, gt=0)
     sweep_levels: list[int]
+    sweep_coverage_quantile: float = Field(gt=0, le=1)
+    sweep_max_tokens: int = Field(gt=0)
+    sweep_span: float = Field(gt=1)
+
+    def spec(self, max_pixels: int | None = None):
+        """VisionSpec for token accounting; defaults to the processor's own cap."""
+        from rvlm.vision.tokens import VisionSpec
+
+        cap = max_pixels or self.max_pixels or self.default_max_pixels
+        return VisionSpec(self.patch_size, self.merge_size, self.min_pixels, cap)
 
     @field_validator("sweep_levels")
     @classmethod

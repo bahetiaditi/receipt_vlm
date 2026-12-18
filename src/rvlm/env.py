@@ -48,7 +48,10 @@ def gpu_info() -> dict:
         "name": props.name,
         "total_memory_gb": round(props.total_memory / 1e9, 2),
         "compute_capability": f"{props.major}.{props.minor}",
+        # torch reports bf16 "supported" on a T4 (cc 7.5) through emulation; only
+        # cc >= 8.0 runs it natively, which is what decides fp16 vs bf16 training.
         "bf16_supported": bool(torch.cuda.is_bf16_supported()),
+        "bf16_native": props.major >= 8,
         "torch_cuda_build": torch.version.cuda,
     }
 

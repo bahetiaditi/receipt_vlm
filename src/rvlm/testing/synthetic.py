@@ -26,6 +26,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from rvlm.data.schema import canonicalize
+
 ITEM_NAMES = [
     "ICED LATTE",
     "HOT AMERICANO",
@@ -119,7 +121,8 @@ def make_receipt(seed: int) -> SyntheticReceipt:
     else:
         total["creditcardprice"] = fmt(total_value)
 
-    label = {"menu": menu, "sub_total": sub_total, "total": total}
+    # Canonical key order, so synthetic labels look exactly like canonical CORD labels.
+    label, _ = canonicalize({"menu": menu, "sub_total": sub_total, "total": total})
     rows = _layout(rng.choice(SHOP_NAMES), label)
     lines = [f"{left}  {right}".strip() for left, right in rows]
     return SyntheticReceipt(
