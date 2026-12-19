@@ -45,3 +45,33 @@ def save_run(rep: RunReport, golds: dict[str, dict], out_dir: Path, name: str, m
         json.dumps(summary | {"metrics": m}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     return summary
+
+
+def load_rows(path: Path) -> list[dict]:
+    with open(path, encoding="utf-8") as fh:
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def rescore(rows: list[dict], golds: dict[str, dict], codec, min_sim: float) -> RunReport:
+    """Re-decode and re-score saved raw outputs (from ``save_run``) without a GPU.
+
+    Used when the decoder or scorer changes after a run: the generations stay fixed,
+    so old and new numbers differ only by the measurement change."""
+    from rvlm.eval.score import aggregate, score_receipt
+    from rvlm.infer.runner import Prediction
+
+    preds = []
+    for r in rows:
+        if r["text"] is None:
+            receipt, err, rec = None, r["error"], False
+        else:
+            d = codec.decode(r["text"])
+            receipt, err, rec = d.receipt, d.error, d.recovered
+        preds.append(Prediction(r["id"], r["text"], receipt, err, rec,
+                                score_receipt(receipt, golds[r["id"]], min_sim),
+                                r["prompt_tokens"], r["output_tokens"], None, True))  # fmt: skip
+    metrics = aggregate([p.score for p in preds])
+    out_tok = [p.output_tokens for p in preds if p.output_tokens is not None]
+    metrics["recovered_rate"] = round(sum(p.recovered for p in preds) / len(preds), 4)
+    metrics["mean_output_tokens"] = round(sum(out_tok) / len(out_tok), 1) if out_tok else None
+    return RunReport(preds, metrics, 0, len(preds), 0.0)

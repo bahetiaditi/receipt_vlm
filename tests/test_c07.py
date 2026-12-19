@@ -18,7 +18,7 @@ from rvlm.validate.arith import Outcome, check_items, check_receipt
 
 CFG = load_config()
 SPEC = CFG.vision.spec()
-PROMPTS = ["zeroshot_json_v1", "zeroshot_json_v2", "zeroshot_toon_v1"]
+PROMPTS = ["zeroshot_json_v1", "zeroshot_json_v2", "zeroshot_toon_v1", "zeroshot_toon_v2"]
 
 
 def _example(name):
@@ -42,7 +42,8 @@ def test_prompt_examples_decode_to_a_valid_consistent_receipt(name):
 def test_json_and_toon_prompts_show_the_same_example_receipt():
     js = JsonCodec().decode(_example("zeroshot_json_v2")).receipt
     to = ToonCodec("comma", "pad").decode(_example("zeroshot_toon_v1")).receipt
-    assert js == to == JsonCodec().decode(_example("zeroshot_json_v1")).receipt
+    to2 = ToonCodec("comma", "pad").decode(_example("zeroshot_toon_v2")).receipt
+    assert js == to == to2 == JsonCodec().decode(_example("zeroshot_json_v1")).receipt
 
 
 def test_prompt_versions_are_distinct_and_capped_at_three():

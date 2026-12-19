@@ -27,7 +27,7 @@ from dataclasses import dataclass
 
 import toon_format
 
-from rvlm.data.schema import ITEM_FIELDS, LIST_GROUPS, SchemaError, canonicalize
+from rvlm.data.schema import GROUP_ORDER, ITEM_FIELDS, LIST_GROUPS, SchemaError, canonicalize
 
 DELIMITERS = {"comma": ",", "tab": "\t", "pipe": "|"}
 _FENCE = re.compile(r"^\s*```[A-Za-z]*\s*\n(.*?)\n?\s*```\s*$", re.S)
@@ -57,11 +57,12 @@ def _to_canonical(obj) -> dict:
     if not isinstance(obj, dict):
         raise FormatError(f"top level is {type(obj).__name__}, not an object")
     try:
-        label, _ = canonicalize(obj)
+        label, _ = canonicalize(obj, allow_extra=True)
     except SchemaError as exc:
         raise FormatError(str(exc)) from exc
-    if not label:
-        # An empty TOON document decodes to {} by spec; for a receipt that means the
+    if not any(group in label for group in GROUP_ORDER):
+        # An empty TOON document decodes to {} by spec, and lenient TOON parsing turns
+        # any "a: b" line of garbage into a key. Without one real receipt group the
         # model produced nothing usable, so it counts as a parse failure.
         raise FormatError("no receipt fields")
     return label

@@ -46,6 +46,10 @@ COUNT_FIELDS = frozenset({"menu.cnt", "menu.sub.cnt", "total.menuqty_cnt", "tota
 LIST_GROUPS = ("menu", "void_menu")
 DICT_GROUPS = {"sub_total": SUB_TOTAL_FIELDS, "total": TOTAL_FIELDS}
 GROUP_ORDER = ("menu", "void_menu", "sub_total", "total")
+# Model output only (C7.1): scalar keys found at the top level, such as "menutype_cnt"
+# written outside "total". Kept here so they are scored as wrong fields instead of
+# failing the whole receipt; never moved into the group they probably belong to.
+EXTRA_GROUP = "extra"
 
 
 @dataclass(frozen=True)
@@ -120,7 +124,21 @@ def _ordered(d: dict, order: tuple[str, ...]) -> dict:
     return known | extra
 
 
+def _absent(value, path: str, repairs: list[Repair]) -> bool:
+    """A list or group written as "" or null means "not present" (C7.1).
+
+    Same rule as for empty leaves: the 2B model writes "sub": "" for items without
+    add-ons. Treating that as a format error would fail a whole receipt over a field
+    that carries no information."""
+    if value is None or value == "":
+        repairs.append(Repair("empty_container_dropped", path))
+        return True
+    return False
+
+
 def _canon_sub_item(raw: dict, path: str, repairs: list[Repair]) -> dict:
+    if not isinstance(raw, dict):
+        raise SchemaError(f"sub-item at {path} is {type(raw).__name__}, not dict")
     out = {}
     for k, v in raw.items():
         if k not in SUB_ITEM_FIELDS:
@@ -139,6 +157,8 @@ def _canon_item(raw: dict, path: str, repairs: list[Repair]) -> dict:
     for k, v in raw.items():
         p = f"{path}.{k}"
         if k == "sub":
+            if _absent(v, p, repairs):
+                continue
             subs = _non_empty(
                 [_canon_sub_item(s, f"{p}[{i}]", repairs) for i, s in
                  enumerate(_as_list(v, p, repairs))], p, repairs)  # fmt: skip
@@ -188,13 +208,20 @@ def _merge_group(value, group: str, repairs: list[Repair]) -> dict:
     return merged
 
 
-def canonicalize(gt_parse: dict) -> tuple[dict, list[Repair]]:
-    """Turn a raw CORD ``gt_parse`` (or any CORD-like dict) into the canonical object."""
+def canonicalize(gt_parse: dict, allow_extra: bool = False) -> tuple[dict, list[Repair]]:
+    """Turn a raw CORD ``gt_parse`` (or any CORD-like dict) into the canonical object.
+
+    ``allow_extra`` is for model output: an unknown top-level key with a scalar value
+    goes into the ``extra`` group (scored as a false positive). Labels keep the strict
+    default, so a surprise in the data still stops the pipeline."""
     if not isinstance(gt_parse, dict):
         raise SchemaError("gt_parse must be a dict")
     repairs: list[Repair] = []
     out: dict = {}
+    extra: dict = {}
     for group, value in gt_parse.items():
+        if (group in LIST_GROUPS or group in DICT_GROUPS) and _absent(value, group, repairs):
+            continue
         if group in LIST_GROUPS:
             items = _non_empty(
                 [_canon_item(it, f"{group}[{i}]", repairs) for i, it in
@@ -210,9 +237,14 @@ def canonicalize(gt_parse: dict) -> tuple[dict, list[Repair]]:
                 _put(fields, k, v, f"{group}.{k}", repairs)
             if fields:
                 out[group] = _ordered(fields, DICT_GROUPS[group])
+        elif allow_extra and group != EXTRA_GROUP and not isinstance(value, (dict, list)):
+            repairs.append(Repair("top_level_extra", group))
+            _put(extra, group, value, f"{EXTRA_GROUP}.{group}", repairs)
         else:
             raise SchemaError(f"unknown top-level group {group!r}")
-    return _ordered(out, GROUP_ORDER), repairs
+    if extra:
+        out[EXTRA_GROUP] = dict(sorted(extra.items()))
+    return _ordered(out, GROUP_ORDER + (EXTRA_GROUP,)), repairs
 
 
 def validate(obj: dict) -> None:
