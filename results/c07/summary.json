@@ -1,0 +1,96 @@
+{
+ "conditions": {
+  "b0_json_v1": {
+   "name": "b0_json_v1",
+   "format": "json",
+   "codec": "json",
+   "prompt": "zeroshot_json_v1",
+   "prompt_hash": "07ce2a434018",
+   "split": "validation",
+   "max_pixels": 1247232,
+   "model": "Qwen/Qwen3-VL-2B-Instruct",
+   "backend": "vllm 0.35.0",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 349.1,
+   "f1": 0.461,
+   "precision": 0.3289,
+   "recall": 0.7706,
+   "ted": 0.1827,
+   "exact": 0.0,
+   "parse_failure_rate": 0.06,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 389.7,
+   "placeholder_zeros_per_receipt": 8.85,
+   "by_group": {
+    "menu": 0.473,
+    "sub_total": 0.3372,
+    "total": 0.5065
+   }
+  },
+  "b0_json_v2": {
+   "name": "b0_json_v2",
+   "format": "json",
+   "codec": "json",
+   "prompt": "zeroshot_json_v2",
+   "prompt_hash": "106ca0f1f149",
+   "split": "validation",
+   "max_pixels": 1247232,
+   "model": "Qwen/Qwen3-VL-2B-Instruct",
+   "backend": "vllm 0.35.0",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 343.4,
+   "f1": 0.4629,
+   "precision": 0.3444,
+   "recall": 0.7056,
+   "ted": 0.1947,
+   "exact": 0.0,
+   "parse_failure_rate": 0.16,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 377.7,
+   "placeholder_zeros_per_receipt": 7.33,
+   "by_group": {
+    "menu": 0.4831,
+    "sub_total": 0.3266,
+    "total": 0.4945
+   }
+  },
+  "b0_toon_v1": {
+   "name": "b0_toon_v1",
+   "format": "toon",
+   "codec": "toon-comma-pad",
+   "prompt": "zeroshot_toon_v1",
+   "prompt_hash": "64577bfe7fe8",
+   "split": "validation",
+   "max_pixels": 1247232,
+   "model": "Qwen/Qwen3-VL-2B-Instruct",
+   "backend": "vllm 0.35.0",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 271.9,
+   "f1": 0.4433,
+   "precision": 0.5211,
+   "recall": 0.3857,
+   "ted": 0.315,
+   "exact": 0.03,
+   "parse_failure_rate": 0.45,
+   "recovered_rate": 0.42,
+   "mean_output_tokens": 218.1,
+   "placeholder_zeros_per_receipt": 0.71,
+   "by_group": {
+    "menu": 0.4236,
+    "sub_total": 0.4133,
+    "total": 0.5119
+   }
+  }
+ },
+ "decision": {
+  "b0_json_prompt": "zeroshot_json_v2",
+  "b0_toon_prompt": "zeroshot_toon_v1",
+  "chosen_on": "validation micro F1 (ties: fewer output tokens)"
+ }
+}
