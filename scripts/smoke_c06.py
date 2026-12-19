@@ -93,6 +93,11 @@ def main() -> int:
         else:
             print(f"vLLM did not become ready; last log lines from {log_path}:")
             print("".join(open(log_path).readlines()[-40:]))
+    except FileNotFoundError as exc:
+        print(
+            f"vLLM not installed ({exc}). Check the setup cell's output: its last line "
+            "should start with SETUP OK."
+        )
     except Exception as exc:  # report and fall back rather than lose the session
         print(f"vLLM path failed: {type(exc).__name__}: {exc}")
     finally:
@@ -124,7 +129,7 @@ def main() -> int:
     if ok:
         print("C6 SMOKE PASSED")
     elif not vllm_ok and hf_rep.generated == N_PARITY:
-        print("C6 SMOKE FAILED ON vLLM: transformers fallback works; see the server log above")
+        print("C6 SMOKE FAILED ON vLLM: transformers fallback works; see the vLLM messages above")
     else:
         print("C6 SMOKE FAILED")
     return 0 if ok else 1

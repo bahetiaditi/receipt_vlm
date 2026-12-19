@@ -1,0 +1,34 @@
+{
+ "commit": "C6 (89b7795)",
+ "source": "Kaggle run of scripts/smoke_c06.py, pasted output, 2026-12-19",
+ "outcome": "vLLM setup failed: python -m venv -> ensurepip exit status 1 on Kaggle; transformers fp16 fallback ran",
+ "env": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.27.1",
+  "gpu": "2x Tesla T4 15.64 GB, cc 7.5, bf16_native false"
+ },
+ "prompt": "07ce2a434018",
+ "max_pixels": 1247232,
+ "vllm_ok": false,
+ "hf_run": {
+  "receipts": 4,
+  "generated": 4,
+  "cached": 0,
+  "wall_s": 42.0,
+  "f1": 0.45,
+  "ted": 0.0856,
+  "exact": 0.0,
+  "parse_failure_rate": 0.25,
+  "mean_output_tokens": 312.2,
+  "receipts_per_s": 0.095,
+  "output_tokens_per_s": 29.7
+ },
+ "hf_prompt_tokens": [
+  1488,
+  1608,
+  707,
+  1604
+ ],
+ "tests_on_kaggle": "668 passed, 1 skipped"
+}
