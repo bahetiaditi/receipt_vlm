@@ -31,3 +31,6 @@ tests/_generated/
 .DS_Store
 .idea/
 .vscode/
+
+# vLLM server logs are large and session-specific
+/results/*/vllm_server.log

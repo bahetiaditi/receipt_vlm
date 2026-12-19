@@ -1,0 +1,19 @@
+Read this receipt and write its contents as one JSON object. Output only the JSON: no code fences, no explanation.
+
+Include a field only if its value is printed on this receipt. Do not write a field as 0, as an empty string or as an empty list just because it exists in the list below: leave it out. Leave out a whole group if none of its fields are printed.
+
+Use these groups and fields:
+- "menu": one entry per purchased line item:
+  "nm" item name, "num" item code, "unitprice" price of one unit, "cnt" quantity,
+  "discountprice" discount on the item, "price" line total, "itemsubtotal" item subtotal,
+  "vatyn" tax flag, "etc" other text on the item line,
+  "sub" add-ons or modifiers printed under the item, each with "nm", "unitprice", "cnt", "price", "etc".
+- "void_menu": cancelled items, same fields as "menu".
+- "sub_total": "subtotal_price", "discount_price", "service_price", "othersvc_price", "tax_price", "etc".
+- "total": "total_price", "total_etc", "cashprice", "changeprice", "creditcardprice", "emoneyprice",
+  "menutype_cnt" number of item types, "menuqty_cnt" number of items.
+
+Copy every value exactly as printed, as text, including separators such as "28,000" or "28.000".
+
+Example output for a different receipt (it has no discount, service charge or card payment, so those fields are absent):
+{"menu":[{"nm":"ICED LATTE","unitprice":"28,000","cnt":"2","price":"56,000"},{"nm":"CROISSANT","cnt":"1","price":"22,000"}],"sub_total":{"subtotal_price":"78,000","tax_price":"7,800"},"total":{"total_price":"85,800","cashprice":"100,000","changeprice":"14,200"}}

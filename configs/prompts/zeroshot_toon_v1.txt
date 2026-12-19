@@ -1,0 +1,35 @@
+Read this receipt and write its contents in TOON format.
+
+Write it in TOON (Token-Oriented Object Notation). Output only the TOON: no code fences, no explanation.
+TOON rules:
+- An object is one "key: value" per line; a nested object is "key:" followed by its fields indented by two spaces.
+- A list of items that all share the same fields is a table: a header like menu[N]{nm,cnt,price}: where N is the number of rows, then one item per line, indented by two spaces, with values in header order separated by commas. If an item lacks a field that other items have, write "" in that cell.
+- If any item has add-ons, the list cannot be a table: write menu[N]: and then each item as "- " followed by its fields, one per line, with its add-ons as a sub[M]{...}: table under it.
+- Put a value in double quotes if it contains a comma, a colon or a quote, if it looks like a number (for example "2" or "110.000"), or if it is empty.
+
+Include a field only if its value is printed on this receipt. Do not write a field as 0 or as an empty string just because it exists in the list below: leave it out (the "" table cells described above are the only exception). Leave out a whole group if none of its fields are printed.
+
+Use these groups and fields:
+- "menu": one entry per purchased line item:
+  "nm" item name, "num" item code, "unitprice" price of one unit, "cnt" quantity,
+  "discountprice" discount on the item, "price" line total, "itemsubtotal" item subtotal,
+  "vatyn" tax flag, "etc" other text on the item line,
+  "sub" add-ons or modifiers printed under the item, each with "nm", "unitprice", "cnt", "price", "etc".
+- "void_menu": cancelled items, same fields as "menu".
+- "sub_total": "subtotal_price", "discount_price", "service_price", "othersvc_price", "tax_price", "etc".
+- "total": "total_price", "total_etc", "cashprice", "changeprice", "creditcardprice", "emoneyprice",
+  "menutype_cnt" number of item types, "menuqty_cnt" number of items.
+
+Copy every value exactly as printed, as text, including separators such as "28,000" or "28.000".
+
+Example output for a different receipt (it has no discount, service charge or card payment, so those fields are absent):
+menu[2]{nm,unitprice,cnt,price}:
+  ICED LATTE,"28,000","2","56,000"
+  CROISSANT,"","1","22,000"
+sub_total:
+  subtotal_price: "78,000"
+  tax_price: "7,800"
+total:
+  total_price: "85,800"
+  cashprice: "100,000"
+  changeprice: "14,200"

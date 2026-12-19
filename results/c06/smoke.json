@@ -1,0 +1,19 @@
+{
+ "commit": "C6.1 (7720dcb)",
+ "source": "transcribed from the C6.1 Kaggle smoke output pasted on 2026-12-19; the raw RESULT block itself was not kept",
+ "setup": "vllm 0.35.0 | torch 2.14.0+cu130 | transformers 5.25.1 | cuda True",
+ "vllm_start_s": 205.1,
+ "prompt": "zeroshot_json_v1",
+ "prompt_hash": "07ce2a434018",
+ "max_pixels": 1247232,
+ "vllm": {"receipts": 24, "wall_s": 72.3, "receipts_per_s": 0.332, "output_tok_per_s": 112.4,
+          "mean_output_tokens": 338.5, "f1": 0.4706, "ted": 0.1717, "exact": 0.0,
+          "parse_failure_rate": 0.0833},
+ "vllm_rerun": {"generated": 0, "cached": 24, "wall_s": 2.0},
+ "transformers_fp16": {"batch": 4, "gpu": 1, "receipts_per_s": 0.114, "output_tok_per_s": 35.5},
+ "prompt_token_parity": {"vllm": [1488, 1608, 707, 1604], "transformers": [1488, 1608, 707, 1604]},
+ "cache_rows": 28,
+ "disk_free_gb": {"before_vllm_env": 20.9, "after_vllm_env": 11.5},
+ "kaggle_tests": "668 passed, 1 skipped",
+ "note": "24 validation receipts: an engineering check, not a reported result"
+}

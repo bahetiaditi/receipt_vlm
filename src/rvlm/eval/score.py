@@ -223,3 +223,23 @@ def aggregate(scores: list[ReceiptScore]) -> dict:
         "ted_accuracy": round(sum(s.ted for s in scores) / n, 4) if n else 0.0,
         "parse_failure_rate": round(sum(not s.parsed for s in scores) / n, 4) if n else 0.0,
     }
+
+
+def placeholder_zeros(pred: dict | None, gold: dict) -> int:
+    """Predicted zero-valued leaves whose field the receipt does not have at all.
+
+    Diagnoses the zero-shot habit seen in C6 of filling every schema field with "0".
+    A zero on a field the gold receipt does have (a free item priced "0") is not
+    counted: that may be a real value.
+    """
+    from rvlm.data.schema import field_name, iter_leaves
+
+    if pred is None:
+        return 0
+    gold_fields = {field_name(p) for p, _ in iter_leaves(gold)}
+    n = 0
+    for path, value in iter_leaves(pred):
+        name = field_name(path)
+        if name not in gold_fields and normalise(name, value) in ("amt:0", "cnt:0", "txt:0"):
+            n += 1
+    return n
