@@ -98,6 +98,19 @@ class VisionCfg(_Strict):
         return v
 
 
+class InferenceCfg(_Strict):
+    vllm_version: str
+    vllm_env: str
+    port: int = Field(gt=0, lt=65536)
+    dtype: Literal["half", "float16", "bfloat16", "auto"]
+    max_model_len: int = Field(gt=0)
+    gpu_memory_utilization: float = Field(gt=0, le=1)
+    concurrency: int = Field(gt=0)
+    max_new_tokens: int = Field(gt=0)
+    chunk: int = Field(gt=0)
+    cache_file: str
+
+
 class TrainingCfg(_Strict):
     quantization: Literal["nf4", "fp4"]
     double_quant: bool
@@ -188,6 +201,7 @@ class Config(_Strict):
     model: ModelCfg
     formats: FormatsCfg
     vision: VisionCfg
+    inference: InferenceCfg
     training: TrainingCfg
     eval: EvalCfg
     decision_rules: DecisionRulesCfg

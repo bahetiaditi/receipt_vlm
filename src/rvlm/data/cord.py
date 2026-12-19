@@ -72,12 +72,16 @@ def parquet_files_by_split(files: list[str]) -> dict[str, list[str]]:
     return out
 
 
-def download(repo_id: str, revision: str, cache_dir: Path) -> dict[str, list[Path]]:
-    """Download the pinned parquet files; returns local paths per split."""
+def download(repo_id: str, revision: str, cache_dir: Path,
+             splits: tuple[str, ...] = SPLITS) -> dict[str, list[Path]]:  # fmt: skip
+    """Download the pinned parquet files; returns local paths per split.
+
+    ``splits`` limits the download (Kaggle runs that only need validation fetch 242 MB
+    instead of 2.3 GB)."""
     from huggingface_hub import hf_hub_download, list_repo_files
 
     files = list_repo_files(repo_id, repo_type=REPO_TYPE, revision=revision)
-    by_split = parquet_files_by_split(files)
+    by_split = {s: v for s, v in parquet_files_by_split(files).items() if s in splits}
     return {
         s: [
             Path(hf_hub_download(repo_id, f, repo_type=REPO_TYPE, revision=revision,

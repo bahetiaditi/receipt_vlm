@@ -91,8 +91,6 @@ def test_unmeasured_settings_fail_loudly():
     cfg = load_config()
     with pytest.raises(MissingSettingError, match="C17"):
         require(cfg.rules.tolerance, "rules.tolerance", "C17")
-    with pytest.raises(MissingSettingError, match="C5"):
-        require(cfg.formats.toon_delimiter, "formats.toon_delimiter", "C5")
     assert require(cfg.training.lora_r, "training.lora_r", "C1") == 16
 
 
@@ -108,3 +106,15 @@ def test_values_measured_in_c3_are_pinned():
     assert cfg.vision.max_pixels in cfg.vision.sweep_levels
     assert cfg.vision.spec().max_pixels == cfg.vision.max_pixels
     assert cfg.vision.spec(cfg.vision.default_max_pixels).max_pixels == 16777216
+
+
+def test_toon_settings_pinned_from_c5():
+    cfg = load_config()
+    assert (cfg.formats.toon_delimiter, cfg.formats.toon_nonuniform) == ("comma", "pad")
+
+
+def test_inference_budget_fits_the_context():
+    cfg = load_config()
+    inf = cfg.inference
+    visual = cfg.vision.max_pixels // (32 * 32)
+    assert visual + 600 + inf.max_new_tokens <= inf.max_model_len

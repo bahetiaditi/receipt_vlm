@@ -1,6 +1,6 @@
 # REFERENCE — Receipt VLM (Project 4)
 
-Exported from the live reference doc; regenerate this file whenever the doc changes. Last export: 2026-12-19 (C5).
+Exported from the live reference doc; regenerate this file whenever the doc changes. Last export: 2026-12-19 (C6).
 
 ## 0. How to use this document
 
@@ -51,7 +51,7 @@ This project fine-tunes a 2B open vision-language model with QLoRA on one free T
 ### 1.4 The four claims this project will make
 
 1. **QLoRA fine-tuning of a 2B VLM beats the same model zero-shot and an OCR-plus-LLM pipeline** on field-level F1. *(Measured: B0, B2 vs F-JSON, Section 7.)*
-2. **Fine-tuning closes TOON’s generation gap:** a TOON-trained adapter matches the JSON-trained adapter’s accuracy with substantially fewer output tokens, while zero-shot TOON is clearly worse than zero-shot JSON. *(Measured: B0-TOON, F-TOON vs F-JSON.)*
+2. **Fine-tuning closes TOON’s generation gap:** a TOON-trained adapter matches the JSON-trained adapter’s accuracy with substantially fewer output tokens, while zero-shot TOON is clearly worse than zero-shot JSON. C5 update: on CORD, TOON labels are 3.6% longer than minified JSON, so the token half of this claim failed before any training; the accuracy half is still tested, with one F-TOON seed. *(Measured: B0-TOON, F-TOON vs F-JSON.)*
 3. **Visual tokens can be cut sharply at small accuracy cost**, so serving cost depends more on resolution than on model size. *(Measured: resolution sweep R1–R5.)*
 4. **Cheap deterministic checks catch most wrong extractions.** Business-rule validation flags incorrect receipts with useful precision and recall. *(Measured: flag precision and recall against ground truth.)*
 
@@ -259,7 +259,7 @@ Libraries: `transformers`, `peft`, `bitsandbytes` and TRL’s `SFTTrainer`. Unsl
 
 ### 6.4 Seeds
 
-The two main conditions (F-JSON and F-TOON) are trained with 3 seeds each. Results report the mean and the range across seeds, so a format difference smaller than seed noise is not claimed.
+F-JSON is trained with 3 seeds and F-TOON with 1 (decided after C5). Results report the mean and the range across seeds, so a format difference smaller than seed noise is not claimed.
 
 ### 6.5 From adapter to deployable weights
 
@@ -282,7 +282,7 @@ The two main conditions (F-JSON and F-TOON) are trained with 3 seeds each. Resul
 | B2 | PaddleOCR text in reading order, then Qwen3-VL-2B in text-only mode | JSON | 1 (the pipeline companies run today, same model size) | Must |
 | B2-L | PaddleOCR, then a large hosted LLM through Project 2’s provider layer | JSON | 1 (ceiling for the OCR route) | Could |
 | F-JSON | QLoRA adapter trained on JSON targets, 3 seeds | JSON | 1, 2, 3 | Must |
-| F-TOON | QLoRA adapter trained on TOON targets, 3 seeds, same data and budget | TOON | 2, 3 | Must |
+| F-TOON | QLoRA adapter trained on TOON targets, 1 seed (cut from 3 after C5), same data and budget | TOON | 2, 3 | Must |
 | F-JSON-CD | F-JSON with schema-constrained decoding in vLLM | JSON | 2 (validity vs accuracy) | Must |
 | F-SROIE | F-JSON and F-TOON retrained on SROIE, 1 seed each | Both | 1, 2 on a second schema | Should |
 
@@ -302,7 +302,7 @@ Five `max_pixels` levels, R1 (highest) to R5 (lowest), spanning about 8× in vis
 | A2 | LoRA rank 8 and 64 | Sensitivity to adapter capacity | Could |
 | A3 | Also train the vision-language merger | Whether adapting the vision side helps | Could |
 
-**Cut rule:** if the budget runs short, drop Could items first, then Should, bottom up. Must items are never dropped; if they do not fit, the project waits for next week’s Kaggle quota rather than cutting them.
+**Cut rule:** if the budget runs short, drop Could items first, then Should, bottom up. Must items are never dropped; if they do not fit, the project waits for next week’s Kaggle quota rather than cutting them. After C5 showed TOON costs 3.6% more tokens than JSON on CORD, F-TOON was cut to one seed and the two freed training runs went to A4 and A5, which are now Must.
 
 ## 8. Production system
 
@@ -415,7 +415,7 @@ Receipts carry personal data (names, card digits, phone numbers). Images are pro
 | 3. Visual tokens can be cut | A level with ≤ 50% of R1’s visual tokens keeps F-JSON within 2 points of R1 | Every level at ≤ 50% of R1’s tokens costs > 5 points |
 | 4. Rules catch wrong extractions | `needs_review` recall ≥ 50% at precision ≥ 70% for F-JSON on CORD test | Precision < 50% |
 
-Results between the two columns are reported as inconclusive, with the numbers.
+Results between the two columns are reported as inconclusive, with the numbers. Claim 2b’s token criterion was measured on the labels in C5 and failed (−3.6%, falsified below +15%); its accuracy criterion is reported from a single F-TOON seed, so without a seed range.
 
 ### 9.4 Statistics
 
@@ -447,7 +447,7 @@ Results between the two columns are reported as inconclusive, with the numbers.
 | `scipy`, `numpy` | Bootstrap and Hungarian matching |
 | `pytest`, `ruff` | Tests and lint |
 
-All versions pinned in C1. Qwen3-VL needs a recent `transformers`; the Kaggle image’s preinstalled versions are overridden by the pinned locks, as in Project 3. The GPU-side lock (\`requirements-train.txt\`) deliberately leaves out torch and its CUDA packages, so the image’s own CUDA build of torch is used. Serving dependencies (`vllm`, `llama.cpp`) live in separate Docker images so the training environment stays light.
+All versions pinned in C1. Qwen3-VL needs a recent `transformers`; the Kaggle image’s preinstalled versions are overridden by the pinned locks, as in Project 3. The GPU-side lock (\`requirements-train.txt\`) deliberately leaves out torch and its CUDA packages, so the image’s own CUDA build of torch is used. vLLM 0.35.0 pins torch 2.14 and transformers below 5.26, so on Kaggle it lives in its own virtualenv and serves over HTTP (C6). Serving dependencies (`vllm`, `llama.cpp`) live in separate Docker images so the training environment stays light.
 
 ### 10.2 Compute budget
 
@@ -543,7 +543,7 @@ Synthetic fixtures are receipt images rendered in code (text drawn onto a blank 
 | C10 | Collator, label masking, QLoRA trainer; overfit test on 10 receipts | Label-mask unit test; the 10 targets reproduced exactly | Kaggle |
 | C11 | F-JSON, seed 0; timing; budget re-plan of Section 7 | Validation F1; GPU hours per run written into Section 10.2 | Kaggle |
 | C12 | F-TOON, seed 0 | Validation F1 and output tokens vs F-JSON | Kaggle |
-| C13 | Seeds 1 and 2 for both formats | Seed range reported | Kaggle |
+| C13 | Seeds 1 and 2 for F-JSON (F-TOON stays at one seed after C5) | Seed range reported | Kaggle |
 | C14 | Merge into fp16 base, post-merge check, push to Hugging Face Hub | Merged F1 within 0.5 points of adapter | Kaggle |
 
 **Exit:** two trained, versioned models with validation numbers.
@@ -615,7 +615,7 @@ Synthetic fixtures are receipt images rendered in code (text drawn onto a blank 
 Draft now, fill numbers only when measured. **Every bracketed placeholder is currently false and must not appear on a resume until it exists.**
 
 1. Fine-tuned Qwen3-VL-2B with QLoRA on a single T4 to extract structured data from receipt images, improving field-level F1 on CORD from \[X\] (zero-shot) and \[Y\] (OCR + LLM pipeline) to \[Z\].
-2. Showed that fine-tuning lets the model generate token-efficient TOON at \[within X points\] of JSON accuracy with \[Y%\] fewer output tokens, and that cutting visual tokens by \[X%\] cost \[Y\] F1 points.
+2. Measured before training that TOON, a format promoted for saving tokens, costs 3.6% more output tokens than minified JSON on CORD receipts (break-even at about four line items), then checked whether fine-tuning lets the model write it as accurately as JSON \[result\], and showed that cutting visual tokens by \[X%\] cost \[Y\] F1 points.
 3. Deployed the model end to end: FastAPI with schema and arithmetic validation routing \[X%\] of wrong extractions to human review, vLLM on serverless GPU (\[X\] receipts/s, p95 \[Y\] s), a public llama.cpp CPU demo, Prometheus/Grafana monitoring, and CI with an accuracy gate.
 
 ### 14.2 Interview narrative
@@ -688,7 +688,8 @@ Draft now, fill numbers only when measured. **Every bracketed placeholder is cur
 
 | Date | Commit | What happened |
 | --- | --- | --- |
-| 2026-12-19 | C5 (delivered, awaiting Mac run) | Formats: JsonCodec (minified, canonical key order) and ToonCodec (official toon-format 1.2.0, spec v4.4) with three delimiters and two non-uniform strategies (list form, or pad missing item fields with empty cells so more receipts get the table). Decoders strip code fences, keep numbers as the text the model wrote, retry a TOON document that fails strict validation in non-strict mode and flag it as recovered, and treat empty or non-receipt output as a parse failure. Canonicalisation now drops empty and null leaves and items left empty, which is what makes padding lossless. Token counts use Qwen3-VL-2B’s own tokenizer.json through the tokenizers library, so no torch on the Mac; tokenizers is pinned below 0.24 to stay compatible with transformers 5.27. The smoke script round-trips all 1,000 labels through every variant, counts output tokens per receipt and picks the TOON variant with the fewest train-split tokens. Sandbox observation with a byte-level stand-in tokenizer (not Qwen’s, so not a result): spec quoting of numeric-looking strings makes TOON’s list form longer than minified JSON on small receipts; the real Qwen counts decide. 654 tests pass, 2 skipped. |
+| 2026-12-19 | C6 (delivered, awaiting Kaggle run) | Evaluation harness. vLLM 0.35.0 requires torch 2.14 and transformers below 5.26, which clash with the Kaggle image’s torch and our transformers 5.27, so vLLM runs as a local OpenAI-compatible server from its own virtualenv (scripts/setup\_vllm\_env.sh) on GPU 0. One client class (OpenAIServerBackend) talks to it and will later talk to Modal and llama.cpp. A transformers fp16 backend runs on GPU 1 as the fallback and parity check. Images are resized on the client to exactly the size Qwen’s processor would choose under the pixel cap, so every backend sees the same visual tokens. Predictions go to a SQLite cache keyed on model, backend, prompt hash, image hash, pixel cap and token limit; results are saved after every chunk of 32, so an interrupted session resumes. Zero-shot JSON prompt v1 lives in configs/prompts with its hash recorded. TOON settings pinned from C5 (comma, pad); inference settings added to config. The smoke run checks vLLM start, a scored run on 24 validation receipts, a fully cached rerun, and prompt-token parity between vLLM and transformers. A vLLM issue about Turing GPUs was a quantized MoE checkpoint needing Ampere kernels, not our dense fp16 model, but T4 support is only confirmed by this run. 667 tests pass, 2 skipped. |
+| 2026-12-19 | C5 (4138eed) | Formats: JsonCodec (minified, canonical key order) and ToonCodec (official toon-format 1.2.0, spec v4.4) with three delimiters and two non-uniform strategies (list form, or pad missing item fields with empty cells so more receipts get the table). Decoders strip code fences, keep numbers as the text the model wrote, retry a TOON document that fails strict validation in non-strict mode and flag it as recovered, and treat empty or non-receipt output as a parse failure. Canonicalisation now drops empty and null leaves and items left empty, which is what makes padding lossless. Token counts use Qwen3-VL-2B’s own tokenizer.json through the tokenizers library, so no torch on the Mac; tokenizers is pinned below 0.24 to stay compatible with transformers 5.27. The smoke script round-trips all 1,000 labels through every variant, counts output tokens per receipt and picks the TOON variant with the fewest train-split tokens. Mac run with Qwen3-VL-2B’s tokenizer (revision 89644892): all 1,000 labels round-trip exactly through all eight variants, and no empty leaves existed in CORD. Train-split output tokens, mean / median: minified JSON 121.8 / 99; best TOON variant (comma delimiter, padded items) 126.2 / 106, i.e. 3.6% MORE tokens than JSON; every other TOON variant is worse (−5.3% to −9.0%); pretty JSON +50%. Padding raises table-form receipts from 791 to 843 of 1,000. TOON only saves tokens on long receipts: −13.4% for 1 item (346 train receipts), −3.9% for 2–3 items, +2.9% for 4–6, +4.4% for 7 or more. Validation and test: −3.7% each. Cause: CORD receipts are short (median 2 items), so a table header saves little, while TOON’s spec quotes every numeric-looking string and every comma price. Claim 2b’s token criterion (falsified below 15% saving) is therefore already failed on the labels themselves, before any training. 654 tests pass, 2 skipped. |
 | 2026-12-19 | C4 (fc75cbf) | Scorer: rvlm.eval.normalise (typed comparison keys for amounts, counts and text), rvlm.eval.score (Hungarian item pairing on name similarity with sub-items paired inside each item, TP/FP/FN per leaf, micro F1, F1 per group and per field, exact match, parse-failure rate) and rvlm.eval.ted (Zhang-Shasha tree edit distance with Donut’s costs, our own implementation, matching the zss package on 15 random receipt pairs). The amount parser now returns no value for a label holding several amounts and reads a trailing minus as negative. Field types moved into the schema module; scipy added for the assignment. Worst case scored in 0.75 s (22 items with sub-items). Smoke script checks gold against itself on all 1,000 receipts and six corruptions on validation with directions fixed in advance (separator swap and item shuffle keep F1 at 1; a dropped item lowers recall only; a hallucinated field lowers precision only; a misread value lowers both; a parse failure scores 0), and re-runs the gold-rule audit with the new parser. First Mac run (not committed) failed two of seven checks. Shuffling items changed F1 on one validation receipt: when two rows share a name, the tie-break compared other fields as raw text and ignored sub-items, so the assignment depended on order. The tie-break now uses the scorer’s typed normalisation and counts shared sub-item leaves; a test with two same-name rows that differ only in add-ons failed before this fix (F1 0.5) and passes after. The hallucination corruption overwrote an existing emoneyprice instead of adding a missing field, so recall also fell; it now adds a field the receipt lacks. Gold-rule fail rates with the new parser (exact / 0.1%): cash-change 4.1 / 3.9%, count × unit 6.9 / 6.6%, items to subtotal 10.2 / 9.6%, total 9.3 / 2.5%. Second build passed all seven checks on real CORD (shuffle F1 1.0, hallucination recall 1.0) at 16 ms per receipt. 618 tests pass, 2 skipped. |
 | 2026-12-19 | C3.1 (edb932e) | C3’s first real run (dataset revision 7f0115a4, 2.3 GB of parquet) failed its smoke check on one receipt: cord\_train\_0692 labels sub\_total as a list of two blocks. It also showed two design faults. (1) Some CORD leaves are the same value labelled twice; joining them produced amounts such as “49,636 49,636”, which parsed as 4,963,649,636 and created false gold-rule failures. (2) Splits were fingerprinted on our canonical label, so any schema fix would look like the data had changed. Fixes: dict groups given as lists are merged; identical list leaves collapse to one value (different ones are still joined and reported with their raw values); splits now fingerprint the raw ground-truth string (format version 2) and are refrozen once, with the reason recorded in the file; change printed as a negative number is compared by size; the EDA now reports gold-rule fail rates at relative tolerances 0, 0.1%, 0.5%, 1% and 2%, and lists list-leaf examples. Pinned in config: dataset revision, the proposed sweep levels (2,097,152 / 1,247,232 / 741,376 / 441,344 / 262,144 pixels) and a provisional max\_pixels of 1,247,232 (R2, about 1,218 tokens). C3.1 run passed: 1,000 receipts canonicalise with no errors, splits refrozen once. Figures (full set in Section 4.2): image median 1296×864 and 1,080 visual tokens, p90 9,216 tokens uncapped; items per receipt median 2, max 22; 15.7% of receipts have sub-items; 79% have uniform line items; gold-rule fail rates at zero tolerance between 4.5% and 10.3%; with 0.1% tolerance the total rule falls to 2.9%, because most of its failures are rounding to the nearest 100. 581 tests pass, 1 skipped. |
 | 2026-12-18 | C3 (85b156b) | CORD v2 loader reading the Hugging Face parquet files directly (pyarrow + huggingface-hub, no datasets library) at a pinned dataset revision; canonical schema module that turns raw gt\_parse into the canonical object and records every repair (single items stored as dicts, flat v1-style sub\_\* keys, list leaves, unknown keys); frozen splits file with per-receipt fingerprints over image bytes and canonical label; amount parser and the four arithmetic rules, which report which variant passed (plain or with sub-items; strict or tax-inclusive); EDA covering field coverage, item structure, number formats, image sizes, a proposed 5-level resolution sweep and a gold-label rule audit. Vision constants measured in C2 moved into config. SROIE loader moved out of C3 to just before F-SROIE (C18): no source and licence could be verified yet, and CORD is the main benchmark. CORD licence confirmed as CC BY 4.0. Also carries C2’s results/c02/env.json, the notebook’s pytest summary fix and a bf16\_native field. 575 tests pass, 1 skipped without transformers; a full dry run on 1,000 synthetic receipts laid out as CORD parquet passed. |

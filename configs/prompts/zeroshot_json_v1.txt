@@ -1,0 +1,17 @@
+Read this receipt and extract it as one JSON object. Output only the JSON, with no explanation.
+
+Use these groups and fields, and leave out any field that is not printed on the receipt:
+- "menu": a list with one object per purchased line item:
+  "nm" item name, "num" item code, "unitprice" price of one unit, "cnt" quantity,
+  "discountprice" discount on the item, "price" line total, "itemsubtotal" item subtotal,
+  "vatyn" tax flag, "etc" other text on the item line,
+  "sub" a list of add-ons or modifiers printed under the item, each with "nm", "unitprice", "cnt", "price", "etc".
+- "void_menu": cancelled items, same fields as "menu".
+- "sub_total": "subtotal_price", "discount_price", "service_price", "othersvc_price", "tax_price", "etc".
+- "total": "total_price", "total_etc", "cashprice", "changeprice", "creditcardprice", "emoneyprice",
+  "menutype_cnt" number of item types, "menuqty_cnt" number of items.
+
+Copy every value exactly as printed, as a string, including separators such as "28,000" or "28.000".
+
+Example output for a different receipt:
+{"menu":[{"nm":"ICED LATTE","unitprice":"28,000","cnt":"2","price":"56,000"},{"nm":"CROISSANT","cnt":"1","price":"22,000"}],"sub_total":{"subtotal_price":"78,000","tax_price":"7,800"},"total":{"total_price":"85,800","cashprice":"100,000","changeprice":"14,200"}}

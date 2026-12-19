@@ -28,8 +28,10 @@ model:
 
 formats:
   enabled: [json, toon]
-  toon_delimiter: null    # set in C5: comma, tab or pipe, whichever is cheapest and round-trips
-  toon_nonuniform: null   # set in C5: pad (option A) or list (option B)
+  # Chosen in C5 on the train split (fewest Qwen tokens among six variants). Even this
+  # best variant is 3.6% longer than minified JSON on CORD, see REFERENCE 5 and 9.3.
+  toon_delimiter: comma
+  toon_nonuniform: pad
 
 vision:
   # Measured from the Qwen3-VL-2B processor in C2: one visual token = 32x32 px.
@@ -45,6 +47,20 @@ vision:
   sweep_coverage_quantile: 0.9   # R1 keeps this share of images at native resolution...
   sweep_max_tokens: 2048         # ...unless that exceeds this many visual tokens
   sweep_span: 8.0                # R1 / R5
+
+inference:
+  # vLLM runs as a local OpenAI-compatible server in its own virtualenv: it pins its own
+  # torch and an older transformers than training uses (checked in C6 for 0.35.0).
+  vllm_version: "0.35.0"
+  vllm_env: /kaggle/working/vllm-env
+  port: 8000
+  dtype: half             # T4: no bf16
+  max_model_len: 4096     # ~1,218 visual + ~450 prompt + up to 1,024 output tokens
+  gpu_memory_utilization: 0.85
+  concurrency: 16         # parallel requests; the server batches them
+  max_new_tokens: 1024
+  chunk: 32               # results are cached after every chunk
+  cache_file: cache/predictions.sqlite
 
 training:
   quantization: nf4
