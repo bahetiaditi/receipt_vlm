@@ -123,6 +123,7 @@ class OcrCfg(_Strict):
     rec_model: str
     device: Literal["cpu", "gpu"]
     cpu_threads: int = Field(gt=0)
+    enable_mkldnn: bool
     min_score: float = Field(ge=0, le=1)
     cache_dir: str
 

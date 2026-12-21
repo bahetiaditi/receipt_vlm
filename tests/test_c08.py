@@ -60,6 +60,7 @@ STUB_PADDLEOCR = textwrap.dedent("""
     __version__ = "0.0-stub"
     class PaddleOCR:
         def __init__(self, **kw):
+            assert kw["enable_mkldnn"] is False  # paddle 3.3.x oneDNN bug: off by default
             self.kw = kw
         def predict(self, path):
             if "bad" in path:
@@ -91,6 +92,8 @@ def test_ocr_script_writes_resumable_jsonl_and_meta(tmp_path):
     assert rows[1]["boxes"][1] == [300.0, 91.0, 380.0, 109.0]
     meta = json.loads(out.with_suffix(".meta.json").read_text())
     assert meta["errors"] == 1 and meta["det_model"] == "D" and meta["paddleocr"] == "0.0-stub"
+    assert meta["enable_mkldnn"] is False and meta["peak_rss_mb"] > 0
+    assert "FIRST OCR ERROR on bad_0002.png" in run.stdout and "cannot read" in run.stderr
     pages = read_pages(out)
     assert ocr_text(pages["cord_validation_0000"]) == "TOTAL  56,000"
     # Second run: nothing left to do, file unchanged.
@@ -176,3 +179,26 @@ def test_paired_bootstrap_interval_contains_the_difference_and_detects_a_clear_g
     assert same["diff"] == same["lo"] == same["hi"] == 0.0
     with pytest.raises(ValueError):
         paired_bootstrap(a, b[:-1])
+
+
+def test_ocr_script_stops_early_when_every_image_fails(tmp_path):
+    stubs = tmp_path / "stubs"
+    (stubs / "paddleocr").mkdir(parents=True)
+    (stubs / "paddleocr" / "__init__.py").write_text(
+        '__version__ = "x"\nclass PaddleOCR:\n    def __init__(self, **kw): pass\n'
+        '    def predict(self, p): raise NotImplementedError("onednn")\n'
+    )
+    (stubs / "paddle.py").write_text('__version__ = "x"\n')
+    imgs = tmp_path / "imgs"
+    imgs.mkdir()
+    for i in range(10):
+        Image.new("RGB", (8, 8)).save(imgs / f"r{i}.png")
+    out = tmp_path / "o.jsonl"
+    run = subprocess.run(
+        [sys.executable, "scripts/ocr_paddle.py", str(imgs), str(out), "--det", "D", "--rec", "R"],
+        env={"PYTHONPATH": str(stubs), "PATH": "/usr/bin:/bin"},
+        capture_output=True, text=True, cwd=CFG.resolve("."),
+    )  # fmt: skip
+    assert run.returncode == 1
+    assert "OCR STOPPED: the first 3 images all failed" in run.stdout
+    assert len(out.read_text().splitlines()) == 3

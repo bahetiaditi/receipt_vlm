@@ -119,9 +119,11 @@ def main() -> int:
                 oc.device,
                 "--cpu-threads",
                 str(oc.cpu_threads),
-            ]
+            ] + (["--enable-mkldnn"] if oc.enable_mkldnn else [])
             if subprocess.run(cmd).returncode != 0:
-                print("OCR script failed (see its output above)")
+                print("OCR script failed; first errors recorded in", ocr_file)
+                for ln in ocr_file.read_text().splitlines()[:3] if ocr_file.exists() else []:
+                    print("  ", json.loads(ln).get("error", "")[:300])
                 return 1
         else:
             print(f"OCR: all {len(records)} receipts already in {ocr_file.name} (cached)")

@@ -73,6 +73,7 @@ ocr:
   rec_model: PP-OCRv6_medium_rec
   device: cpu
   cpu_threads: 4                    # Kaggle gives 4 CPUs
+  enable_mkldnn: false              # paddle 3.3.x oneDNN bug (Paddle issue 77340), C8 run 1
   min_score: 0.0                    # keep every line; the LLM sees all OCR output
   cache_dir: results/ocr            # committed, so B2 reruns need no OCR
 

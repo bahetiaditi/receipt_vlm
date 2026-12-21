@@ -14,9 +14,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import resource
 import statistics
 import sys
 import time
+import traceback
 from pathlib import Path
 
 # Skip the slow connectivity probe of every model host; weights come from the default
@@ -32,6 +34,13 @@ def main() -> int:
     ap.add_argument("--rec", required=True)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--cpu-threads", type=int, default=4)
+    # oneDNN (mkldnn) is Paddle's default CPU path, but paddlepaddle 3.3.x raises
+    # "ConvertPirAttribute2RuntimeAttribute not support" in it for these models
+    # (Paddle issue 77340; C8's first Kaggle run failed on every image). Off by default.
+    ap.add_argument("--enable-mkldnn", action="store_true")
+    ap.add_argument(
+        "--fail-fast", type=int, default=3, help="stop if this many images fail before any succeeds"
+    )
     args = ap.parse_args()
 
     import paddle
@@ -46,7 +55,8 @@ def main() -> int:
     todo = [p for p in files if p.stem not in done]
     meta = {"paddleocr": paddleocr.__version__, "paddle": paddle.__version__,
             "det_model": args.det, "rec_model": args.rec, "device": args.device,
-            "cpu_threads": args.cpu_threads, "use_doc_orientation_classify": False,
+            "cpu_threads": args.cpu_threads, "enable_mkldnn": args.enable_mkldnn,
+            "use_doc_orientation_classify": False,
             "use_doc_unwarping": False, "use_textline_orientation": False}  # fmt: skip
     print(f"OCR {len(todo)} of {len(files)} images ({len(done)} already done) | {meta}",
           flush=True)  # fmt: skip
@@ -58,6 +68,7 @@ def main() -> int:
         text_detection_model_name=args.det, text_recognition_model_name=args.rec,
         use_doc_orientation_classify=False, use_doc_unwarping=False,
         use_textline_orientation=False, device=args.device, cpu_threads=args.cpu_threads,
+        enable_mkldnn=args.enable_mkldnn,
     )  # fmt: skip
     meta["load_s"] = round(time.perf_counter() - t0, 1)
     print(f"models loaded in {meta['load_s']} s", flush=True)
@@ -78,21 +89,29 @@ def main() -> int:
                 boxes = boxes.tolist() if hasattr(boxes, "tolist") else (boxes or [])
                 rec["boxes"] = [[float(v) for v in b] for b in boxes]
             except Exception as exc:  # one bad image must not stop the run
-                rec["error"] = f"{type(exc).__name__}: {exc}"
+                rec["error"] = f"{type(exc).__name__}: {exc}"[:2000]
                 errors += 1
+                if errors == 1:  # show the first failure in full; the rest are in the file
+                    print(f"FIRST OCR ERROR on {path.name}:", flush=True)
+                    traceback.print_exc(limit=6)
             rec["seconds"] = round(time.perf_counter() - t, 3)
             secs.append(rec["seconds"])
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
             fh.flush()
+            if errors >= args.fail_fast and errors == i:
+                print(f"OCR STOPPED: the first {i} images all failed", flush=True)
+                break
             if i % 20 == 0 or i == len(todo):
                 print(f"  {i}/{len(todo)} images, median {statistics.median(secs):.2f} s/image",
                       flush=True)  # fmt: skip
-    meta.update({"images": len(files), "errors": errors,
+    peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # KiB on Linux
+    meta.update({"images": len(files), "processed": len(secs), "errors": errors,
+                 "peak_rss_mb": round(peak_mb),
                  "median_s": round(statistics.median(secs), 3),
                  "total_s": round(sum(secs), 1)})  # fmt: skip
     args.out.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     print("OCR DONE |", json.dumps(meta), flush=True)
-    return 1 if errors == len(todo) else 0
+    return 1 if errors == len(secs) else 0
 
 
 if __name__ == "__main__":
