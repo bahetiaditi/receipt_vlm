@@ -111,6 +111,22 @@ class InferenceCfg(_Strict):
     cache_file: str
 
 
+class OcrCfg(_Strict):
+    """B2's OCR step (C8). PaddleOCR runs in its own virtualenv on CPU, like vLLM in its
+    own env: paddlepaddle and paddlex pin their own numpy/opencv stacks."""
+
+    engine: Literal["paddleocr"]
+    paddleocr_version: str
+    paddle_version: str
+    env: str
+    det_model: str
+    rec_model: str
+    device: Literal["cpu", "gpu"]
+    cpu_threads: int = Field(gt=0)
+    min_score: float = Field(ge=0, le=1)
+    cache_dir: str
+
+
 class TrainingCfg(_Strict):
     quantization: Literal["nf4", "fp4"]
     double_quant: bool
@@ -202,6 +218,7 @@ class Config(_Strict):
     formats: FormatsCfg
     vision: VisionCfg
     inference: InferenceCfg
+    ocr: OcrCfg
     training: TrainingCfg
     eval: EvalCfg
     decision_rules: DecisionRulesCfg

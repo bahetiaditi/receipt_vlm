@@ -34,7 +34,7 @@ from rvlm.vision.tokens import VisionSpec, smart_resize
 @dataclass
 class GenRequest:
     key: str  # cache key, also used to match results to requests
-    image: Image.Image = field(repr=False)
+    image: Image.Image | None = field(repr=False)  # None = text-only request (B2)
     prompt: str = ""
     max_new_tokens: int = 1024
 
@@ -99,10 +99,10 @@ class OpenAIServerBackend:
     def payload(self, r: GenRequest) -> dict:
         return {
             "model": self.model,
-            "messages": [{"role": "user", "content": [
-                {"type": "image_url", "image_url": {"url": to_data_url(r.image)}},
-                {"type": "text", "text": r.prompt},
-            ]}],
+            "messages": [{"role": "user", "content": (
+                [] if r.image is None else
+                [{"type": "image_url", "image_url": {"url": to_data_url(r.image)}}]
+            ) + [{"type": "text", "text": r.prompt}]}],
             "temperature": 0.0,
             "max_tokens": r.max_new_tokens,
             **self.extra_body,
@@ -174,6 +174,8 @@ class HFBackend:
         return out
 
     def _batch(self, batch: list[GenRequest]) -> list[GenResult]:
+        if any(r.image is None for r in batch):
+            raise ValueError("HFBackend handles image requests only; run text-only on vLLM")
         torch = self.torch
         msgs = [
             [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": r.prompt}]}]

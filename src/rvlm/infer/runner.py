@@ -14,6 +14,8 @@ from rvlm.infer.backends import GenRequest, GenResult, fit_image
 from rvlm.infer.cache import PredictionCache, cache_key, sha
 from rvlm.vision.tokens import VisionSpec
 
+TEXT_SLOT = "{ocr_text}"
+
 
 @dataclass
 class Prediction:
@@ -40,16 +42,30 @@ class RunReport:
 
 def run_condition(records, backend, codec, prompt: str, spec: VisionSpec, cache: PredictionCache,
                   model_version: str, max_new_tokens: int = 1024, chunk: int = 32,
-                  min_sim: float = 0.5, log=print) -> RunReport:  # fmt: skip
-    """``records`` need ``receipt_id``, ``label`` and ``image()``; ``codec`` decodes outputs."""
+                  min_sim: float = 0.5, log=print,
+                  texts: dict[str, str] | None = None) -> RunReport:  # fmt: skip
+    """``records`` need ``receipt_id``, ``label`` and ``image()``; ``codec`` decodes outputs.
+
+    With ``texts`` (receipt id -> OCR text) no image is sent: ``prompt`` must contain
+    ``TEXT_SLOT``, which is replaced by that receipt's text."""
+    if texts is not None and TEXT_SLOT not in prompt:
+        raise ValueError(f"a text-only prompt needs the {TEXT_SLOT} slot")
     start = time.perf_counter()
     backend_name = backend.info().get("backend", "unknown")
     requests: list[tuple[object, GenRequest]] = []
     for r in records:
-        img = fit_image(r.image(), spec)
-        key = cache_key(model_version, backend_name, prompt, sha(img.tobytes()) + str(img.size),
-                        spec.max_pixels, max_new_tokens)  # fmt: skip
-        requests.append((r, GenRequest(key, img, prompt, max_new_tokens)))
+        if texts is None:
+            img = fit_image(r.image(), spec)
+            key = cache_key(model_version, backend_name, prompt,
+                            sha(img.tobytes()) + str(img.size), spec.max_pixels,
+                            max_new_tokens)  # fmt: skip
+            requests.append((r, GenRequest(key, img, prompt, max_new_tokens)))
+        else:
+            # Text-only (B2): the receipt reaches the model as OCR text inside the prompt.
+            filled = prompt.replace(TEXT_SLOT, texts.get(r.receipt_id, ""))
+            key = cache_key(model_version, backend_name, filled, "text:" + sha(filled.encode()),
+                            0, max_new_tokens)  # fmt: skip
+            requests.append((r, GenRequest(key, None, filled, max_new_tokens)))
 
     results: dict[str, GenResult] = {}
     todo = []
