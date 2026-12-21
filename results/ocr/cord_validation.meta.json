@@ -1,0 +1,19 @@
+{
+ "paddleocr": "3.8.0",
+ "paddle": "3.3.1",
+ "det_model": "PP-OCRv6_medium_det",
+ "rec_model": "PP-OCRv6_medium_rec",
+ "device": "cpu",
+ "cpu_threads": 4,
+ "enable_mkldnn": false,
+ "use_doc_orientation_classify": false,
+ "use_doc_unwarping": false,
+ "use_textline_orientation": false,
+ "load_s": 3.9,
+ "images": 100,
+ "processed": 100,
+ "errors": 0,
+ "peak_rss_mb": 6991,
+ "median_s": 14.47,
+ "total_s": 2460.1
+}
