@@ -15,9 +15,16 @@ from pathlib import Path
 
 
 def serve_command(vllm_bin: str, model: str, port: int, dtype: str, max_model_len: int,
-                  gpu_memory_utilization: float,
-                  tensor_parallel: int = 1) -> list[str]:  # fmt: skip
+                  gpu_memory_utilization: float, tensor_parallel: int = 1,
+                  lora: dict[str, str] | None = None,
+                  max_lora_rank: int = 16) -> list[str]:  # fmt: skip
+    """``lora`` maps served adapter names to PEFT adapter folders (C11): requests that name
+    the adapter as their model get base + LoRA; the base name still serves the base."""
     tp = ["--tensor-parallel-size", str(tensor_parallel)] if tensor_parallel > 1 else []
+    if lora:
+        tp += ["--enable-lora", "--max-lora-rank", str(max_lora_rank),
+               "--max-loras", str(len(lora)), "--lora-modules",
+               *(f"{name}={path}" for name, path in lora.items())]  # fmt: skip
     return [
         vllm_bin, "serve", model,
         "--port", str(port),
@@ -31,7 +38,8 @@ def serve_command(vllm_bin: str, model: str, port: int, dtype: str, max_model_le
 
 def start(env_dir: str, model: str, port: int, dtype: str, max_model_len: int,
           gpu_memory_utilization: float, gpu: int | str, log_path: Path,
-          tensor_parallel: int = 1) -> subprocess.Popen:  # fmt: skip
+          tensor_parallel: int = 1, lora: dict[str, str] | None = None,
+          max_lora_rank: int = 16) -> subprocess.Popen:  # fmt: skip
     """``gpu`` is one index or a comma list ("0,1"); it must name ``tensor_parallel`` GPUs."""
     if len(str(gpu).split(",")) != tensor_parallel:
         raise ValueError(f"tensor_parallel={tensor_parallel} needs that many GPUs, got {gpu!r}")
@@ -39,7 +47,7 @@ def start(env_dir: str, model: str, port: int, dtype: str, max_model_len: int,
     if not Path(vllm_bin).exists():
         raise FileNotFoundError(f"no vLLM virtualenv at {env_dir}; run scripts/setup_vllm_env.sh")
     cmd = serve_command(vllm_bin, model, port, dtype, max_model_len, gpu_memory_utilization,
-                        tensor_parallel)  # fmt: skip
+                        tensor_parallel, lora, max_lora_rank)  # fmt: skip
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu))
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log = open(log_path, "w")  # noqa: SIM115 - kept open for the child's lifetime

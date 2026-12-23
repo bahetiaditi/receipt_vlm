@@ -57,21 +57,40 @@ def rescore(rows: list[dict], golds: dict[str, dict], codec, min_sim: float) -> 
 
     Used when the decoder or scorer changes after a run: the generations stay fixed,
     so old and new numbers differ only by the measurement change."""
+    return report_from_texts(
+        [r["id"] for r in rows], [r["text"] for r in rows], golds, codec, min_sim,
+        errors=[r["error"] for r in rows], prompt_tokens=[r["prompt_tokens"] for r in rows],
+        output_tokens=[r["output_tokens"] for r in rows], cached=True,
+    )  # fmt: skip
+
+
+def report_from_texts(ids: list[str], texts: list[str | None], golds: dict[str, dict], codec,
+                      min_sim: float, *, errors: list | None = None,
+                      prompt_tokens: list | None = None, output_tokens: list | None = None,
+                      cached: bool = False, wall_s: float = 0.0) -> RunReport:  # fmt: skip
+    """Score raw outputs produced outside ``run_condition`` (re-scoring, or in-process
+    generation with the trained 4-bit model) into the same RunReport shape."""
     from rvlm.eval.score import aggregate, score_receipt
     from rvlm.infer.runner import Prediction
 
+    n = len(ids)
+    errors = errors or [None] * n
+    prompt_tokens = prompt_tokens or [None] * n
+    output_tokens = output_tokens or [None] * n
     preds = []
-    for r in rows:
-        if r["text"] is None:
-            receipt, err, rec = None, r["error"], False
+    for rid, text, err, pt, ot in zip(ids, texts, errors, prompt_tokens, output_tokens,
+                                      strict=True):  # fmt: skip
+        if text is None:
+            receipt, rec = None, False
         else:
-            d = codec.decode(r["text"])
+            d = codec.decode(text)
             receipt, err, rec = d.receipt, d.error, d.recovered
-        preds.append(Prediction(r["id"], r["text"], receipt, err, rec,
-                                score_receipt(receipt, golds[r["id"]], min_sim),
-                                r["prompt_tokens"], r["output_tokens"], None, True))  # fmt: skip
+        preds.append(Prediction(rid, text, receipt, err, rec,
+                                score_receipt(receipt, golds[rid], min_sim), pt, ot, None,
+                                cached))  # fmt: skip
     metrics = aggregate([p.score for p in preds])
     out_tok = [p.output_tokens for p in preds if p.output_tokens is not None]
-    metrics["recovered_rate"] = round(sum(p.recovered for p in preds) / len(preds), 4)
+    metrics["recovered_rate"] = round(sum(p.recovered for p in preds) / n, 4) if n else 0.0
     metrics["mean_output_tokens"] = round(sum(out_tok) / len(out_tok), 1) if out_tok else None
-    return RunReport(preds, metrics, 0, len(preds), 0.0)
+    generated = 0 if cached else n
+    return RunReport(preds, metrics, generated, n - generated, wall_s)

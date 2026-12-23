@@ -91,7 +91,7 @@ training:
   learning_rate: 2.0e-4
   lr_scheduler: cosine
   warmup_ratio: 0.03
-  micro_batch_size: 1     # C10 measures the largest that fits
+  micro_batch_size: 2     # C10: 5.45 GiB at 1, 8.16 at 2, OOM at 4 (longest receipts)
   effective_batch_size: 16
   max_epochs: 3
   gradient_checkpointing: true

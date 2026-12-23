@@ -21,7 +21,7 @@ def test_default_config_loads():
     cfg = load_config()
     assert cfg.model.base_id == "Qwen/Qwen3-VL-2B-Instruct"
     assert cfg.training.compute_dtype == "float16"  # T4 has no bf16
-    assert cfg.training.grad_accum_steps == 16
+    assert cfg.training.grad_accum_steps == 8  # micro-batch 2 since C10
 
 
 def test_unknown_key_is_rejected(tmp_path):
