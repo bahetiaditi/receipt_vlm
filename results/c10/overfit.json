@@ -1,0 +1,219 @@
+{
+ "receipts": [
+  "cord_train_0000",
+  "cord_train_0080",
+  "cord_train_0160",
+  "cord_train_0240",
+  "cord_train_0320",
+  "cord_train_0400",
+  "cord_train_0480",
+  "cord_train_0560",
+  "cord_train_0640",
+  "cord_train_0720"
+ ],
+ "prompt": "train_json_v1",
+ "prompt_hash": "034e98ac5430",
+ "chat_prefix": "<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Extract the contents of this receipt as JSON.<|im_end|>\n<|im_start|>assistant\n",
+ "labelled_tokens_sample": 528,
+ "lora": {
+  "trainable": 17432576,
+  "total": 1238994944,
+  "trainable_share": 0.01407,
+  "vision_trainable": 0,
+  "lora_modules": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ]
+ },
+ "steps": 100,
+ "learning_rate": 0.0002,
+ "losses": [
+  [
+   5,
+   1.6432
+  ],
+  [
+   10,
+   0.3844
+  ],
+  [
+   15,
+   0.2896
+  ],
+  [
+   20,
+   0.2009
+  ],
+  [
+   25,
+   0.0905
+  ],
+  [
+   30,
+   0.0617
+  ],
+  [
+   35,
+   0.0307
+  ],
+  [
+   40,
+   0.0184
+  ],
+  [
+   45,
+   0.0018
+  ],
+  [
+   50,
+   0.0053
+  ],
+  [
+   55,
+   0.001
+  ],
+  [
+   60,
+   0.0011
+  ],
+  [
+   65,
+   0.0005
+  ],
+  [
+   70,
+   0.0003
+  ],
+  [
+   75,
+   0.0004
+  ],
+  [
+   80,
+   0.0002
+  ],
+  [
+   85,
+   0.0004
+  ],
+  [
+   90,
+   0.0002
+  ],
+  [
+   95,
+   0.0003
+  ],
+  [
+   100,
+   0.0002
+  ]
+ ],
+ "final_loss": 0.0002,
+ "loss_bar": 0.05,
+ "finite": true,
+ "train_s": 227.4,
+ "peak_gib": 5.92,
+ "load_s": 33.9,
+ "exact": 10,
+ "generation_s": 117.0,
+ "per_receipt": [
+  {
+   "id": "cord_train_0000",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"Nasi Campur Bali\",\"cnt\":\"1 x\",\"price\":\"75,000\"},{\"nm\":\"Bbk Bengil Nasi\",\"cnt\":\"1 x\",\"price\":\"125,000\"},{\"nm\":\"MilkShake Starwb\",\"cnt\":\"1 x\",\"price\":\"37,000\"},{\"nm\":\"Ice Lemon Tea\",\"cnt\":\"1 x\",\"price\":\"24,000\"},{\"nm\":\"Nasi Ayam Dewata\",\"cnt\":\"1 x\",\"price\":\"70,000\"},{\"nm\":\"Free Ice Tea\",\"cnt\":\"3 x\",\"price\":\"0\"},{\"nm\":\"Organic Green Sa\",\"cnt\":\"1 x\",\"price\":\"65,000\"},{\"nm\":\"Ice Tea\",\"cnt\":\"1 x\",\"price\":\"18,000\"},{\"nm\":\"Ice Orange\",\"cnt\":\"1 x\",\"price\":\"29,000\"},{\"nm\":\"Ayam Suir Bali\",\"cnt\":\"1 x\",\"price\":\"85,000\"},{\"nm\":\"Tahu Goreng\",\"cnt\":\"2 x\",\"price\":\"36,000\"},{\"nm\":\"Tempe Goreng\",\"cnt\":\"2 x\",\"price\":\"36,000\"},{\"nm\":\"Tahu Telor Asin\",\"cnt\":\"1 x\",\"price\":\"40,000.\"},{\"nm\":\"Nasi Goreng Samb\",\"cnt\":\"1 x\",\"price\":\"70,000\"},{\"nm\":\"Bbk Panggang Sam\",\"cnt\":\"3 x\",\"price\":\"366,000\"},{\"nm\":\"Ayam Sambal Hija\",\"cnt\":\"1 x\",\"price\":\"92,000\"},{\"nm\":\"Hot Tea\",\"cnt\":\"2 x\",\"price\":\"44,000\"},{\"nm\":\"Ice Kopi\",\"cnt\":\"1 x\",\"price\":\"32,000\"},{\"nm\":\"Tahu Telor Asin\",\"cnt\":\"1 x\",\"price\":\"40,000\"},{\"nm\":\"Free Ice Tea\",\"cnt\":\"1 x\",\"price\":\"0\"},{\"nm\":\"Bebek Street\",\"cnt\":\"1 x\",\"price\":\"44,000\"},{\"nm\":\"Ice Tea Tawar\",\"cnt\":\"1 x\",\"price\":\"18,000\"}],\"sub_total\":{\"subtotal_price\":\"1,346,000\",\"service_price\":\"100,950\",\"tax_price\":\"144,695\",\"etc\":\"-45\"},\"total\":{\"total_price\":\"1,591,600\"}}",
+   "target": "{\"menu\":[{\"nm\":\"Nasi Campur Bali\",\"cnt\":\"1 x\",\"price\":\"75,000\"},{\"nm\":\"Bbk Bengil Nasi\",\"cnt\":\"1 x\",\"price\":\"125,000\"},{\"nm\":\"MilkShake Starwb\",\"cnt\":\"1 x\",\"price\":\"37,000\"},{\"nm\":\"Ice Lemon Tea\",\"cnt\":\"1 x\",\"price\":\"24,000\"},{\"nm\":\"Nasi Ayam Dewata\",\"cnt\":\"1 x\",\"price\":\"70,000\"},{\"nm\":\"Free Ice Tea\",\"cnt\":\"3 x\",\"price\":\"0\"},{\"nm\":\"Organic Green Sa\",\"cnt\":\"1 x\",\"price\":\"65,000\"},{\"nm\":\"Ice Tea\",\"cnt\":\"1 x\",\"price\":\"18,000\"},{\"nm\":\"Ice Orange\",\"cnt\":\"1 x\",\"price\":\"29,000\"},{\"nm\":\"Ayam Suir Bali\",\"cnt\":\"1 x\",\"price\":\"85,000\"},{\"nm\":\"Tahu Goreng\",\"cnt\":\"2 x\",\"price\":\"36,000\"},{\"nm\":\"Tempe Goreng\",\"cnt\":\"2 x\",\"price\":\"36,000\"},{\"nm\":\"Tahu Telor Asin\",\"cnt\":\"1 x\",\"price\":\"40,000.\"},{\"nm\":\"Nasi Goreng Samb\",\"cnt\":\"1 x\",\"price\":\"70,000\"},{\"nm\":\"Bbk Panggang Sam\",\"cnt\":\"3 x\",\"price\":\"366,000\"},{\"nm\":\"Ayam Sambal Hija\",\"cnt\":\"1 x\",\"price\":\"92,000\"},{\"nm\":\"Hot Tea\",\"cnt\":\"2 x\",\"price\":\"44,000\"},{\"nm\":\"Ice Kopi\",\"cnt\":\"1 x\",\"price\":\"32,000\"},{\"nm\":\"Tahu Telor Asin\",\"cnt\":\"1 x\",\"price\":\"40,000\"},{\"nm\":\"Free Ice Tea\",\"cnt\":\"1 x\",\"price\":\"0\"},{\"nm\":\"Bebek Street\",\"cnt\":\"1 x\",\"price\":\"44,000\"},{\"nm\":\"Ice Tea Tawar\",\"cnt\":\"1 x\",\"price\":\"18,000\"}],\"sub_total\":{\"subtotal_price\":\"1,346,000\",\"service_price\":\"100,950\",\"tax_price\":\"144,695\",\"etc\":\"-45\"},\"total\":{\"total_price\":\"1,591,600\"}}"
+  },
+  {
+   "id": "cord_train_0080",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"THAI ICED TEA (L)\",\"unitprice\":\"16.363\",\"cnt\":\"1\",\"price\":\"16,363\"}],\"sub_total\":{\"subtotal_price\":\"16,363\",\"tax_price\":\"1.636\"},\"total\":{\"total_price\":\"17.999\",\"menuqty_cnt\":\"1\"}}",
+   "target": "{\"menu\":[{\"nm\":\"THAI ICED TEA (L)\",\"unitprice\":\"16.363\",\"cnt\":\"1\",\"price\":\"16,363\"}],\"sub_total\":{\"subtotal_price\":\"16,363\",\"tax_price\":\"1.636\"},\"total\":{\"total_price\":\"17.999\",\"menuqty_cnt\":\"1\"}}"
+  },
+  {
+   "id": "cord_train_0160",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"PAKET CHICKEN 4\",\"unitprice\":\"29,000\",\"cnt\":\"1\",\"price\":\"29,000\"},{\"nm\":\"KOREAN COLD TEA\",\"unitprice\":\"9,000\",\"cnt\":\"1\",\"price\":\"9,000\"}],\"sub_total\":{\"subtotal_price\":\"38,000\",\"service_price\":\"1,900\",\"tax_price\":\"3,990\"},\"total\":{\"total_price\":\"43,890\",\"cashprice\":\"50,000\",\"changeprice\":\"6,110\"}}",
+   "target": "{\"menu\":[{\"nm\":\"PAKET CHICKEN 4\",\"unitprice\":\"29,000\",\"cnt\":\"1\",\"price\":\"29,000\"},{\"nm\":\"KOREAN COLD TEA\",\"unitprice\":\"9,000\",\"cnt\":\"1\",\"price\":\"9,000\"}],\"sub_total\":{\"subtotal_price\":\"38,000\",\"service_price\":\"1,900\",\"tax_price\":\"3,990\"},\"total\":{\"total_price\":\"43,890\",\"cashprice\":\"50,000\",\"changeprice\":\"6,110\"}}"
+  },
+  {
+   "id": "cord_train_0240",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"RB, Abon Sam\",\"num\":\"RB0006\",\"unitprice\":\"9,000\",\"cnt\":\"1\",\"price\":\"9,000\"}],\"total\":{\"total_price\":\"9,000\",\"menuqty_cnt\":\"1\"}}",
+   "target": "{\"menu\":[{\"nm\":\"RB, Abon Sam\",\"num\":\"RB0006\",\"unitprice\":\"9,000\",\"cnt\":\"1\",\"price\":\"9,000\"}],\"total\":{\"total_price\":\"9,000\",\"menuqty_cnt\":\"1\"}}"
+  },
+  {
+   "id": "cord_train_0320",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"BAGUETTE\",\"cnt\":\"1\",\"price\":\"18,500\"}],\"total\":{\"total_price\":\"18,500\",\"cashprice\":\"50,000\",\"changeprice\":\"31,500\"}}",
+   "target": "{\"menu\":[{\"nm\":\"BAGUETTE\",\"cnt\":\"1\",\"price\":\"18,500\"}],\"total\":{\"total_price\":\"18,500\",\"cashprice\":\"50,000\",\"changeprice\":\"31,500\"}}"
+  },
+  {
+   "id": "cord_train_0400",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"(TW) MIE GORENG AYAM\",\"cnt\":\"1\",\"price\":\"31,819\"},{\"nm\":\"(TW)NASI GORENG\",\"cnt\":\"1\",\"price\":\"27,273\"},{\"nm\":\"NASI GORENG\",\"cnt\":\"1\",\"price\":\"27,273\"},{\"nm\":\"ES TEH TAWAR\",\"cnt\":\"2\",\"price\":\"13,638\"}],\"sub_total\":{\"subtotal_price\":\"100,003\",\"tax_price\":\"10,000\",\"etc\":\"110,003 -3\"},\"total\":{\"total_price\":\"110,000\",\"creditcardprice\":\"110,000\",\"menuqty_cnt\":\"5\"}}",
+   "target": "{\"menu\":[{\"nm\":\"(TW) MIE GORENG AYAM\",\"cnt\":\"1\",\"price\":\"31,819\"},{\"nm\":\"(TW)NASI GORENG\",\"cnt\":\"1\",\"price\":\"27,273\"},{\"nm\":\"NASI GORENG\",\"cnt\":\"1\",\"price\":\"27,273\"},{\"nm\":\"ES TEH TAWAR\",\"cnt\":\"2\",\"price\":\"13,638\"}],\"sub_total\":{\"subtotal_price\":\"100,003\",\"tax_price\":\"10,000\",\"etc\":\"110,003 -3\"},\"total\":{\"total_price\":\"110,000\",\"creditcardprice\":\"110,000\",\"menuqty_cnt\":\"5\"}}"
+  },
+  {
+   "id": "cord_train_0480",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"Cheese Tart\",\"cnt\":\"*1\",\"price\":\"Rp 29000.00\"}],\"sub_total\":{\"subtotal_price\":\"29000.00\"},\"total\":{\"total_price\":\"Rp 29000.00\",\"cashprice\":\"Rp 100000.00\",\"changeprice\":\"Rp 71000.00\"}}",
+   "target": "{\"menu\":[{\"nm\":\"Cheese Tart\",\"cnt\":\"*1\",\"price\":\"Rp 29000.00\"}],\"sub_total\":{\"subtotal_price\":\"29000.00\"},\"total\":{\"total_price\":\"Rp 29000.00\",\"cashprice\":\"Rp 100000.00\",\"changeprice\":\"Rp 71000.00\"}}"
+  },
+  {
+   "id": "cord_train_0560",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"Nasi\",\"cnt\":\"1\",\"price\":\"6,000\"},{\"nm\":\"Soup Patin\",\"cnt\":\"1\",\"price\":\"20,000\"},{\"nm\":\"Kerang/Kikil\",\"cnt\":\"1\",\"price\":\"10,000\"},{\"nm\":\"Tahu Woku\",\"cnt\":\"1\",\"price\":\"4,000\"},{\"nm\":\"Tahu Bakso\",\"cnt\":\"1\",\"price\":\"5,000\"},{\"nm\":\"Teh Kotak\",\"cnt\":\"1\",\"price\":\"5,000\"},{\"nm\":\"Mineral Cup\",\"cnt\":\"1\",\"price\":\"2,000\"}],\"total\":{\"total_price\":\"52,000\",\"cashprice\":\"100,000\",\"changeprice\":\"48,000\"}}",
+   "target": "{\"menu\":[{\"nm\":\"Nasi\",\"cnt\":\"1\",\"price\":\"6,000\"},{\"nm\":\"Soup Patin\",\"cnt\":\"1\",\"price\":\"20,000\"},{\"nm\":\"Kerang/Kikil\",\"cnt\":\"1\",\"price\":\"10,000\"},{\"nm\":\"Tahu Woku\",\"cnt\":\"1\",\"price\":\"4,000\"},{\"nm\":\"Tahu Bakso\",\"cnt\":\"1\",\"price\":\"5,000\"},{\"nm\":\"Teh Kotak\",\"cnt\":\"1\",\"price\":\"5,000\"},{\"nm\":\"Mineral Cup\",\"cnt\":\"1\",\"price\":\"2,000\"}],\"total\":{\"total_price\":\"52,000\",\"cashprice\":\"100,000\",\"changeprice\":\"48,000\"}}"
+  },
+  {
+   "id": "cord_train_0640",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"medium tub\",\"unitprice\":\"49,000.0\",\"cnt\":\"1\",\"price\":\"49,000.0\"}],\"sub_total\":{\"subtotal_price\":\"45,545.45\",\"tax_price\":\"4,454.55\"},\"total\":{\"total_price\":\"49,000.00\",\"cashprice\":\"50,000.00\",\"changeprice\":\"1,000.00\"}}",
+   "target": "{\"menu\":[{\"nm\":\"medium tub\",\"unitprice\":\"49,000.0\",\"cnt\":\"1\",\"price\":\"49,000.0\"}],\"sub_total\":{\"subtotal_price\":\"45,545.45\",\"tax_price\":\"4,454.55\"},\"total\":{\"total_price\":\"49,000.00\",\"cashprice\":\"50,000.00\",\"changeprice\":\"1,000.00\"}}"
+  },
+  {
+   "id": "cord_train_0720",
+   "exact": true,
+   "f1": 1.0,
+   "error": null,
+   "text": "{\"menu\":[{\"nm\":\"CARBONARA UDON\",\"cnt\":\"1\",\"price\":\"49,091\"},{\"nm\":\"ON TAMA UDON (HOT)\",\"cnt\":\"1\",\"price\":\"37,273\"},{\"nm\":\"ABURA UDON (ORIGINAL)\",\"cnt\":\"1\",\"price\":\"40,909\"},{\"nm\":\"GREEN BEAN KAKIAGE\",\"cnt\":\"1\",\"price\":\"10,000\"},{\"nm\":\"EGG TEMPURA\",\"cnt\":\"1\",\"price\":\"8,182\"},{\"nm\":\"HOT OCHA\",\"cnt\":\"1\",\"price\":\"10,909\"},{\"nm\":\"BEEF CURRY UDON\",\"cnt\":\"1\",\"price\":\"49,091\"},{\"nm\":\"BEEF CROQUETTE\",\"cnt\":\"1\",\"price\":\"12,727\"},{\"nm\":\"COLD OCHA\",\"cnt\":\"2\",\"price\":\"21,818\"}],\"sub_total\":{\"subtotal_price\":\"240,000\",\"tax_price\":\"24,000\"},\"total\":{\"total_price\":\"264,000\",\"cashprice\":\"[264,000]\",\"changeprice\":\"0\"}}",
+   "target": "{\"menu\":[{\"nm\":\"CARBONARA UDON\",\"cnt\":\"1\",\"price\":\"49,091\"},{\"nm\":\"ON TAMA UDON (HOT)\",\"cnt\":\"1\",\"price\":\"37,273\"},{\"nm\":\"ABURA UDON (ORIGINAL)\",\"cnt\":\"1\",\"price\":\"40,909\"},{\"nm\":\"GREEN BEAN KAKIAGE\",\"cnt\":\"1\",\"price\":\"10,000\"},{\"nm\":\"EGG TEMPURA\",\"cnt\":\"1\",\"price\":\"8,182\"},{\"nm\":\"HOT OCHA\",\"cnt\":\"1\",\"price\":\"10,909\"},{\"nm\":\"BEEF CURRY UDON\",\"cnt\":\"1\",\"price\":\"49,091\"},{\"nm\":\"BEEF CROQUETTE\",\"cnt\":\"1\",\"price\":\"12,727\"},{\"nm\":\"COLD OCHA\",\"cnt\":\"2\",\"price\":\"21,818\"}],\"sub_total\":{\"subtotal_price\":\"240,000\",\"tax_price\":\"24,000\"},\"total\":{\"total_price\":\"264,000\",\"cashprice\":\"[264,000]\",\"changeprice\":\"0\"}}"
+  }
+ ],
+ "micro_batch_probe": {
+  "1": 5.45,
+  "2": 8.16,
+  "4": "OOM"
+ },
+ "probe_visual_tokens": [
+  1209,
+  1204,
+  1200,
+  1200
+ ],
+ "passed": true
+}
