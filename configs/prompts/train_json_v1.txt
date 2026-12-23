@@ -1,0 +1,1 @@
+Extract the contents of this receipt as JSON.

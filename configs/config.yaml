@@ -96,6 +96,9 @@ training:
   max_epochs: 3
   gradient_checkpointing: true
   seeds: [0, 1, 2]
+  # One-line instructions for fine-tuned models (C10): the schema comes from the targets.
+  prompt_json: train_json_v1
+  prompt_toon: train_toon_v1
 
 eval:
   # Scoring rule fixed in C4 before any model output exists: a predicted line item

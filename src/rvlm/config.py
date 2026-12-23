@@ -147,6 +147,8 @@ class TrainingCfg(_Strict):
     max_epochs: int = Field(gt=0)
     gradient_checkpointing: bool
     seeds: list[int]
+    prompt_json: str  # configs/prompts/<name>.txt, the short fine-tuning instruction
+    prompt_toon: str
 
     @model_validator(mode="after")
     def _check(self) -> TrainingCfg:
