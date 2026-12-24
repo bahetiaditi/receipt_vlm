@@ -1,0 +1,50 @@
+{
+ "adapter_dir": "/kaggle/input/datasets/aditibaheti/receipt-vlm-adapters",
+ "merge": {
+  "lora_layers_merged": 196,
+  "out_dir": "/kaggle/working/merged/receipt-vlm-qwen3vl-2b",
+  "size_gb": 4.27,
+  "files": [
+   "chat_template.jinja",
+   "config.json",
+   "generation_config.json",
+   "model.safetensors",
+   "processor_config.json",
+   "tokenizer.json",
+   "tokenizer_config.json"
+  ]
+ },
+ "merged": {
+  "name": "merged_f_json_s1",
+  "format": "json",
+  "prompt": "train_json_v1",
+  "prompt_hash": "034e98ac5430",
+  "split": "validation",
+  "model": "merged Qwen/Qwen3-VL-2B-Instruct + f_json_s1",
+  "adapter_sha": "dcadcc413ae033ed",
+  "backend": "vllm 0.35.0",
+  "receipts": 100,
+  "generated": 100,
+  "cached": 0,
+  "wall_s": 129.7,
+  "f1": 0.8954,
+  "precision": 0.8929,
+  "recall": 0.898,
+  "ted": 0.9265,
+  "exact": 0.56,
+  "parse_failure_rate": 0.0,
+  "recovered_rate": 0.0,
+  "mean_output_tokens": 108.6,
+  "placeholder_zeros_per_receipt": 0.0,
+  "by_group": {
+   "menu": 0.8644,
+   "sub_total": 0.952,
+   "total": 0.9584
+  }
+ },
+ "adapter_f1": 0.8954,
+ "diff_points": 0.0,
+ "identical_outputs": 100,
+ "check_passed": true,
+ "hub": "https://huggingface.co/Aditibaheti/receipt-vlm-qwen3vl-2b (commit 4a820b8e)"
+}
