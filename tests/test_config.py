@@ -89,8 +89,8 @@ def test_decision_rules_are_locked():
 
 def test_unmeasured_settings_fail_loudly():
     cfg = load_config()
-    with pytest.raises(MissingSettingError, match="C17"):
-        require(cfg.rules.tolerance, "rules.tolerance", "C17")
+    with pytest.raises(MissingSettingError, match="C99"):
+        require(None, "some.future_setting", "C99")
     assert require(cfg.training.lora_r, "training.lora_r", "C1") == 16
 
 

@@ -1,0 +1,57 @@
+{
+ "tolerances": {
+  "has_total": 0.0,
+  "amount_format": 0.0,
+  "item_cnt_x_unit": 0.02,
+  "items_sum_to_subtotal": 0.0,
+  "subtotal_plus_charges_is_total": 0.001,
+  "cash_minus_total_is_change": 0.0
+ },
+ "active": [
+  "parse",
+  "schema",
+  "has_total",
+  "amount_format",
+  "items_sum_to_subtotal",
+  "subtotal_plus_charges_is_total",
+  "cash_minus_total_is_change"
+ ],
+ "gold_fail_rates": {
+  "has_total": {
+   "0.0": 0.0262
+  },
+  "amount_format": {
+   "0.0": 0.02
+  },
+  "item_cnt_x_unit": {
+   "0.0": 0.0657,
+   "0.001": 0.0588,
+   "0.005": 0.0588,
+   "0.01": 0.0588,
+   "0.02": 0.0588
+  },
+  "items_sum_to_subtotal": {
+   "0.0": 0.0365,
+   "0.001": 0.025,
+   "0.005": 0.0212,
+   "0.01": 0.0212,
+   "0.02": 0.0212
+  },
+  "subtotal_plus_charges_is_total": {
+   "0.0": 0.1002,
+   "0.001": 0.027,
+   "0.005": 0.0231,
+   "0.01": 0.0231,
+   "0.02": 0.0193
+  },
+  "cash_minus_total_is_change": {
+   "0.0": 0.0395,
+   "0.001": 0.0372,
+   "0.005": 0.0372,
+   "0.01": 0.0372,
+   "0.02": 0.0372
+  }
+ },
+ "gold_receipts": 800,
+ "max_gold_failure_rate": 0.05
+}

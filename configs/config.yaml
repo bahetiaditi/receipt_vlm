@@ -141,6 +141,6 @@ decision_rules:
   claim4_falsify_precision: 0.50
 
 rules:
-  tolerance: null         # set in C17 on validation predictions
+  settings_file: results/c17/rule_settings.json   # tolerances + active checks, measured in C17
   max_gold_failure_rate: 0.05   # a rule failing more gold labels than this is loosened or dropped
   audit_tolerances: [0.0, 0.001, 0.005, 0.01, 0.02]   # relative; C3.1 EDA reports fail rates at each

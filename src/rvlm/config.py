@@ -220,7 +220,9 @@ class DecisionRulesCfg(_Strict):
 
 
 class RulesCfg(_Strict):
-    tolerance: float | None = Field(default=None, ge=0)
+    # Per-check tolerances and which checks route to review are measured on gold labels
+    # in C17 and written to this file by scripts/smoke_c17.py (rvlm.validate.layer).
+    settings_file: str
     max_gold_failure_rate: float = Field(gt=0, lt=1)
     audit_tolerances: list[float]
 

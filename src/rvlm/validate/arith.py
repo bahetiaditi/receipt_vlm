@@ -134,12 +134,28 @@ def check_receipt(receipt: dict, tolerance: float = 0.0) -> list[RuleResult]:
     if not prices or None in prices or subtotal is None:
         results.append(RuleResult("items_sum_to_subtotal", Outcome.NA))
     else:
-        ok = _close(sum(prices), subtotal, tolerance)
+        # Variants (added in C17 from the C3 failure examples, before the C17 gold run):
+        # plain; item discounts printed as separate negative amounts; add-ons priced
+        # outside their item; prices that include tax/service while the printed
+        # subtotal is net (C3: sum 33,000 vs subtotal 30,000 with 10% tax).
+        total_items = sum(prices)
+        item_disc = sum(abs(amount(it.get("discountprice")) or 0) for it in receipt["menu"])
+        subs = sum(amount(s.get("price")) or 0 for it in receipt["menu"]
+                   for s in it.get("sub", []))  # fmt: skip
+        charges = sum(amount(st.get(k)) or 0 for k in ("tax_price", "service_price"))
+        variants = [("plain", total_items)]
+        if item_disc:
+            variants.append(("item_discounts", total_items - item_disc))
+        if subs:
+            variants.append(("with_subs", total_items + subs))
+        if charges:
+            variants.append(("tax_inclusive", total_items - charges))
+        hit = next((name for name, val in variants if _close(val, subtotal, tolerance)), None)
         results.append(
             RuleResult(
                 "items_sum_to_subtotal",
-                Outcome.PASS if ok else Outcome.FAIL,
-                f"sum={sum(prices)} subtotal={subtotal}",
+                Outcome.PASS if hit else Outcome.FAIL,
+                f"variant={hit}" if hit else f"sum={total_items} subtotal={subtotal}",
             )
         )
 

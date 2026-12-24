@@ -1,0 +1,100 @@
+{"id": "cord_validation_0000", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0001", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0002", "f1": 0.8, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["items_sum_to_subtotal"], "details": {"items_sum_to_subtotal": "sum=20000 subtotal=18181"}}
+{"id": "cord_validation_0003", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0004", "f1": 0.9091, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0005", "f1": 0.5333, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0006", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0007", "f1": 0.8571, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0008", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0009", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0010", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0011", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0012", "f1": 0.9231, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[0]"}}
+{"id": "cord_validation_0013", "f1": 1.0, "wrong": false, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["items_sum_to_subtotal"], "details": {"items_sum_to_subtotal": "sum=41363 subtotal=41364"}}
+{"id": "cord_validation_0014", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0015", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0016", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0017", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0018", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0019", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0020", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0021", "f1": 0.8387, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0022", "f1": 0.8182, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0023", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0024", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0025", "f1": 0.7037, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0026", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0027", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0028", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0029", "f1": 0.875, "wrong": true, "decision": "review", "reasons": ["has_total"], "failed": ["has_total"], "details": {}}
+{"id": "cord_validation_0030", "f1": 0.8889, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0031", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0032", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0033", "f1": 0.9, "wrong": true, "decision": "review", "reasons": ["schema", "cash_minus_total_is_change"], "failed": ["schema", "cash_minus_total_is_change"], "details": {"schema": "$.total: unexpected key 'giftprice'", "cash_minus_total_is_change": "cash=7500 total=57500 change=0"}}
+{"id": "cord_validation_0034", "f1": 0.9143, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0035", "f1": 0.875, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0036", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0037", "f1": 0.875, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0038", "f1": 0.8571, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[0]"}}
+{"id": "cord_validation_0039", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0040", "f1": 0.5882, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0041", "f1": 0.7059, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0042", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0043", "f1": 0.8182, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[0]"}}
+{"id": "cord_validation_0044", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0045", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0046", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0047", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0048", "f1": 0.9333, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0049", "f1": 0.8696, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0050", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0051", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0052", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0053", "f1": 0.75, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0054", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0055", "f1": 0.5, "wrong": true, "decision": "review", "reasons": ["schema"], "failed": ["schema"], "details": {"schema": "$.sub_total: unexpected key 'total_etc'"}}
+{"id": "cord_validation_0056", "f1": 0.8333, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0057", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0058", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0059", "f1": 0.9231, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[6]"}}
+{"id": "cord_validation_0060", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0061", "f1": 0.8571, "wrong": true, "decision": "review", "reasons": ["cash_minus_total_is_change"], "failed": ["cash_minus_total_is_change"], "details": {"cash_minus_total_is_change": "cash=10000 total=8250 change=1800"}}
+{"id": "cord_validation_0062", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0063", "f1": 0.9231, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0064", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0065", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0066", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0067", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0068", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0069", "f1": 0.963, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0070", "f1": 0.9333, "wrong": true, "decision": "review", "reasons": ["schema"], "failed": ["schema"], "details": {"schema": "$.total: unexpected key 'total_cnt'"}}
+{"id": "cord_validation_0071", "f1": 0.8421, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0072", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0073", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0074", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0075", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0076", "f1": 0.5385, "wrong": true, "decision": "review", "reasons": ["schema", "items_sum_to_subtotal"], "failed": ["schema", "item_cnt_x_unit", "items_sum_to_subtotal"], "details": {"schema": "$.total: unexpected key 'menuqty_cnt_1'", "item_cnt_x_unit": "menu[1]", "items_sum_to_subtotal": "sum=37800 subtotal=99000"}}
+{"id": "cord_validation_0077", "f1": 0.8571, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[0]"}}
+{"id": "cord_validation_0078", "f1": 0.9412, "wrong": true, "decision": "review", "reasons": ["amount_format"], "failed": ["amount_format"], "details": {"amount_format": "menu.price='116 000'; sub_total.subtotal_price='154 000'"}}
+{"id": "cord_validation_0079", "f1": 0.9796, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0080", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0081", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0082", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0083", "f1": 0.8, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0084", "f1": 0.75, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0085", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0086", "f1": 0.75, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0087", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0088", "f1": 0.9615, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0089", "f1": 0.7692, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0090", "f1": 0.8571, "wrong": true, "decision": "review", "reasons": ["schema"], "failed": ["schema"], "details": {"schema": "$.sub_total: unexpected key 'offline_promo_price'"}}
+{"id": "cord_validation_0091", "f1": 0.7778, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0092", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0093", "f1": 0.1786, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0094", "f1": 0.7619, "wrong": true, "decision": "review", "reasons": ["schema", "subtotal_plus_charges_is_total"], "failed": ["schema", "subtotal_plus_charges_is_total"], "details": {"schema": "$.sub_total: unexpected key 'rounding_price'", "subtotal_plus_charges_is_total": "expected=72795 total=80100"}}
+{"id": "cord_validation_0095", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0096", "f1": 0.7368, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0097", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0098", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0099", "f1": 0.5217, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}

@@ -1,0 +1,100 @@
+{"id": "cord_validation_0000", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0001", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0002", "f1": 0.8, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["items_sum_to_subtotal"], "details": {"items_sum_to_subtotal": "sum=20000 subtotal=18181"}}
+{"id": "cord_validation_0003", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0004", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0005", "f1": 0.8, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["item_cnt_x_unit", "items_sum_to_subtotal"], "details": {"item_cnt_x_unit": "menu[0]", "items_sum_to_subtotal": "sum=6000 subtotal=7273"}}
+{"id": "cord_validation_0006", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0007", "f1": 0.8571, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0008", "f1": 0.9286, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0009", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0010", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0011", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0012", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0013", "f1": 1.0, "wrong": false, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["items_sum_to_subtotal"], "details": {"items_sum_to_subtotal": "sum=41363 subtotal=41364"}}
+{"id": "cord_validation_0014", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0015", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0016", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0017", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0018", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0019", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0020", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0021", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0022", "f1": 0.5, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0023", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0024", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0025", "f1": 0.6415, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0026", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0027", "f1": 0.9412, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0028", "f1": 0.9167, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0029", "f1": 1.0, "wrong": false, "decision": "review", "reasons": ["has_total"], "failed": ["has_total"], "details": {}}
+{"id": "cord_validation_0030", "f1": 0.7778, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0031", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0032", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0033", "f1": 0.9, "wrong": true, "decision": "review", "reasons": ["cash_minus_total_is_change"], "failed": ["cash_minus_total_is_change"], "details": {"cash_minus_total_is_change": "cash=7500 total=57500 change=0"}}
+{"id": "cord_validation_0034", "f1": 0.9143, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0035", "f1": 0.9091, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["items_sum_to_subtotal"], "details": {"items_sum_to_subtotal": "sum=307000 subtotal=261000"}}
+{"id": "cord_validation_0036", "f1": 0.8696, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0037", "f1": 0.875, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0038", "f1": 0.8571, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[0]"}}
+{"id": "cord_validation_0039", "f1": 0.7317, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[4]"}}
+{"id": "cord_validation_0040", "f1": 0.5882, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0041", "f1": 0.6914, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0042", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0043", "f1": 0.7, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0044", "f1": 0.9412, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0045", "f1": 0.8824, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal", "subtotal_plus_charges_is_total"], "failed": ["items_sum_to_subtotal", "subtotal_plus_charges_is_total"], "details": {"items_sum_to_subtotal": "sum=266160 subtotal=240000", "subtotal_plus_charges_is_total": "expected=261600 total=287760"}}
+{"id": "cord_validation_0046", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0047", "f1": 0.9091, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0048", "f1": 0.9333, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0049", "f1": 1.0, "wrong": false, "decision": "review", "reasons": ["has_total"], "failed": ["has_total"], "details": {}}
+{"id": "cord_validation_0050", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0051", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0052", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0053", "f1": 0.625, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0054", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0055", "f1": 0.375, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0056", "f1": 0.8333, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0057", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0058", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0059", "f1": 0.8923, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["item_cnt_x_unit", "items_sum_to_subtotal"], "details": {"item_cnt_x_unit": "menu[6]", "items_sum_to_subtotal": "sum=562600 subtotal=561800"}}
+{"id": "cord_validation_0060", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0061", "f1": 0.9286, "wrong": true, "decision": "review", "reasons": ["cash_minus_total_is_change"], "failed": ["cash_minus_total_is_change"], "details": {"cash_minus_total_is_change": "cash=10000 total=8250 change=1800"}}
+{"id": "cord_validation_0062", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0063", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0064", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0065", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0066", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0067", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0068", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0069", "f1": 0.963, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0070", "f1": 0.9655, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0071", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0072", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0073", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0074", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0075", "f1": 0.9524, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0076", "f1": 0.64, "wrong": true, "decision": "auto", "reasons": [], "failed": ["item_cnt_x_unit"], "details": {"item_cnt_x_unit": "menu[1]"}}
+{"id": "cord_validation_0077", "f1": 0.9, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0078", "f1": 0.8235, "wrong": true, "decision": "review", "reasons": ["amount_format"], "failed": ["amount_format"], "details": {"amount_format": "menu.price='116 000'; sub_total.subtotal_price='154 000'"}}
+{"id": "cord_validation_0079", "f1": 0.7556, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal", "subtotal_plus_charges_is_total"], "failed": ["items_sum_to_subtotal", "subtotal_plus_charges_is_total"], "details": {"items_sum_to_subtotal": "sum=42000 subtotal=24000", "subtotal_plus_charges_is_total": "expected=30000 total=72000"}}
+{"id": "cord_validation_0080", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0081", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0082", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0083", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0084", "f1": 0.75, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0085", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0086", "f1": 0.75, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0087", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0088", "f1": 0.9412, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0089", "f1": 0.7692, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0090", "f1": 0.8571, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0091", "f1": 0.5556, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal"], "failed": ["items_sum_to_subtotal"], "details": {"items_sum_to_subtotal": "sum=39091 subtotal=40000"}}
+{"id": "cord_validation_0092", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0093", "f1": 0.2319, "wrong": true, "decision": "review", "reasons": ["items_sum_to_subtotal", "subtotal_plus_charges_is_total"], "failed": ["items_sum_to_subtotal", "subtotal_plus_charges_is_total"], "details": {"items_sum_to_subtotal": "sum=156374 subtotal=156364", "subtotal_plus_charges_is_total": "expected=171400 total=172000"}}
+{"id": "cord_validation_0094", "f1": 0.9, "wrong": true, "decision": "review", "reasons": ["subtotal_plus_charges_is_total"], "failed": ["subtotal_plus_charges_is_total"], "details": {"subtotal_plus_charges_is_total": "expected=72795 total=80100"}}
+{"id": "cord_validation_0095", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0096", "f1": 0.7368, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0097", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0098", "f1": 1.0, "wrong": false, "decision": "auto", "reasons": [], "failed": [], "details": {}}
+{"id": "cord_validation_0099", "f1": 0.5217, "wrong": true, "decision": "auto", "reasons": [], "failed": [], "details": {}}

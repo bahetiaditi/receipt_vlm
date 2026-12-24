@@ -1,0 +1,275 @@
+{
+ "settings": {
+  "tolerances": {
+   "has_total": 0.0,
+   "amount_format": 0.0,
+   "item_cnt_x_unit": 0.02,
+   "items_sum_to_subtotal": 0.0,
+   "subtotal_plus_charges_is_total": 0.001,
+   "cash_minus_total_is_change": 0.0
+  },
+  "active": [
+   "parse",
+   "schema",
+   "has_total",
+   "amount_format",
+   "items_sum_to_subtotal",
+   "subtotal_plus_charges_is_total",
+   "cash_minus_total_is_change"
+  ],
+  "train_labels": 800
+ },
+ "train_gold_fail_rates": {
+  "has_total": {
+   "0.0": 0.0262
+  },
+  "amount_format": {
+   "0.0": 0.02
+  },
+  "item_cnt_x_unit": {
+   "0.0": 0.0657,
+   "0.001": 0.0588,
+   "0.005": 0.0588,
+   "0.01": 0.0588,
+   "0.02": 0.0588
+  },
+  "items_sum_to_subtotal": {
+   "0.0": 0.0365,
+   "0.001": 0.025,
+   "0.005": 0.0212,
+   "0.01": 0.0212,
+   "0.02": 0.0212
+  },
+  "subtotal_plus_charges_is_total": {
+   "0.0": 0.1002,
+   "0.001": 0.027,
+   "0.005": 0.0231,
+   "0.01": 0.0231,
+   "0.02": 0.0193
+  },
+  "cash_minus_total_is_change": {
+   "0.0": 0.0395,
+   "0.001": 0.0372,
+   "0.005": 0.0372,
+   "0.01": 0.0372,
+   "0.02": 0.0372
+  }
+ },
+ "validation_gold": {
+  "fail_rate": {
+   "parse": 0.0,
+   "schema": 0.0,
+   "has_total": 0.02,
+   "amount_format": 0.02,
+   "item_cnt_x_unit": 0.0,
+   "items_sum_to_subtotal": 0.0308,
+   "subtotal_plus_charges_is_total": 0.0156,
+   "cash_minus_total_is_change": 0.0364
+  },
+  "applies": {
+   "parse": 100,
+   "schema": 100,
+   "has_total": 100,
+   "amount_format": 100,
+   "cash_minus_total_is_change": 55,
+   "item_cnt_x_unit": 30,
+   "items_sum_to_subtotal": 65,
+   "subtotal_plus_charges_is_total": 64
+  },
+  "review_rate": 0.09
+ },
+ "criterion_gold_held_out": {
+  "per_active_check": {
+   "parse": true,
+   "schema": true,
+   "has_total": true,
+   "amount_format": true,
+   "items_sum_to_subtotal": true,
+   "subtotal_plus_charges_is_total": true,
+   "cash_minus_total_is_change": true
+  },
+  "met": true
+ },
+ "routing": {
+  "f_json_s1_r2": {
+   "n": 100,
+   "wrong": 44,
+   "base_wrong_rate": 0.44,
+   "review": 11,
+   "review_rate": 0.11,
+   "flag_precision": 0.9091,
+   "flag_recall": 0.2273,
+   "exact_overall": 0.56,
+   "exact_auto": 0.618,
+   "f1_overall": 0.9119,
+   "f1_auto": 0.9239,
+   "f1_review": 0.8149,
+   "checks": {
+    "parse": {
+     "fires": 0,
+     "on_wrong": 0,
+     "active": true
+    },
+    "schema": {
+     "fires": 6,
+     "on_wrong": 6,
+     "active": true
+    },
+    "has_total": {
+     "fires": 1,
+     "on_wrong": 1,
+     "active": true
+    },
+    "amount_format": {
+     "fires": 1,
+     "on_wrong": 1,
+     "active": true
+    },
+    "item_cnt_x_unit": {
+     "fires": 6,
+     "on_wrong": 6,
+     "active": false
+    },
+    "items_sum_to_subtotal": {
+     "fires": 3,
+     "on_wrong": 2,
+     "active": true
+    },
+    "subtotal_plus_charges_is_total": {
+     "fires": 1,
+     "on_wrong": 1,
+     "active": true
+    },
+    "cash_minus_total_is_change": {
+     "fires": 2,
+     "on_wrong": 2,
+     "active": true
+    }
+   },
+   "all_checks_review_rate": 0.16,
+   "all_checks_recall": 0.3409
+  },
+  "free_r4": {
+   "n": 100,
+   "wrong": 45,
+   "base_wrong_rate": 0.45,
+   "review": 18,
+   "review_rate": 0.18,
+   "flag_precision": 0.8333,
+   "flag_recall": 0.3333,
+   "exact_overall": 0.55,
+   "exact_auto": 0.6341,
+   "f1_overall": 0.8999,
+   "f1_auto": 0.9284,
+   "f1_review": 0.77,
+   "checks": {
+    "parse": {
+     "fires": 1,
+     "on_wrong": 1,
+     "active": true
+    },
+    "schema": {
+     "fires": 4,
+     "on_wrong": 4,
+     "active": true
+    },
+    "has_total": {
+     "fires": 3,
+     "on_wrong": 1,
+     "active": true
+    },
+    "amount_format": {
+     "fires": 1,
+     "on_wrong": 1,
+     "active": true
+    },
+    "item_cnt_x_unit": {
+     "fires": 5,
+     "on_wrong": 5,
+     "active": false
+    },
+    "items_sum_to_subtotal": {
+     "fires": 8,
+     "on_wrong": 7,
+     "active": true
+    },
+    "subtotal_plus_charges_is_total": {
+     "fires": 3,
+     "on_wrong": 3,
+     "active": true
+    },
+    "cash_minus_total_is_change": {
+     "fires": 2,
+     "on_wrong": 2,
+     "active": true
+    }
+   },
+   "all_checks_review_rate": 0.2,
+   "all_checks_recall": 0.3778
+  },
+  "cd_r4": {
+   "n": 100,
+   "wrong": 45,
+   "base_wrong_rate": 0.45,
+   "review": 15,
+   "review_rate": 0.15,
+   "flag_precision": 0.8,
+   "flag_recall": 0.2667,
+   "exact_overall": 0.55,
+   "exact_auto": 0.6118,
+   "f1_overall": 0.9053,
+   "f1_auto": 0.9195,
+   "f1_review": 0.8253,
+   "checks": {
+    "parse": {
+     "fires": 0,
+     "on_wrong": 0,
+     "active": true
+    },
+    "schema": {
+     "fires": 0,
+     "on_wrong": 0,
+     "active": true
+    },
+    "has_total": {
+     "fires": 2,
+     "on_wrong": 0,
+     "active": true
+    },
+    "amount_format": {
+     "fires": 1,
+     "on_wrong": 1,
+     "active": true
+    },
+    "item_cnt_x_unit": {
+     "fires": 5,
+     "on_wrong": 5,
+     "active": false
+    },
+    "items_sum_to_subtotal": {
+     "fires": 9,
+     "on_wrong": 8,
+     "active": true
+    },
+    "subtotal_plus_charges_is_total": {
+     "fires": 4,
+     "on_wrong": 4,
+     "active": true
+    },
+    "cash_minus_total_is_change": {
+     "fires": 2,
+     "on_wrong": 2,
+     "active": true
+    }
+   },
+   "all_checks_review_rate": 0.18,
+   "all_checks_recall": 0.3333
+  }
+ },
+ "criterion_routing_useful": {
+  "primary": "free_r4",
+  "flag_precision": 0.8333,
+  "base_wrong_rate": 0.45,
+  "met": true
+ }
+}

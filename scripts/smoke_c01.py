@@ -34,7 +34,6 @@ def main() -> None:
         (cfg.vision.max_pixels, "vision.max_pixels", "C3"),
         (cfg.data.sroie.hf_id, "data.sroie.hf_id", "C3"),
         (cfg.formats.toon_delimiter, "formats.toon_delimiter", "C5"),
-        (cfg.rules.tolerance, "rules.tolerance", "C17"),
     ]:
         try:
             require(value, name, when)
