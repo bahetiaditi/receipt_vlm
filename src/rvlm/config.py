@@ -111,6 +111,17 @@ class InferenceCfg(_Strict):
     cache_file: str
 
 
+class DeployCfg(_Strict):
+    """The model that ships (C14): which adapter is merged, where it is published, and how
+    close the merged model must stay to the adapter it came from."""
+
+    adapter_tag: str
+    adapter_sha: str = Field(min_length=16, max_length=16)
+    hf_repo: str = Field(pattern=r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")
+    private: bool
+    merge_tolerance_points: float = Field(gt=0)
+
+
 class OcrCfg(_Strict):
     """B2's OCR step (C8). PaddleOCR runs in its own virtualenv on CPU, like vLLM in its
     own env: paddlepaddle and paddlex pin their own numpy/opencv stacks."""
@@ -222,6 +233,7 @@ class Config(_Strict):
     vision: VisionCfg
     inference: InferenceCfg
     ocr: OcrCfg
+    deploy: DeployCfg
     training: TrainingCfg
     eval: EvalCfg
     decision_rules: DecisionRulesCfg
