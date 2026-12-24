@@ -77,7 +77,8 @@ class VisionCfg(_Strict):
     merge_size: int = Field(gt=0)
     min_pixels: int = Field(gt=0)
     default_max_pixels: int = Field(gt=0)
-    max_pixels: int | None = Field(default=None, gt=0)
+    max_pixels: int | None = Field(default=None, gt=0)  # training cap (R2)
+    serving_max_pixels: int | None = Field(default=None, gt=0)  # chosen in C15 (R4)
     sweep_levels: list[int]
     sweep_coverage_quantile: float = Field(gt=0, le=1)
     sweep_max_tokens: int = Field(gt=0)

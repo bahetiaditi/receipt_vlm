@@ -42,6 +42,7 @@ vision:
   # Provisional training/serving cap = R2 (~1,218 tokens): keeps the median CORD image
   # (1,080 tokens) at native resolution. Final level chosen in C15.
   max_pixels: 1247232
+  serving_max_pixels: 441344   # C15: R4, the fewest visual tokens within 2 F1 points of R1
   # From C3's EDA: R1 keeps 90% of images native up to 2,048 tokens; span 8x.
   sweep_levels: [2097152, 1247232, 741376, 441344, 262144]
   sweep_coverage_quantile: 0.9   # R1 keeps this share of images at native resolution...
