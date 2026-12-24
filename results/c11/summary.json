@@ -1,0 +1,235 @@
+{
+ "f_json_s0": {
+  "name": "f_json_s0",
+  "format": "json",
+  "codec": "json",
+  "prompt": "train_json_v1",
+  "prompt_hash": "034e98ac5430",
+  "split": "validation",
+  "max_pixels": 1247232,
+  "model": "Qwen/Qwen3-VL-2B-Instruct + LoRA f_json_s0",
+  "adapter_sha": "be24632092f44218",
+  "backend": "vllm 0.35.0 + LoRA on fp16 base",
+  "decoder": "C7.1",
+  "seed": 0,
+  "n_train": 800,
+  "receipts": 100,
+  "generated": 100,
+  "cached": 0,
+  "wall_s": 170.8,
+  "f1": 0.8866,
+  "precision": 0.8925,
+  "recall": 0.8808,
+  "ted": 0.9191,
+  "exact": 0.59,
+  "parse_failure_rate": 0.02,
+  "recovered_rate": 0.0,
+  "mean_output_tokens": 108.4,
+  "placeholder_zeros_per_receipt": 0.0,
+  "by_group": {
+   "menu": 0.8559,
+   "sub_total": 0.9517,
+   "total": 0.9437
+  }
+ },
+ "train_log": {
+  "tag": "f_json_s0",
+  "format": "json",
+  "seed": 0,
+  "n_train": 800,
+  "micro_batch": 2,
+  "accumulation": 8,
+  "epochs": 3,
+  "steps_per_epoch": 50,
+  "learning_rate": 0.0002,
+  "base_load_s": 38.8,
+  "train_s": 5056.6,
+  "peak_gib": 9.87,
+  "losses": [
+   [
+    5,
+    1.2417
+   ],
+   [
+    10,
+    0.4993
+   ],
+   [
+    15,
+    0.2431
+   ],
+   [
+    20,
+    0.1687
+   ],
+   [
+    25,
+    0.115
+   ],
+   [
+    30,
+    0.1058
+   ],
+   [
+    35,
+    0.0952
+   ],
+   [
+    40,
+    0.0781
+   ],
+   [
+    45,
+    0.0799
+   ],
+   [
+    50,
+    0.0627
+   ],
+   [
+    55,
+    0.0606
+   ],
+   [
+    60,
+    0.061
+   ],
+   [
+    65,
+    0.0431
+   ],
+   [
+    70,
+    0.0544
+   ],
+   [
+    75,
+    0.0597
+   ],
+   [
+    80,
+    0.0471
+   ],
+   [
+    85,
+    0.0474
+   ],
+   [
+    90,
+    0.0485
+   ],
+   [
+    95,
+    0.0499
+   ],
+   [
+    100,
+    0.0421
+   ],
+   [
+    105,
+    0.0364
+   ],
+   [
+    110,
+    0.0334
+   ],
+   [
+    115,
+    0.0276
+   ],
+   [
+    120,
+    0.0301
+   ],
+   [
+    125,
+    0.0361
+   ],
+   [
+    130,
+    0.031
+   ],
+   [
+    135,
+    0.0305
+   ],
+   [
+    140,
+    0.0396
+   ],
+   [
+    145,
+    0.0378
+   ],
+   [
+    150,
+    0.0351
+   ]
+  ],
+  "eval_loss_by_epoch": [
+   [
+    1.0,
+    0.0577
+   ],
+   [
+    2.0,
+    0.0481
+   ],
+   [
+    3.0,
+    0.0467
+   ]
+  ],
+  "lora": {
+   "trainable": 17432576,
+   "total": 1238994944,
+   "trainable_share": 0.01407,
+   "vision_trainable": 0,
+   "lora_modules": [
+    "down_proj",
+    "gate_proj",
+    "k_proj",
+    "o_proj",
+    "q_proj",
+    "up_proj",
+    "v_proj"
+   ]
+  },
+  "adapter_sha": "be24632092f44218",
+  "adapter_mb": 66.6,
+  "sanity_4bit": {
+   "n": 20,
+   "f1": 0.9526,
+   "parse_failure_rate": 0.05,
+   "same_receipts_f1_eval_backend": 0.9576
+  },
+  "eval_backend": "vllm 0.35.0 + LoRA on fp16 base",
+  "eval_wall_s": 170.8
+ },
+ "comparisons": {
+  "B1": {
+   "diff": 0.1408,
+   "lo": 0.1012,
+   "hi": 0.1873,
+   "p_b_better": 1.0,
+   "n": 1000,
+   "ci": 0.95,
+   "better": 78,
+   "worse": 14,
+   "tied": 8
+  },
+  "B0": {
+   "diff": 0.4089,
+   "lo": 0.3602,
+   "hi": 0.4534,
+   "p_b_better": 1.0,
+   "n": 1000,
+   "ci": 0.95,
+   "better": 98,
+   "worse": 2,
+   "tied": 0
+  }
+ },
+ "script_minutes": 95.4
+}
