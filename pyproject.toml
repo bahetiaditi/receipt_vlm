@@ -53,7 +53,7 @@ addopts = "-q"
 line-length = 100
 target-version = "py312"
 # Kaggle drivers are shell-heavy one-liners; the logic they call is linted in src/.
-extend-exclude = ["notebooks"]
+extend-exclude = ["notebooks", "results"]  # results/ holds generated files (model card)
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

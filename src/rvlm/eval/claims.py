@@ -73,3 +73,33 @@ def seed_spread(values: list[float]) -> dict:
     return {"n": len(values), "mean": round(sum(values) / len(values), 4),
             "min": round(min(values), 4), "max": round(max(values), 4),
             "range_points": round(100 * (max(values) - min(values)), 2)}  # fmt: skip
+
+
+def claim3(levels: list[dict], r: DecisionRulesCfg) -> dict:
+    """Visual tokens can be cut: some level with at most 50% of R1's visual tokens keeps
+    F-JSON within 2 points of R1; falsified if every such level loses more than 5.
+
+    ``levels`` are dicts with ``name``, ``visual_tokens`` (mean per receipt) and ``f1``,
+    the first being R1 (the highest resolution)."""
+    r1 = levels[0]
+    cheap = [lv for lv in levels[1:]
+             if lv["visual_tokens"] <= r.claim3_token_fraction * r1["visual_tokens"]]  # fmt: skip
+    losses = {lv["name"]: _points(r1["f1"], lv["f1"]) for lv in cheap}
+    if not cheap:
+        verdict = "inconclusive"
+    elif min(losses.values()) <= r.claim3_max_loss:
+        verdict = "supported"
+    elif min(losses.values()) > r.claim3_falsify_loss:
+        verdict = "falsified"
+    else:
+        verdict = "inconclusive"
+    return {"claim": "3", "verdict": verdict, "r1": r1["name"],
+            "levels_at_or_below_token_fraction": list(losses), "loss_points": losses}  # fmt: skip
+
+
+def serving_level(levels: list[dict], max_loss_points: float) -> dict:
+    """Rule fixed before C15 ran: serve at the level with the fewest visual tokens whose
+    F-JSON F1 is within ``max_loss_points`` (claim 3's 2 points) of R1."""
+    r1 = levels[0]
+    ok = [lv for lv in levels if _points(r1["f1"], lv["f1"]) <= max_loss_points]
+    return min(ok, key=lambda lv: lv["visual_tokens"])
