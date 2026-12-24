@@ -1,0 +1,163 @@
+{
+ "results": {
+  "f_json_free_r4": {
+   "name": "f_json_free_r4",
+   "system": "F-JSON",
+   "level": "R4",
+   "max_pixels": 441344,
+   "model": "Aditibaheti/receipt-vlm-qwen3vl-2b",
+   "prompt": "train_json_v1",
+   "prompt_hash": "034e98ac5430",
+   "decoding": "free",
+   "split": "validation",
+   "backend": "vllm 0.35.0 (xgrammar)",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 64.5,
+   "f1": 0.8854,
+   "precision": 0.8909,
+   "recall": 0.8799,
+   "ted": 0.9161,
+   "exact": 0.55,
+   "parse_failure_rate": 0.01,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 109.2,
+   "placeholder_zeros_per_receipt": 0.0,
+   "by_group": {
+    "menu": 0.8541,
+    "sub_total": 0.917,
+    "total": 0.96
+   },
+   "s_per_receipt": 0.645,
+   "schema_violations": {
+    "schema": 4,
+    "unparseable": 1
+   }
+  },
+  "f_json_cd_r4": {
+   "name": "f_json_cd_r4",
+   "system": "F-JSON-CD",
+   "level": "R4",
+   "max_pixels": 441344,
+   "model": "Aditibaheti/receipt-vlm-qwen3vl-2b",
+   "prompt": "train_json_v1",
+   "prompt_hash": "034e98ac5430",
+   "decoding": "cd",
+   "split": "validation",
+   "backend": "vllm 0.35.0 (xgrammar)",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 58.6,
+   "f1": 0.8796,
+   "precision": 0.8729,
+   "recall": 0.8865,
+   "ted": 0.926,
+   "exact": 0.55,
+   "parse_failure_rate": 0.0,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 109.2,
+   "placeholder_zeros_per_receipt": 0.01,
+   "by_group": {
+    "menu": 0.842,
+    "sub_total": 0.9343,
+    "total": 0.9636
+   },
+   "s_per_receipt": 0.586,
+   "schema_violations": {}
+  },
+  "f_json_free_r2": {
+   "name": "f_json_free_r2",
+   "system": "F-JSON",
+   "level": "R2",
+   "max_pixels": 1247232,
+   "model": "Aditibaheti/receipt-vlm-qwen3vl-2b",
+   "prompt": "train_json_v1",
+   "prompt_hash": "034e98ac5430",
+   "decoding": "free",
+   "split": "validation",
+   "backend": "vllm 0.35.0 (xgrammar)",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 120.6,
+   "f1": 0.8938,
+   "precision": 0.8913,
+   "recall": 0.8964,
+   "ted": 0.9284,
+   "exact": 0.56,
+   "parse_failure_rate": 0.0,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 108.6,
+   "placeholder_zeros_per_receipt": 0.0,
+   "by_group": {
+    "menu": 0.8644,
+    "sub_total": 0.9451,
+    "total": 0.9546
+   },
+   "s_per_receipt": 1.206,
+   "schema_violations": {
+    "schema": 6
+   }
+  },
+  "f_json_cd_r2": {
+   "name": "f_json_cd_r2",
+   "system": "F-JSON-CD",
+   "level": "R2",
+   "max_pixels": 1247232,
+   "model": "Aditibaheti/receipt-vlm-qwen3vl-2b",
+   "prompt": "train_json_v1",
+   "prompt_hash": "034e98ac5430",
+   "decoding": "cd",
+   "split": "validation",
+   "backend": "vllm 0.35.0 (xgrammar)",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 122.0,
+   "f1": 0.8957,
+   "precision": 0.8943,
+   "recall": 0.8972,
+   "ted": 0.9289,
+   "exact": 0.56,
+   "parse_failure_rate": 0.0,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 108.4,
+   "placeholder_zeros_per_receipt": 0.02,
+   "by_group": {
+    "menu": 0.8656,
+    "sub_total": 0.9407,
+    "total": 0.9619
+   },
+   "s_per_receipt": 1.22,
+   "schema_violations": {}
+  }
+ },
+ "cd_minus_free": {
+  "r4": {
+   "diff": -0.0058,
+   "lo": -0.0221,
+   "hi": 0.0063,
+   "p_b_better": 0.322,
+   "n": 1000,
+   "ci": 0.95
+  },
+  "r2": {
+   "diff": 0.0019,
+   "lo": -0.0021,
+   "hi": 0.007,
+   "p_b_better": 0.789,
+   "n": 1000,
+   "ci": 0.95
+  }
+ },
+ "gold_violations": {},
+ "decision": {
+  "serve_with_cd": false,
+  "loss_points_r4": 0.58,
+  "slowdown_r4": 0.91,
+  "max_loss": 0.5,
+  "max_slowdown": 1.2
+ }
+}

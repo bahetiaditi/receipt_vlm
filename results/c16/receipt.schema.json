@@ -1,0 +1,234 @@
+{
+ "title": "receipt",
+ "type": "object",
+ "properties": {
+  "menu": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "nm": {
+      "type": "string",
+      "minLength": 1
+     },
+     "num": {
+      "type": "string",
+      "minLength": 1
+     },
+     "unitprice": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cnt": {
+      "type": "string",
+      "minLength": 1
+     },
+     "discountprice": {
+      "type": "string",
+      "minLength": 1
+     },
+     "price": {
+      "type": "string",
+      "minLength": 1
+     },
+     "itemsubtotal": {
+      "type": "string",
+      "minLength": 1
+     },
+     "vatyn": {
+      "type": "string",
+      "minLength": 1
+     },
+     "etc": {
+      "type": "string",
+      "minLength": 1
+     },
+     "sub": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "nm": {
+         "type": "string",
+         "minLength": 1
+        },
+        "unitprice": {
+         "type": "string",
+         "minLength": 1
+        },
+        "cnt": {
+         "type": "string",
+         "minLength": 1
+        },
+        "price": {
+         "type": "string",
+         "minLength": 1
+        },
+        "etc": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "additionalProperties": false,
+       "minProperties": 1
+      },
+      "minItems": 1
+     }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+   },
+   "minItems": 1
+  },
+  "void_menu": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "nm": {
+      "type": "string",
+      "minLength": 1
+     },
+     "num": {
+      "type": "string",
+      "minLength": 1
+     },
+     "unitprice": {
+      "type": "string",
+      "minLength": 1
+     },
+     "cnt": {
+      "type": "string",
+      "minLength": 1
+     },
+     "discountprice": {
+      "type": "string",
+      "minLength": 1
+     },
+     "price": {
+      "type": "string",
+      "minLength": 1
+     },
+     "itemsubtotal": {
+      "type": "string",
+      "minLength": 1
+     },
+     "vatyn": {
+      "type": "string",
+      "minLength": 1
+     },
+     "etc": {
+      "type": "string",
+      "minLength": 1
+     },
+     "sub": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "nm": {
+         "type": "string",
+         "minLength": 1
+        },
+        "unitprice": {
+         "type": "string",
+         "minLength": 1
+        },
+        "cnt": {
+         "type": "string",
+         "minLength": 1
+        },
+        "price": {
+         "type": "string",
+         "minLength": 1
+        },
+        "etc": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "additionalProperties": false,
+       "minProperties": 1
+      },
+      "minItems": 1
+     }
+    },
+    "additionalProperties": false,
+    "minProperties": 1
+   },
+   "minItems": 1
+  },
+  "sub_total": {
+   "type": "object",
+   "properties": {
+    "subtotal_price": {
+     "type": "string",
+     "minLength": 1
+    },
+    "discount_price": {
+     "type": "string",
+     "minLength": 1
+    },
+    "service_price": {
+     "type": "string",
+     "minLength": 1
+    },
+    "othersvc_price": {
+     "type": "string",
+     "minLength": 1
+    },
+    "tax_price": {
+     "type": "string",
+     "minLength": 1
+    },
+    "etc": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "minProperties": 1
+  },
+  "total": {
+   "type": "object",
+   "properties": {
+    "total_price": {
+     "type": "string",
+     "minLength": 1
+    },
+    "total_etc": {
+     "type": "string",
+     "minLength": 1
+    },
+    "cashprice": {
+     "type": "string",
+     "minLength": 1
+    },
+    "changeprice": {
+     "type": "string",
+     "minLength": 1
+    },
+    "creditcardprice": {
+     "type": "string",
+     "minLength": 1
+    },
+    "emoneyprice": {
+     "type": "string",
+     "minLength": 1
+    },
+    "menutype_cnt": {
+     "type": "string",
+     "minLength": 1
+    },
+    "menuqty_cnt": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "additionalProperties": false,
+   "minProperties": 1
+  }
+ },
+ "additionalProperties": false,
+ "minProperties": 1
+}
