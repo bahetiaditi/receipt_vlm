@@ -47,3 +47,29 @@ def claim2b(f_json_f1: float, f_toon_f1: float, json_tokens: float, toon_tokens:
               "failed" if saving < r.claim2b_falsify_saving else "between")  # fmt: skip
     return {"claim": "2b", "verdict": verdict, "gap_points": gap, "token_saving": saving,
             "accuracy_criterion": accuracy, "token_criterion": tokens}  # fmt: skip
+
+
+def claim1(f_json_f1: float, b0_f1: float, b2_f1: float, lo_vs_b0: float, lo_vs_b2: float,
+           r: DecisionRulesCfg) -> dict:  # fmt: skip
+    """Fine-tuning beats zero-shot and OCR: F-JSON at least 5 points above B0-JSON and 3
+    above B2, both paired 95% intervals excluding 0 (``lo_*`` = interval lower bounds,
+    as fractions). Falsified if F-JSON is less than 2 points above B0-JSON."""
+    gain_b0, gain_b2 = _points(f_json_f1, b0_f1), _points(f_json_f1, b2_f1)
+    if (gain_b0 >= r.claim1_min_gain_vs_zeroshot and gain_b2 >= r.claim1_min_gain_vs_ocr
+            and lo_vs_b0 > 0 and lo_vs_b2 > 0):  # fmt: skip
+        verdict = "supported"
+    elif gain_b0 < r.claim1_falsify_below:
+        verdict = "falsified"
+    else:
+        verdict = "inconclusive"
+    return {"claim": "1", "verdict": verdict, "gain_vs_b0_points": gain_b0,
+            "gain_vs_b2_points": gain_b2, "ci_lo_vs_b0": lo_vs_b0,
+            "ci_lo_vs_b2": lo_vs_b2}  # fmt: skip
+
+
+def seed_spread(values: list[float]) -> dict:
+    """Mean and range across seeds (REFERENCE 6.4: report mean and range, and do not
+    claim a difference smaller than the seed range)."""
+    return {"n": len(values), "mean": round(sum(values) / len(values), 4),
+            "min": round(min(values), 4), "max": round(max(values), 4),
+            "range_points": round(100 * (max(values) - min(values)), 2)}  # fmt: skip
