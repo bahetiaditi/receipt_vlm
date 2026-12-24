@@ -1,0 +1,207 @@
+{
+ "levels": [
+  2097152,
+  1247232,
+  741376,
+  441344,
+  262144
+ ],
+ "table": {
+  "B0-JSON": [
+   {
+    "name": "R1",
+    "max_pixels": 2097152,
+    "visual_tokens": 1135.3,
+    "prompt_tokens": 1601.3,
+    "s_per_receipt": 3.984,
+    "f1": 0.4788,
+    "exact": 0.0,
+    "parse_failure_rate": 0.03,
+    "mean_output_tokens": 377.6
+   },
+   {
+    "name": "R2",
+    "max_pixels": 1247232,
+    "visual_tokens": 944.2,
+    "prompt_tokens": 1410.2,
+    "s_per_receipt": 3.481,
+    "f1": 0.476,
+    "exact": 0.0,
+    "parse_failure_rate": 0.03,
+    "mean_output_tokens": 378.1
+   },
+   {
+    "name": "R3",
+    "max_pixels": 741376,
+    "visual_tokens": 626.0,
+    "prompt_tokens": 1092.0,
+    "s_per_receipt": 2.824,
+    "f1": 0.4725,
+    "exact": 0.0,
+    "parse_failure_rate": 0.03,
+    "mean_output_tokens": 378.6
+   },
+   {
+    "name": "R4",
+    "max_pixels": 441344,
+    "visual_tokens": 395.2,
+    "prompt_tokens": 861.2,
+    "s_per_receipt": 2.376,
+    "f1": 0.4437,
+    "exact": 0.0,
+    "parse_failure_rate": 0.03,
+    "mean_output_tokens": 374.9
+   },
+   {
+    "name": "R5",
+    "max_pixels": 262144,
+    "visual_tokens": 245.5,
+    "prompt_tokens": 711.5,
+    "s_per_receipt": 2.154,
+    "f1": 0.4255,
+    "exact": 0.0,
+    "parse_failure_rate": 0.02,
+    "mean_output_tokens": 378.0
+   }
+  ],
+  "F-JSON": [
+   {
+    "name": "R1",
+    "max_pixels": 2097152,
+    "visual_tokens": 1135.3,
+    "prompt_tokens": 1154.3,
+    "s_per_receipt": 1.512,
+    "f1": 0.9007,
+    "exact": 0.57,
+    "parse_failure_rate": 0.0,
+    "mean_output_tokens": 108.3
+   },
+   {
+    "name": "R2",
+    "max_pixels": 1247232,
+    "visual_tokens": 944.2,
+    "prompt_tokens": 963.2,
+    "s_per_receipt": 1.196,
+    "f1": 0.8934,
+    "exact": 0.56,
+    "parse_failure_rate": 0.0,
+    "mean_output_tokens": 108.7
+   },
+   {
+    "name": "R3",
+    "max_pixels": 741376,
+    "visual_tokens": 626.0,
+    "prompt_tokens": 645.0,
+    "s_per_receipt": 0.839,
+    "f1": 0.8964,
+    "exact": 0.55,
+    "parse_failure_rate": 0.0,
+    "mean_output_tokens": 109.7
+   },
+   {
+    "name": "R4",
+    "max_pixels": 441344,
+    "visual_tokens": 395.2,
+    "prompt_tokens": 414.2,
+    "s_per_receipt": 0.623,
+    "f1": 0.8874,
+    "exact": 0.55,
+    "parse_failure_rate": 0.01,
+    "mean_output_tokens": 109.1
+   },
+   {
+    "name": "R5",
+    "max_pixels": 262144,
+    "visual_tokens": 245.5,
+    "prompt_tokens": 264.5,
+    "s_per_receipt": 0.517,
+    "f1": 0.8491,
+    "exact": 0.44,
+    "parse_failure_rate": 0.0,
+    "mean_output_tokens": 109.5
+   }
+  ],
+  "F-TOON": [
+   {
+    "name": "R1",
+    "max_pixels": 2097152,
+    "visual_tokens": 1135.3,
+    "prompt_tokens": 1155.3,
+    "s_per_receipt": 2.056,
+    "f1": 0.8952,
+    "exact": 0.54,
+    "parse_failure_rate": 0.04,
+    "mean_output_tokens": 111.3
+   },
+   {
+    "name": "R2",
+    "max_pixels": 1247232,
+    "visual_tokens": 944.2,
+    "prompt_tokens": 964.2,
+    "s_per_receipt": 1.69,
+    "f1": 0.8893,
+    "exact": 0.52,
+    "parse_failure_rate": 0.04,
+    "mean_output_tokens": 112.5
+   },
+   {
+    "name": "R3",
+    "max_pixels": 741376,
+    "visual_tokens": 626.0,
+    "prompt_tokens": 646.0,
+    "s_per_receipt": 1.271,
+    "f1": 0.8943,
+    "exact": 0.52,
+    "parse_failure_rate": 0.03,
+    "mean_output_tokens": 113.3
+   },
+   {
+    "name": "R4",
+    "max_pixels": 441344,
+    "visual_tokens": 395.2,
+    "prompt_tokens": 415.2,
+    "s_per_receipt": 0.98,
+    "f1": 0.8774,
+    "exact": 0.49,
+    "parse_failure_rate": 0.02,
+    "mean_output_tokens": 113.0
+   },
+   {
+    "name": "R5",
+    "max_pixels": 262144,
+    "visual_tokens": 245.5,
+    "prompt_tokens": 265.5,
+    "s_per_receipt": 0.866,
+    "f1": 0.7826,
+    "exact": 0.31,
+    "parse_failure_rate": 0.05,
+    "mean_output_tokens": 116.0
+   }
+  ]
+ },
+ "claim3_validation": {
+  "claim": "3",
+  "verdict": "supported",
+  "r1": "R1",
+  "levels_at_or_below_token_fraction": [
+   "R4",
+   "R5"
+  ],
+  "loss_points": {
+   "R4": 1.33,
+   "R5": 5.16
+  }
+ },
+ "serving_level": {
+  "name": "R4",
+  "max_pixels": 441344,
+  "visual_tokens": 395.2,
+  "prompt_tokens": 414.2,
+  "s_per_receipt": 0.623,
+  "f1": 0.8874,
+  "exact": 0.55,
+  "parse_failure_rate": 0.01,
+  "mean_output_tokens": 109.1
+ },
+ "f_toon_included": true
+}
