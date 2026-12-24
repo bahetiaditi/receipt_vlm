@@ -108,7 +108,8 @@ def _vllm_eval(cfg: Config, plan: Plan, records, codec, prompt, adapter_dir: Pat
 
 
 def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adapter_root: Path,
-        log=print) -> dict:  # fmt: skip
+        log=print, use_cpu: bool = False) -> dict:  # fmt: skip
+    """``use_cpu`` keeps everything on the CPU (tests with the tiny model on a GPU machine)."""
     import torch
 
     t = cfg.training
@@ -126,11 +127,11 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
     model, processor, load_s = load_base(cfg)
     model, lora_report = apply_lora(model, t)
     collator = Collator(processor)
-    cuda = torch.cuda.is_available()
+    cuda = torch.cuda.is_available() and not use_cpu
     args = training_args(t, adapter_root / "trainer" / plan.tag, seed=plan.seed,
                          epochs=plan.epochs, logging_steps=5, fp16=cuda,
                          optim=t.optimizer if cuda else "adamw_torch",
-                         eval_each_epoch=True)  # fmt: skip
+                         eval_each_epoch=True, use_cpu=use_cpu)  # fmt: skip
     steps = -(-len(train_ex) // (args.per_device_train_batch_size
                                   * args.gradient_accumulation_steps))  # fmt: skip
     log(f"micro-batch {args.per_device_train_batch_size} x accumulation "

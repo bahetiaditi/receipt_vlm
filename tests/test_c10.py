@@ -159,7 +159,7 @@ def test_trainer_loop_and_generation_run_end_to_end(tiny, tmp_path):
     exs = _examples(2)
     args = training_args(t, tmp_path, seed=0, max_steps=3, micro_batch=1, accumulation=1,
                          learning_rate=1e-3, logging_steps=1, fp16=False,
-                         optim="adamw_torch")  # fmt: skip
+                         optim="adamw_torch", use_cpu=True)  # fmt: skip
     log = train(model, Collator(proc), exs, args)
     losses = [e["loss"] for e in log if "loss" in e]
     assert len(losses) == 3 and all(math.isfinite(x) for x in losses)

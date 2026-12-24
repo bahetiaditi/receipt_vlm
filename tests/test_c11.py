@@ -74,13 +74,13 @@ def tiny_cfg(monkeypatch, tmp_path):
     return cfg, experiment
 
 
-def _run(cfg, experiment, tmp_path, **plan_kw):
+def _run(cfg, experiment, tmp_path, use_cpu=True, **plan_kw):
     plan = experiment.Plan(fmt="json", seed=0, tag="f_json_t", n_train=4, sanity_n=2, epochs=1,
                            **plan_kw)  # fmt: skip
     train = [Rec(s, "train") for s in range(6)]
     val = [Rec(s, "validation") for s in range(10, 13)]
     return experiment.run(cfg, plan, train, val, tmp_path / "res", tmp_path / "adapters",
-                          log=lambda *a: None)  # fmt: skip
+                          log=lambda *a: None, use_cpu=use_cpu)  # fmt: skip
 
 
 def test_experiment_without_vllm_trains_saves_and_scores_in_process(tiny_cfg, tmp_path,

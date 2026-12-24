@@ -18,7 +18,8 @@ def training_args(t: TrainingCfg, out_dir: Path, *, seed: int, max_steps: int = 
                   accumulation: int | None = None, learning_rate: float | None = None,
                   warmup: float | None = None, scheduler: str | None = None,
                   logging_steps: int = 10, fp16: bool = True,
-                  optim: str | None = None, eval_each_epoch: bool = False):  # fmt: skip
+                  optim: str | None = None, eval_each_epoch: bool = False,
+                  use_cpu: bool = False):  # fmt: skip
     from transformers import TrainingArguments
 
     micro = micro_batch or t.micro_batch_size
@@ -42,6 +43,7 @@ def training_args(t: TrainingCfg, out_dir: Path, *, seed: int, max_steps: int = 
         report_to="none",
         remove_unused_columns=False,  # the collator needs the Example objects
         dataloader_num_workers=0,
+        use_cpu=use_cpu,  # tests: keep the tiny model off the GPUs (two T4s = DataParallel)
     )  # fmt: skip
 
 
