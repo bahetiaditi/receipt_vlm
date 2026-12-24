@@ -62,7 +62,7 @@ def tiny_cfg(monkeypatch, tmp_path):
 
     proc = tiny_vlm.processor()
     monkeypatch.setattr(experiment, "load_base",
-                        lambda cfg: (tiny_vlm.model(proc.tokenizer), proc, 0.0))  # fmt: skip
+                        lambda cfg, **kw: (tiny_vlm.model(proc.tokenizer), proc, 0.0))  # fmt: skip
     small = VisionSpec(16, 2, 32 * 32 * 4, 256 * 256)
     vision = CFG.vision.model_copy(update={"max_pixels": small.max_pixels,
                                            "min_pixels": small.min_pixels})  # fmt: skip
@@ -106,7 +106,9 @@ def test_experiment_uses_vllm_when_it_works_and_falls_back_when_not(tiny_cfg, tm
     monkeypatch.setattr(experiment, "gpu_count", lambda: 2)
     calls = []
 
-    def fake_vllm(cfg_, plan, records, codec, prompt, adapter_dir, sha, out_dir, gpu, log):
+    def fake_vllm(
+        cfg_, plan, records, codec, prompt, adapter_dir, sha, out_dir, gpu, log, spec=None
+    ):
         calls.append((plan.tag, gpu, (adapter_dir / "adapter_config.json").exists(), sha))
         golds = {r.receipt_id: r.label for r in records}
         texts = [codec.encode(r.label) for r in records]

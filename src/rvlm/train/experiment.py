@@ -1,7 +1,8 @@
 """One fine-tuning experiment end to end: train an adapter, save it, evaluate it.
 
-Used by C11 (F-JSON seed 0), C12 (F-TOON) and C13 (more seeds), so every run is trained
-and scored the same way:
+Used by C11 (F-JSON seed 0), C12 (F-TOON), C13 (more seeds) and the C18 ablations (fewer
+training receipts, fp16 LoRA, training resolution), so every run is trained and scored
+the same way:
 
 1. Train QLoRA (4-bit NF4 base, LoRA on the language model) on the training split with
    the format's one-line instruction; validation loss after every epoch; a fixed number
@@ -47,6 +48,26 @@ class Plan:
     sanity_n: int = 20
     epochs: float | None = None  # None = config max_epochs
     extra: dict = field(default_factory=dict)
+    quantized: bool = True  # False = plain LoRA on the fp16 base (A4)
+    max_pixels: int | None = None  # training and evaluation cap; None = vision.max_pixels (A1)
+
+
+SUBSET_SEED = 0  # fixed, so A5's subsets are the same in every run and nested
+
+
+def training_subset(records: list, n: int | None) -> list:
+    """The first ``n`` receipts of one fixed shuffle of the training split.
+
+    Taking a prefix of the same shuffle makes the A5 subsets nested (the 100 are inside
+    the 200, which are inside the 400), so the learning curve measures adding data, not
+    swapping it. The split's own order is by file and would bias a plain prefix."""
+    if not n or n >= len(records):
+        return list(records)
+    import random
+
+    order = sorted(records, key=lambda r: r.receipt_id)
+    random.Random(SUBSET_SEED).shuffle(order)
+    return order[:n]
 
 
 def gpu_count() -> int:
@@ -65,14 +86,14 @@ def file_sha(path: Path) -> str:
     return h.hexdigest()[:16]
 
 
-def load_base(cfg: Config):
+def load_base(cfg: Config, quantized: bool = True):
     from rvlm.infer.load import load_model
 
-    return load_model(cfg)
+    return load_model(cfg, quantized=quantized)
 
 
 def _vllm_eval(cfg: Config, plan: Plan, records, codec, prompt, adapter_dir: Path,
-               adapter_sha: str, out_dir: Path, gpu: str, log=print):  # fmt: skip
+               adapter_sha: str, out_dir: Path, gpu: str, log=print, spec=None):  # fmt: skip
     from rvlm.infer import vllm_server
     from rvlm.infer.backends import OpenAIServerBackend
     from rvlm.infer.cache import PredictionCache
@@ -95,7 +116,7 @@ def _vllm_eval(cfg: Config, plan: Plan, records, codec, prompt, adapter_dir: Pat
             log("   log:", line)
         if not ready:
             return None
-        rep = run_condition(records, backend, codec, prompt, cfg.vision.spec(),
+        rep = run_condition(records, backend, codec, prompt, spec or cfg.vision.spec(),
                             PredictionCache(cfg.resolve(inf.cache_file)),
                             f"{cfg.model.base_id}+{plan.tag}@{adapter_sha}", inf.max_new_tokens,
                             inf.chunk, cfg.eval.item_match_min_name_sim, log=log)  # fmt: skip
@@ -116,16 +137,18 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
     out_dir.mkdir(parents=True, exist_ok=True)
     codec = codec_from_config(plan.fmt, cfg.formats)
     prompt, prompt_hash = load_prompt(getattr(t, f"prompt_{plan.fmt}"))
-    spec = cfg.vision.spec()
-    train_recs = train_records[: plan.n_train] if plan.n_train else train_records
+    spec = cfg.vision.spec(plan.max_pixels)
+    train_recs = training_subset(train_records, plan.n_train)
     train_ex = build_examples(train_recs, codec, prompt, spec)
     val_ex = build_examples(val_records, codec, prompt, spec)
     golds = {r.receipt_id: r.label for r in val_records}
+    base = "4-bit NF4" if plan.quantized else "fp16"
     log(f"== {plan.tag}: {plan.fmt}, seed {plan.seed}, {len(train_ex)} train / {len(val_ex)} "
-        f"val receipts, prompt {prompt!r} ({prompt_hash})")  # fmt: skip
+        f"val receipts, {base} base, max_pixels {spec.max_pixels}, prompt {prompt!r} "
+        f"({prompt_hash})")  # fmt: skip
 
-    model, processor, load_s = load_base(cfg)
-    model, lora_report = apply_lora(model, t)
+    model, processor, load_s = load_base(cfg, quantized=plan.quantized)
+    model, lora_report = apply_lora(model, t, quantized=plan.quantized)
     collator = Collator(processor)
     cuda = torch.cuda.is_available() and not use_cpu
     args = training_args(t, adapter_root / "trainer" / plan.tag, seed=plan.seed,
@@ -154,7 +177,7 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
     adapter_mb = round(adapter_file.stat().st_size / 2**20, 1)
     log(f"adapter saved: {adapter_dir} ({adapter_mb} MB, sha {adapter_sha})")
 
-    # Sanity check with the trained 4-bit model, in process.
+    # Sanity check with the trained model as it sits in memory (4-bit or fp16 base).
     n = min(plan.sanity_n, len(val_ex))
     counts: list = []
     t1 = time.perf_counter()
@@ -165,17 +188,17 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
                                prompt_tokens=[c[0] for c in counts],
                                output_tokens=[c[1] for c in counts],
                                wall_s=time.perf_counter() - t1)  # fmt: skip
-    log(f"4-bit in-process sanity on {n} val receipts: F1 {sanity.metrics['micro']['f1']}, "
+    log(f"{base} in-process sanity on {n} val receipts: F1 {sanity.metrics['micro']['f1']}, "
         f"parse failures {sanity.metrics['parse_failure_rate']} "
         f"({sanity.wall_s:.0f} s)")  # fmt: skip
 
     rep, backend_name = None, None
     if gpu_count() >= 2:
         rep = _vllm_eval(cfg, plan, val_records, codec, prompt, adapter_dir, adapter_sha, out_dir,
-                         gpu="1", log=log)  # fmt: skip
+                         gpu="1", log=log, spec=spec)  # fmt: skip
         backend_name = f"vllm {cfg.inference.vllm_version} + LoRA on fp16 base"
     if rep is None:
-        log("evaluating all validation receipts with the trained 4-bit model in process")
+        log(f"evaluating all validation receipts with the trained {base} model in process")
         counts = []
         t1 = time.perf_counter()
         texts = generate(model, processor, val_ex, cfg.inference.max_new_tokens, batch_size=4,
@@ -185,13 +208,13 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
                                 prompt_tokens=[c[0] for c in counts],
                                 output_tokens=[c[1] for c in counts],
                                 wall_s=time.perf_counter() - t1)  # fmt: skip
-        backend_name = "transformers 4-bit NF4 (in process; vLLM path unavailable)"
+        backend_name = f"transformers {base} (in process; vLLM path unavailable)"
 
     meta = {"format": plan.fmt, "codec": codec.name, "prompt": getattr(t, f"prompt_{plan.fmt}"),
             "prompt_hash": prompt_hash, "split": "validation", "max_pixels": spec.max_pixels,
             "model": f"{cfg.model.base_id} + LoRA {plan.tag}", "adapter_sha": adapter_sha,
             "backend": backend_name, "decoder": "C7.1", "seed": plan.seed,
-            "n_train": len(train_ex)} | plan.extra  # fmt: skip
+            "n_train": len(train_ex), "train_base": base} | plan.extra  # fmt: skip
     summary = save_run(rep, golds, out_dir, plan.tag, meta)
     same_ids = [p.receipt_id for p in sanity.predictions]
     full_f1 = {p.receipt_id: p.score.counts for p in rep.predictions}
@@ -200,6 +223,9 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
     sub_f1 = round(2 * tp / (2 * tp + fp + fn), 4) if tp else 0.0
     train_log = {
         "tag": plan.tag, "format": plan.fmt, "seed": plan.seed, "n_train": len(train_ex),
+        "train_base": base, "max_pixels": spec.max_pixels,
+        "train_ids_sha": hashlib.sha256(",".join(r.receipt_id for r in train_recs)
+                                        .encode()).hexdigest()[:16],
         "micro_batch": args.per_device_train_batch_size,
         "accumulation": args.gradient_accumulation_steps, "epochs": args.num_train_epochs,
         "steps_per_epoch": steps, "learning_rate": args.learning_rate,

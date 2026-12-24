@@ -103,3 +103,31 @@ def serving_level(levels: list[dict], max_loss_points: float) -> dict:
     r1 = levels[0]
     ok = [lv for lv in levels if _points(r1["f1"], lv["f1"]) <= max_loss_points]
     return min(ok, key=lambda lv: lv["visual_tokens"])
+
+
+def ablation_verdict(f1: float, baseline_f1: float, ci_lo: float, ci_hi: float,
+                     seed_range_points: float) -> dict:  # fmt: skip
+    """Reading rule for the C18 ablations, fixed before they run.
+
+    An ablation differs from its baseline (F-JSON with the same seed, evaluated at the
+    same resolution) only if both hold: the paired 95% interval of F1(ablation) -
+    F1(baseline) excludes zero, and the gap is larger than the three-seed F-JSON range,
+    i.e. bigger than what changing the seed alone produces (REFERENCE 6.4). Anything else
+    is "no measurable difference".
+    """
+    diff = _points(f1, baseline_f1)
+    if ci_lo > 0 and diff > seed_range_points:
+        verdict = "better"
+    elif ci_hi < 0 and -diff > seed_range_points:
+        verdict = "worse"
+    else:
+        verdict = "no measurable difference"
+    return {"verdict": verdict, "diff_points": diff, "ci": [ci_lo, ci_hi],
+            "seed_range_points": seed_range_points}  # fmt: skip
+
+
+def data_needed(curve: dict[int, float], full_f1: float, max_loss_points: float) -> int | None:
+    """Smallest training-set size whose F1 is within ``max_loss_points`` of the model
+    trained on all receipts (A5); None if no size gets there."""
+    ok = [n for n, f in sorted(curve.items()) if _points(full_f1, f) <= max_loss_points]
+    return ok[0] if ok else None
