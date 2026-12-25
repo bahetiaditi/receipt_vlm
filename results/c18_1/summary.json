@@ -1,0 +1,100 @@
+{
+ "adapter_dir": "/kaggle/input/notebooks/aditibaheti/vlm-receipt/adapters/a4_fp16",
+ "recipe": "lora_fp16",
+ "merge": {
+  "lora_layers_merged": 196,
+  "out_dir": "/kaggle/working/merged/receipt-vlm-qwen3vl-2b",
+  "size_gb": 4.27,
+  "files": [
+   "chat_template.jinja",
+   "config.json",
+   "generation_config.json",
+   "model.safetensors",
+   "processor_config.json",
+   "tokenizer.json",
+   "tokenizer_config.json"
+  ]
+ },
+ "merged": {
+  "r2": {
+   "name": "merged_a4_fp16_r2",
+   "format": "json",
+   "prompt": "train_json_v1",
+   "prompt_hash": "034e98ac5430",
+   "split": "validation",
+   "model": "merged Qwen/Qwen3-VL-2B-Instruct + a4_fp16",
+   "adapter_sha": "d84b9bc120ce28c6",
+   "recipe": "lora_fp16",
+   "max_pixels": 1247232,
+   "backend": "vllm 0.35.0",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 132.9,
+   "f1": 0.9177,
+   "precision": 0.9185,
+   "recall": 0.9169,
+   "ted": 0.9391,
+   "exact": 0.61,
+   "parse_failure_rate": 0.01,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 108.7,
+   "placeholder_zeros_per_receipt": 0.0,
+   "by_group": {
+    "menu": 0.8926,
+    "sub_total": 0.9704,
+    "total": 0.9654
+   }
+  },
+  "r4": {
+   "name": "merged_a4_fp16_r4",
+   "format": "json",
+   "prompt": "train_json_v1",
+   "prompt_hash": "034e98ac5430",
+   "split": "validation",
+   "model": "merged Qwen/Qwen3-VL-2B-Instruct + a4_fp16",
+   "adapter_sha": "d84b9bc120ce28c6",
+   "recipe": "lora_fp16",
+   "max_pixels": 441344,
+   "backend": "vllm 0.35.0",
+   "receipts": 100,
+   "generated": 100,
+   "cached": 0,
+   "wall_s": 70.0,
+   "f1": 0.881,
+   "precision": 0.8795,
+   "recall": 0.8824,
+   "ted": 0.9278,
+   "exact": 0.5,
+   "parse_failure_rate": 0.0,
+   "recovered_rate": 0.0,
+   "mean_output_tokens": 108.7,
+   "placeholder_zeros_per_receipt": 0.0,
+   "by_group": {
+    "menu": 0.8417,
+    "sub_total": 0.9377,
+    "total": 0.9674
+   }
+  }
+ },
+ "adapter_f1": 0.9177,
+ "diff_points": 0.0,
+ "identical_outputs_r2": 100,
+ "merge_check_passed": true,
+ "serving_check": {
+  "loss_points": 3.67,
+  "max_loss_points": 2.0,
+  "keeps_serving_level": false
+ },
+ "vs_previous_release_r4": {
+  "diff": -0.0044,
+  "lo": -0.0322,
+  "hi": 0.0239,
+  "p_b_better": 0.412,
+  "n": 1000,
+  "ci": 0.95,
+  "previous_f1": 0.8854
+ },
+ "previous_hub_revision": "4a820b8e",
+ "hub": "not attempted (a check failed)"
+}
