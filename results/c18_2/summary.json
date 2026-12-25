@@ -1,0 +1,87 @@
+{
+ "discovery": {
+  "roots": [
+   "/kaggle/input/datasets/urbikn/sroie-datasetv2"
+  ],
+  "counts": {
+   "train": 626,
+   "test": 347
+  },
+  "field_coverage": {
+   "train": {
+    "company": 626,
+    "date": 626,
+    "address": 625,
+    "total": 625
+   },
+   "test": {
+    "company": 347,
+    "date": 347,
+    "address": 347,
+    "total": 347
+   }
+  },
+  "images_without_label": 0,
+  "labels_without_image": 0,
+  "no_split": 4,
+  "duplicate_stems": [],
+  "examples_unmatched": []
+ },
+ "images": {
+  "median_wh": [
+   920.0,
+   1696.0
+  ],
+  "median_visual_tokens_r2": 1175.0,
+  "sampled": 200
+ },
+ "label_tokens": {
+  "json_mean": 76.5,
+  "toon_mean": 78.1,
+  "toon_saving": -0.0217,
+  "train_f_sroie_toon": false
+ },
+ "b0": {
+  "name": "b0_sroie",
+  "format": "json",
+  "codec": "json_sroie",
+  "dataset": "sroie",
+  "prompt": "zeroshot_sroie_json_v1",
+  "prompt_hash": "78f7e2fe08b5",
+  "split": "validation",
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "max_pixels": 1247232,
+  "backend": "vllm 0.35.0",
+  "receipts": 63,
+  "generated": 63,
+  "cached": 0,
+  "wall_s": 93.5,
+  "f1": 0.8373,
+  "precision": 0.8373,
+  "recall": 0.8373,
+  "ted": 0.7933,
+  "exact": 0.4762,
+  "parse_failure_rate": 0.0,
+  "recovered_rate": 0.0,
+  "mean_output_tokens": 92.0,
+  "placeholder_zeros_per_receipt": 0.0,
+  "by_group": {
+   "sroie": 0.8373
+  }
+ },
+ "f_sroie": {
+  "f1": 0.8889,
+  "exact": 0.5873,
+  "parse_failure_rate": 0.0,
+  "mean_output_tokens": 77.2
+ },
+ "f_sroie_minus_b0": {
+  "diff": 0.0516,
+  "lo": 0.0159,
+  "hi": 0.0913,
+  "p_b_better": 0.997,
+  "n": 1000,
+  "ci": 0.95
+ },
+ "adapter_sha": "ad0cb9e92b459869"
+}

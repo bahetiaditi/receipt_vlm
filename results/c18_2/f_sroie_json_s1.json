@@ -1,0 +1,98 @@
+{
+ "name": "f_sroie_json_s1",
+ "format": "json",
+ "codec": "json_sroie",
+ "prompt": "train_sroie_json_v1",
+ "dataset": "sroie",
+ "prompt_hash": "a8a4049a0029",
+ "split": "validation",
+ "max_pixels": 1247232,
+ "model": "Qwen/Qwen3-VL-2B-Instruct + LoRA f_sroie_json_s1",
+ "adapter_sha": "ad0cb9e92b459869",
+ "backend": "vllm 0.35.0 + LoRA on fp16 base",
+ "decoder": "C7.1",
+ "seed": 1,
+ "n_train": 563,
+ "train_base": "4-bit NF4",
+ "condition": "F-SROIE",
+ "receipts": 63,
+ "generated": 63,
+ "cached": 0,
+ "wall_s": 103.0,
+ "f1": 0.8889,
+ "precision": 0.8889,
+ "recall": 0.8889,
+ "ted": 0.9726,
+ "exact": 0.5873,
+ "parse_failure_rate": 0.0,
+ "recovered_rate": 0.0,
+ "mean_output_tokens": 77.2,
+ "placeholder_zeros_per_receipt": 0.0,
+ "by_group": {
+  "sroie": 0.8889
+ },
+ "metrics": {
+  "receipts": 63,
+  "micro": {
+   "f1": 0.8889,
+   "precision": 0.8889,
+   "recall": 0.8889,
+   "tp": 224,
+   "fp": 28,
+   "fn": 28
+  },
+  "by_group": {
+   "sroie": {
+    "f1": 0.8889,
+    "precision": 0.8889,
+    "recall": 0.8889,
+    "tp": 224,
+    "fp": 28,
+    "fn": 28
+   }
+  },
+  "by_field": {
+   "sroie.date": {
+    "f1": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tp": 63,
+    "fp": 0,
+    "fn": 0,
+    "support": 63
+   },
+   "sroie.total": {
+    "f1": 0.9683,
+    "precision": 0.9683,
+    "recall": 0.9683,
+    "tp": 61,
+    "fp": 2,
+    "fn": 2,
+    "support": 63
+   },
+   "sroie.company": {
+    "f1": 0.8413,
+    "precision": 0.8413,
+    "recall": 0.8413,
+    "tp": 53,
+    "fp": 10,
+    "fn": 10,
+    "support": 63
+   },
+   "sroie.address": {
+    "f1": 0.746,
+    "precision": 0.746,
+    "recall": 0.746,
+    "tp": 47,
+    "fp": 16,
+    "fn": 16,
+    "support": 63
+   }
+  },
+  "exact_match_rate": 0.5873,
+  "ted_accuracy": 0.9726,
+  "parse_failure_rate": 0.0,
+  "recovered_rate": 0.0,
+  "mean_output_tokens": 77.2
+ }
+}
