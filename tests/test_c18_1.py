@@ -98,7 +98,10 @@ def test_smoke_c18_1_dry_run(tmp_path, monkeypatch, capsys):
     res = tmp_path / "results"
     for d in ("c07_1", "c08", "c09", "c13", "c14", "c16", "c18"):
         shutil.copytree(RES / d, res / d, ignore=shutil.ignore_patterns("*.log"))
-    cfg = CFG.model_copy(update={"paths": CFG.paths.model_copy(update={"results_dir": str(res)})})
+    a4 = CFG.deploy.model_copy(update={"adapter_tag": "a4_fp16", "adapter_sha": "d84b9bc120ce28c6",
+                                       "adapter_run": "c18", "recipe": "lora_fp16"})  # fmt: skip
+    cfg = CFG.model_copy(update={"deploy": a4, "paths": CFG.paths.model_copy(
+        update={"results_dir": str(res)})})  # fmt: skip
     monkeypatch.setattr("rvlm.config.load_config", lambda *a, **k: cfg)
     monkeypatch.setattr(merge_mod, "find_adapter", lambda *a: tmp_path / "adapter")
     monkeypatch.setattr(merge_mod, "load_fp16_base", lambda *a: (object(), object()))

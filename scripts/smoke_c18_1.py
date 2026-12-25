@@ -1,5 +1,10 @@
 """C18.1 (Kaggle, T4 x2): switch the release to the fp16-LoRA model (A4), check, publish.
 
+Outcome (2026-12-25): the merge check passed and the serving check failed (R2 0.9177 ->
+R4 0.881, a 3.67-point loss), so nothing was published and the QLoRA release stays
+(config `deploy` was reverted in C18.1b). The script ran with deploy = a4_fp16 /
+d84b9bc120ce28c6 / c18 / lora_fp16; set those to rerun it.
+
 Decision (Aditi, 2026-12-25): A4, seed 1 trained as plain LoRA on the fp16 base, beat the
 QLoRA seed-1 release on validation by 2.23 points [+0.9, +3.8], beyond the seed range, so
 it becomes the deployed model. The QLoRA claims keep their three seeds.

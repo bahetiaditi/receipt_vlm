@@ -1,8 +1,7 @@
 """C14 (Kaggle, T4 x2): merge the deployed adapter into the fp16 base, check it, publish it.
 
-Historical: this published the QLoRA seed-1 release (Hub commit 4a820b8e). Since C18.1
-config `deploy` names the fp16-LoRA model; scripts/smoke_c18_1.py is the current release
-script, so this one no longer runs against the current config.
+This published the QLoRA seed-1 release (Hub commit 4a820b8e), which is still the
+release: C18.1 tried to replace it (scripts/smoke_c18_1.py) and failed its serving check.
 
 1. Find the adapter named in config `deploy` (F-JSON seed 1, the median seed) under
    /kaggle/input (upload adapter_f_json_s1.zip as a private Kaggle dataset and attach it)
