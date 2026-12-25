@@ -32,6 +32,13 @@ dev = [
 ]
 # GPU side (Kaggle, Modal). torch is not listed: use the image's CUDA build.
 # Exact versions: requirements-train.txt.
+# The API (C22). Exact versions: requirements-serve.txt.
+serve = [
+    "fastapi>=0.168",
+    "uvicorn>=0.58",
+    "prometheus-client>=0.27",
+    "python-multipart>=0.0.37",
+]
 train = [
     "transformers>=5.27",
     "peft>=0.22",

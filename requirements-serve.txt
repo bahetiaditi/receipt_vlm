@@ -1,0 +1,18 @@
+# Serving lock (C22): the API. Resolved with uv on Python 3.12, constrained by requirements.txt.
+# Install: pip install -r requirements.txt -r requirements-serve.txt
+annotated-doc==0.0.7      # via fastapi
+annotated-types==0.8.0    # via pydantic, -c requirements.txt
+anyio==4.16.0             # via fastapi, starlette, -c requirements.txt
+click==8.5.1              # via uvicorn, -c requirements.txt
+fastapi==0.168.4          # via top-level
+h11==0.16.0               # via uvicorn, -c requirements.txt
+idna==3.22                # via anyio, -c requirements.txt
+opentelemetry-api==1.46.2  # via fastapi
+prometheus-client==0.27.0  # via top-level
+pydantic==2.14.4          # via fastapi, -c requirements.txt
+pydantic-core==2.50.5     # via pydantic, -c requirements.txt
+python-multipart==0.0.37  # via top-level
+starlette==1.11.2         # via fastapi
+typing-extensions==4.16.0  # via anyio, fastapi, opentelemetry-api, pydantic, pydantic-core, starlette, typing-inspection, -c requirements.txt
+typing-inspection==0.4.5  # via fastapi, pydantic, -c requirements.txt
+uvicorn==0.58.0           # via top-level

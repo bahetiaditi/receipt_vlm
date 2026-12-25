@@ -1,0 +1,20 @@
+# Serving settings (C22). Kept apart from config.yaml, which the test run froze by hash
+# (results/c19/frozen.json): deployment changes must never touch the experiment config.
+# Every value can be overridden by an environment variable RVLM_<NAME> (upper case),
+# which is how Docker, Modal and the Space set them.
+backend: openai            # openai | mock (offline; replays recorded outputs)
+base_url: http://127.0.0.1:8000   # an OpenAI-compatible server: vLLM or llama.cpp
+models:                    # served model name per output format
+  json: Aditibaheti/receipt-vlm-qwen3vl-2b   # the release (config deploy), merged
+  toon: null               # e.g. f_toon_s0 on a LoRA-enabled vLLM; null = TOON refused
+default_format: json
+constrained: false         # C16: free decoding by default; clients may ask for constrained
+retry_constrained: true    # REFERENCE 8.2: a JSON parse failure retries once, constrained
+max_upload_mb: 5
+max_image_pixels: 40000000 # refuse larger images before decoding them (decompression bombs)
+max_new_tokens: 1024
+timeout_s: 120
+api_key_env: RVLM_API_KEY  # when this variable is set, /v1/extract needs header X-API-Key
+backend_key_env: RVLM_BACKEND_KEY   # bearer token for the backend (Modal), if set
+host: 0.0.0.0
+port: 8080

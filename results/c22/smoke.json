@@ -1,0 +1,23 @@
+{
+ "receipts": 100,
+ "statuses": {
+  "needs_review": 24,
+  "accepted": 63,
+  "rejected": 12,
+  "failed": 1
+ },
+ "mismatches": [],
+ "metrics_requests": {
+  "accepted": 63.0,
+  "needs_review": 24.0,
+  "failed": 1.0
+ },
+ "constrained_retries": 1.0,
+ "parse_failures_expected": 1,
+ "missing_metrics": [],
+ "api_latency_ms": {
+  "p50": 48.8,
+  "p95": 87.4,
+  "max": 215.9
+ }
+}
