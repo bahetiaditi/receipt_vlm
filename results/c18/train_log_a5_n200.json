@@ -1,0 +1,86 @@
+{
+ "tag": "a5_n200",
+ "format": "json",
+ "seed": 1,
+ "n_train": 200,
+ "train_base": "4-bit NF4",
+ "max_pixels": 1247232,
+ "train_ids_sha": "1d377a0095f60017",
+ "micro_batch": 2,
+ "accumulation": 8,
+ "epochs": 3,
+ "steps_per_epoch": 13,
+ "learning_rate": 0.0002,
+ "base_load_s": 4.3,
+ "train_s": 1357.4,
+ "peak_gib": 10.92,
+ "losses": [
+  [
+   5,
+   1.0203
+  ],
+  [
+   10,
+   0.3759
+  ],
+  [
+   15,
+   0.1795
+  ],
+  [
+   20,
+   0.1393
+  ],
+  [
+   25,
+   0.0959
+  ],
+  [
+   30,
+   0.0889
+  ],
+  [
+   35,
+   0.0698
+  ]
+ ],
+ "eval_loss_by_epoch": [
+  [
+   1.0,
+   0.1585
+  ],
+  [
+   2.0,
+   0.0966
+  ],
+  [
+   3.0,
+   0.0889
+  ]
+ ],
+ "lora": {
+  "trainable": 17432576,
+  "total": 1238994944,
+  "trainable_share": 0.01407,
+  "vision_trainable": 0,
+  "lora_modules": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ]
+ },
+ "adapter_sha": "64a96561f81ca9b0",
+ "adapter_mb": 66.6,
+ "sanity_4bit": {
+  "n": 20,
+  "f1": 0.9056,
+  "parse_failure_rate": 0.0,
+  "same_receipts_f1_eval_backend": 0.848
+ },
+ "eval_backend": "vllm 0.35.0 + LoRA on fp16 base",
+ "eval_wall_s": 201.4
+}

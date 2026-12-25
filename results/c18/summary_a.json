@@ -1,0 +1,382 @@
+{
+ "part": "a",
+ "ablations": [
+  "A5"
+ ],
+ "seed": 1,
+ "seed_range_points": 1.64,
+ "comparisons": [
+  {
+   "verdict": "worse",
+   "diff_points": -21.06,
+   "ci": [
+    -0.2734,
+    -0.1566
+   ],
+   "seed_range_points": 1.64,
+   "ablation": "A5",
+   "tag": "a5_n100",
+   "f1": 0.6848,
+   "baseline": "c13/f_json_s1",
+   "baseline_f1": 0.8954,
+   "exact": 0.17,
+   "baseline_exact": 0.56,
+   "parse_failure_rate": 0.11,
+   "bootstrap": {
+    "diff": -0.2107,
+    "lo": -0.2734,
+    "hi": -0.1566,
+    "p_b_better": 0.0,
+    "n": 1000,
+    "ci": 0.95
+   }
+  },
+  {
+   "verdict": "worse",
+   "diff_points": -11.48,
+   "ci": [
+    -0.1612,
+    -0.0669
+   ],
+   "seed_range_points": 1.64,
+   "ablation": "A5",
+   "tag": "a5_n200",
+   "f1": 0.7806,
+   "baseline": "c13/f_json_s1",
+   "baseline_f1": 0.8954,
+   "exact": 0.25,
+   "baseline_exact": 0.56,
+   "parse_failure_rate": 0.04,
+   "bootstrap": {
+    "diff": -0.1148,
+    "lo": -0.1612,
+    "hi": -0.0669,
+    "p_b_better": 0.0,
+    "n": 1000,
+    "ci": 0.95
+   }
+  },
+  {
+   "verdict": "worse",
+   "diff_points": -4.71,
+   "ci": [
+    -0.0734,
+    -0.0229
+   ],
+   "seed_range_points": 1.64,
+   "ablation": "A5",
+   "tag": "a5_n400",
+   "f1": 0.8483,
+   "baseline": "c13/f_json_s1",
+   "baseline_f1": 0.8954,
+   "exact": 0.42,
+   "baseline_exact": 0.56,
+   "parse_failure_rate": 0.01,
+   "bootstrap": {
+    "diff": -0.0471,
+    "lo": -0.0734,
+    "hi": -0.0229,
+    "p_b_better": 0.0,
+    "n": 1000,
+    "ci": 0.95
+   }
+  }
+ ],
+ "train_logs": {
+  "a5_n100": {
+   "tag": "a5_n100",
+   "format": "json",
+   "seed": 1,
+   "n_train": 100,
+   "train_base": "4-bit NF4",
+   "max_pixels": 1247232,
+   "train_ids_sha": "369b5f646f45295c",
+   "micro_batch": 2,
+   "accumulation": 8,
+   "epochs": 3,
+   "steps_per_epoch": 7,
+   "learning_rate": 0.0002,
+   "base_load_s": 36.2,
+   "train_s": 798.2,
+   "peak_gib": 9.22,
+   "losses": [
+    [
+     5,
+     1.0492
+    ],
+    [
+     10,
+     0.3052
+    ],
+    [
+     15,
+     0.1817
+    ],
+    [
+     20,
+     0.1505
+    ]
+   ],
+   "eval_loss_by_epoch": [
+    [
+     1.0,
+     0.3687
+    ],
+    [
+     2.0,
+     0.1846
+    ],
+    [
+     3.0,
+     0.1645
+    ]
+   ],
+   "lora": {
+    "trainable": 17432576,
+    "total": 1238994944,
+    "trainable_share": 0.01407,
+    "vision_trainable": 0,
+    "lora_modules": [
+     "down_proj",
+     "gate_proj",
+     "k_proj",
+     "o_proj",
+     "q_proj",
+     "up_proj",
+     "v_proj"
+    ]
+   },
+   "adapter_sha": "24312ffc61166ddb",
+   "adapter_mb": 66.6,
+   "sanity_4bit": {
+    "n": 20,
+    "f1": 0.7363,
+    "parse_failure_rate": 0.1,
+    "same_receipts_f1_eval_backend": 0.7415
+   },
+   "eval_backend": "vllm 0.35.0 + LoRA on fp16 base",
+   "eval_wall_s": 197.4
+  },
+  "a5_n200": {
+   "tag": "a5_n200",
+   "format": "json",
+   "seed": 1,
+   "n_train": 200,
+   "train_base": "4-bit NF4",
+   "max_pixels": 1247232,
+   "train_ids_sha": "1d377a0095f60017",
+   "micro_batch": 2,
+   "accumulation": 8,
+   "epochs": 3,
+   "steps_per_epoch": 13,
+   "learning_rate": 0.0002,
+   "base_load_s": 4.3,
+   "train_s": 1357.4,
+   "peak_gib": 10.92,
+   "losses": [
+    [
+     5,
+     1.0203
+    ],
+    [
+     10,
+     0.3759
+    ],
+    [
+     15,
+     0.1795
+    ],
+    [
+     20,
+     0.1393
+    ],
+    [
+     25,
+     0.0959
+    ],
+    [
+     30,
+     0.0889
+    ],
+    [
+     35,
+     0.0698
+    ]
+   ],
+   "eval_loss_by_epoch": [
+    [
+     1.0,
+     0.1585
+    ],
+    [
+     2.0,
+     0.0966
+    ],
+    [
+     3.0,
+     0.0889
+    ]
+   ],
+   "lora": {
+    "trainable": 17432576,
+    "total": 1238994944,
+    "trainable_share": 0.01407,
+    "vision_trainable": 0,
+    "lora_modules": [
+     "down_proj",
+     "gate_proj",
+     "k_proj",
+     "o_proj",
+     "q_proj",
+     "up_proj",
+     "v_proj"
+    ]
+   },
+   "adapter_sha": "64a96561f81ca9b0",
+   "adapter_mb": 66.6,
+   "sanity_4bit": {
+    "n": 20,
+    "f1": 0.9056,
+    "parse_failure_rate": 0.0,
+    "same_receipts_f1_eval_backend": 0.848
+   },
+   "eval_backend": "vllm 0.35.0 + LoRA on fp16 base",
+   "eval_wall_s": 201.4
+  },
+  "a5_n400": {
+   "tag": "a5_n400",
+   "format": "json",
+   "seed": 1,
+   "n_train": 400,
+   "train_base": "4-bit NF4",
+   "max_pixels": 1247232,
+   "train_ids_sha": "689f03c05512ab62",
+   "micro_batch": 2,
+   "accumulation": 8,
+   "epochs": 3,
+   "steps_per_epoch": 25,
+   "learning_rate": 0.0002,
+   "base_load_s": 4.3,
+   "train_s": 2372.1,
+   "peak_gib": 12.22,
+   "losses": [
+    [
+     5,
+     1.1073
+    ],
+    [
+     10,
+     0.4284
+    ],
+    [
+     15,
+     0.2082
+    ],
+    [
+     20,
+     0.157
+    ],
+    [
+     25,
+     0.1037
+    ],
+    [
+     30,
+     0.0892
+    ],
+    [
+     35,
+     0.0706
+    ],
+    [
+     40,
+     0.067
+    ],
+    [
+     45,
+     0.0666
+    ],
+    [
+     50,
+     0.0517
+    ],
+    [
+     55,
+     0.0486
+    ],
+    [
+     60,
+     0.0421
+    ],
+    [
+     65,
+     0.046
+    ],
+    [
+     70,
+     0.0517
+    ],
+    [
+     75,
+     0.0445
+    ]
+   ],
+   "eval_loss_by_epoch": [
+    [
+     1.0,
+     0.09
+    ],
+    [
+     2.0,
+     0.0653
+    ],
+    [
+     3.0,
+     0.061
+    ]
+   ],
+   "lora": {
+    "trainable": 17432576,
+    "total": 1238994944,
+    "trainable_share": 0.01407,
+    "vision_trainable": 0,
+    "lora_modules": [
+     "down_proj",
+     "gate_proj",
+     "k_proj",
+     "o_proj",
+     "q_proj",
+     "up_proj",
+     "v_proj"
+    ]
+   },
+   "adapter_sha": "b5795900be3400a4",
+   "adapter_mb": 66.6,
+   "sanity_4bit": {
+    "n": 20,
+    "f1": 0.9272,
+    "parse_failure_rate": 0.0,
+    "same_receipts_f1_eval_backend": 0.8955
+   },
+   "eval_backend": "vllm 0.35.0 + LoRA on fp16 base",
+   "eval_wall_s": 169.6
+  }
+ },
+ "retried_at_micro_batch_1": [],
+ "baseline_train": {
+  "train_s": 4544.4,
+  "peak_gib": 9.88
+ },
+ "a5": {
+  "curve": {
+   "100": 0.6848,
+   "200": 0.7806,
+   "400": 0.8483,
+   "800": 0.8954
+  },
+  "full_800_seed1": 0.8954,
+  "full_800_three_seed_mean": 0.895,
+  "max_loss_points": 2.0,
+  "smallest_within_tolerance": 800
+ }
+}

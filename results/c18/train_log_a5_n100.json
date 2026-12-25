@@ -1,0 +1,74 @@
+{
+ "tag": "a5_n100",
+ "format": "json",
+ "seed": 1,
+ "n_train": 100,
+ "train_base": "4-bit NF4",
+ "max_pixels": 1247232,
+ "train_ids_sha": "369b5f646f45295c",
+ "micro_batch": 2,
+ "accumulation": 8,
+ "epochs": 3,
+ "steps_per_epoch": 7,
+ "learning_rate": 0.0002,
+ "base_load_s": 36.2,
+ "train_s": 798.2,
+ "peak_gib": 9.22,
+ "losses": [
+  [
+   5,
+   1.0492
+  ],
+  [
+   10,
+   0.3052
+  ],
+  [
+   15,
+   0.1817
+  ],
+  [
+   20,
+   0.1505
+  ]
+ ],
+ "eval_loss_by_epoch": [
+  [
+   1.0,
+   0.3687
+  ],
+  [
+   2.0,
+   0.1846
+  ],
+  [
+   3.0,
+   0.1645
+  ]
+ ],
+ "lora": {
+  "trainable": 17432576,
+  "total": 1238994944,
+  "trainable_share": 0.01407,
+  "vision_trainable": 0,
+  "lora_modules": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ]
+ },
+ "adapter_sha": "24312ffc61166ddb",
+ "adapter_mb": 66.6,
+ "sanity_4bit": {
+  "n": 20,
+  "f1": 0.7363,
+  "parse_failure_rate": 0.1,
+  "same_receipts_f1_eval_backend": 0.7415
+ },
+ "eval_backend": "vllm 0.35.0 + LoRA on fp16 base",
+ "eval_wall_s": 197.4
+}

@@ -1,0 +1,493 @@
+{
+ "name": "a5_n200",
+ "format": "json",
+ "codec": "json",
+ "prompt": "train_json_v1",
+ "prompt_hash": "034e98ac5430",
+ "split": "validation",
+ "max_pixels": 1247232,
+ "model": "Qwen/Qwen3-VL-2B-Instruct + LoRA a5_n200",
+ "adapter_sha": "64a96561f81ca9b0",
+ "backend": "vllm 0.35.0 + LoRA on fp16 base",
+ "decoder": "C7.1",
+ "seed": 1,
+ "n_train": 200,
+ "train_base": "4-bit NF4",
+ "ablation": "A5",
+ "receipts": 100,
+ "generated": 100,
+ "cached": 0,
+ "wall_s": 201.4,
+ "f1": 0.7806,
+ "precision": 0.78,
+ "recall": 0.7812,
+ "ted": 0.8246,
+ "exact": 0.25,
+ "parse_failure_rate": 0.04,
+ "recovered_rate": 0.0,
+ "mean_output_tokens": 123.7,
+ "placeholder_zeros_per_receipt": 0.09,
+ "by_group": {
+  "menu": 0.7607,
+  "sub_total": 0.8261,
+  "total": 0.8182
+ },
+ "metrics": {
+  "receipts": 100,
+  "micro": {
+   "f1": 0.7806,
+   "precision": 0.78,
+   "recall": 0.7812,
+   "tp": 950,
+   "fp": 268,
+   "fn": 266
+  },
+  "by_group": {
+   "menu": {
+    "f1": 0.7607,
+    "precision": 0.7515,
+    "recall": 0.7702,
+    "tp": 620,
+    "fp": 205,
+    "fn": 185
+   },
+   "sub_total": {
+    "f1": 0.8261,
+    "precision": 0.8028,
+    "recall": 0.8507,
+    "tp": 114,
+    "fp": 28,
+    "fn": 20
+   },
+   "total": {
+    "f1": 0.8182,
+    "precision": 0.8606,
+    "recall": 0.7798,
+    "tp": 216,
+    "fp": 35,
+    "fn": 61
+   }
+  },
+  "by_field": {
+   "menu.nm": {
+    "f1": 0.7568,
+    "precision": 0.7534,
+    "recall": 0.7602,
+    "tp": 168,
+    "fp": 55,
+    "fn": 53,
+    "support": 221
+   },
+   "menu.price": {
+    "f1": 0.8387,
+    "precision": 0.8505,
+    "recall": 0.8273,
+    "tp": 182,
+    "fp": 32,
+    "fn": 38,
+    "support": 220
+   },
+   "menu.cnt": {
+    "f1": 0.8558,
+    "precision": 0.8498,
+    "recall": 0.8619,
+    "tp": 181,
+    "fp": 32,
+    "fn": 29,
+    "support": 210
+   },
+   "total.total_price": {
+    "f1": 0.9255,
+    "precision": 0.9667,
+    "recall": 0.8878,
+    "tp": 87,
+    "fp": 3,
+    "fn": 11,
+    "support": 98
+   },
+   "sub_total.subtotal_price": {
+    "f1": 0.9531,
+    "precision": 1.0,
+    "recall": 0.9104,
+    "tp": 61,
+    "fp": 0,
+    "fn": 6,
+    "support": 67
+   },
+   "total.cashprice": {
+    "f1": 0.8788,
+    "precision": 0.8529,
+    "recall": 0.9062,
+    "tp": 58,
+    "fp": 10,
+    "fn": 6,
+    "support": 64
+   },
+   "total.changeprice": {
+    "f1": 0.9344,
+    "precision": 0.9828,
+    "recall": 0.8906,
+    "tp": 57,
+    "fp": 1,
+    "fn": 7,
+    "support": 64
+   },
+   "menu.unitprice": {
+    "f1": 0.5443,
+    "precision": 0.3981,
+    "recall": 0.86,
+    "tp": 43,
+    "fp": 65,
+    "fn": 7,
+    "support": 50
+   },
+   "menu.sub.nm": {
+    "f1": 0.7416,
+    "precision": 0.825,
+    "recall": 0.6735,
+    "tp": 33,
+    "fp": 7,
+    "fn": 16,
+    "support": 49
+   },
+   "sub_total.tax_price": {
+    "f1": 0.913,
+    "precision": 0.9333,
+    "recall": 0.8936,
+    "tp": 42,
+    "fp": 3,
+    "fn": 5,
+    "support": 47
+   },
+   "menu.sub.cnt": {
+    "f1": 0.4762,
+    "precision": 1.0,
+    "recall": 0.3125,
+    "tp": 10,
+    "fp": 0,
+    "fn": 22,
+    "support": 32
+   },
+   "total.menuqty_cnt": {
+    "f1": 0.5,
+    "precision": 0.6111,
+    "recall": 0.4231,
+    "tp": 11,
+    "fp": 7,
+    "fn": 15,
+    "support": 26
+   },
+   "menu.sub.price": {
+    "f1": 0.3,
+    "precision": 0.5,
+    "recall": 0.2143,
+    "tp": 3,
+    "fp": 3,
+    "fn": 11,
+    "support": 14
+   },
+   "total.creditcardprice": {
+    "f1": 0.3158,
+    "precision": 0.6,
+    "recall": 0.2143,
+    "tp": 3,
+    "fp": 2,
+    "fn": 11,
+    "support": 14
+   },
+   "sub_total.service_price": {
+    "f1": 0.5455,
+    "precision": 0.6667,
+    "recall": 0.4615,
+    "tp": 6,
+    "fp": 3,
+    "fn": 7,
+    "support": 13
+   },
+   "sub_total.discount_price": {
+    "f1": 0.8333,
+    "precision": 0.8333,
+    "recall": 0.8333,
+    "tp": 5,
+    "fp": 1,
+    "fn": 1,
+    "support": 6
+   },
+   "menu.discountprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "support": 4
+   },
+   "total.emoneyprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "support": 4
+   },
+   "total.total_etc": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "support": 4
+   },
+   "menu.num": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 4,
+    "support": 4
+   },
+   "total.menutype_cnt": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "support": 3
+   },
+   "menu.vatyn": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "support": 1
+   },
+   "sub_total.etc": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1,
+    "support": 1
+   },
+   "sub_total.total_price": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 6,
+    "fn": 0,
+    "support": 0
+   },
+   "total.taxprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.net_price": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "total.cardprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.menu_qty_cnt": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "total.other_price": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.creditcardprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 2,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.service_charge_price": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 4,
+    "fn": 0,
+    "support": 0
+   },
+   "total.total_menu_cnt": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "total.total_qty": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 2,
+    "fn": 0,
+    "support": 0
+   },
+   "total.qr_code": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "total.giftprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.changeprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 2,
+    "fn": 0,
+    "support": 0
+   },
+   "total.qty": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "total.free": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.cashprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "total.menu_cnt": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "total.menuqty_cnt2": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.menuqty_cnt": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.bank": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.total_qty_cnt": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   },
+   "menu.sub.unitprice": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 11,
+    "fn": 0,
+    "support": 0
+   },
+   "sub_total.others_price": {
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 0,
+    "support": 0
+   }
+  },
+  "exact_match_rate": 0.25,
+  "ted_accuracy": 0.8246,
+  "parse_failure_rate": 0.04,
+  "recovered_rate": 0.0,
+  "mean_output_tokens": 123.7
+ }
+}
