@@ -10,10 +10,11 @@
    whose tokenizer_config.json transformers 4.57 can read; see gguf.prepare_source):
    language model F16 + vision projector F16;
    quantize the language model to Q8_0 and Q4_K_M. Files in data/gguf/ (about 7 GB).
-3. For each quantization: llama-server on Metal (one slot), the 100 CORD validation
-   receipts at the serving resolution R4 through the evaluation harness; F1, exact match,
-   parse failures, seconds per receipt, file size. Validation only: the test set was used
-   once, in C19. Reference: vLLM fp16 at R4 on the same receipts (C16, 0.885).
+3. For each quantization: llama-server (Metal if it starts, else CPU; one slot), the 100
+   CORD validation receipts at the serving resolution R4 through the evaluation harness; F1,
+   exact match, parse failures, seconds per receipt, file size, device. Validation only:
+   the test set was used once, in C19. Reference: vLLM fp16 at R4 on the same receipts
+   (C16, 0.885).
    Rule fixed before running (rvlm.deploy.gguf.choose_quant): the Space ships the
    smallest quantization within 1.0 F1 point of F16 GGUF.
 4. With the chosen quantization: the API (python -m rvlm.serving pointed at llama-server)
@@ -37,6 +38,7 @@ import time
 import urllib.request
 
 PORT, API_PORT = 8090, 8766
+PART = ".part"
 MAX_LOSS = 1.0
 EXPECTED_REVISION = "4a820b8e"
 VLLM_R4 = "c16/f_json_free_r4"
@@ -115,15 +117,24 @@ def main() -> int:
     # 2. Convert and quantize
     gdir = data / "gguf"
     gdir.mkdir(parents=True, exist_ok=True)
-    if not (gdir / gguf.gguf_name("F16")).exists() or not (gdir / gguf.MMPROJ).exists():
+    # Each file is written as <name>.part and renamed only when its tool exits cleanly, so
+    # a crash (C24.2: llama-quantize SIGILL) never leaves a file a rerun takes as finished.
+    for stale in gdir.glob(f"*{PART}"):
+        stale.unlink()
+    finals = [gdir / gguf.gguf_name("F16"), gdir / gguf.MMPROJ]
+    if not all(f.exists() for f in finals):
         src = model_dir.with_name(model_dir.name + "-gguf-src")
         print(f"converter source {src}: {gguf.prepare_source(model_dir, src) or 'unchanged'}")
-        for cmd in gguf.convert_commands(str(py), llama_dir, src, gdir):
+        cmds = gguf.convert_commands(str(py), llama_dir, src, gdir, PART)
+        for cmd, final in zip(cmds, finals, strict=True):
             subprocess.run(cmd, check=True)
+            final.with_name(final.name + PART).replace(final)
     for q in gguf.QUANTS[1:]:
-        if not (gdir / gguf.gguf_name(q)).exists():
-            subprocess.run(gguf.quantize_command(quant_bin, gdir, q), check=True,
+        final = gdir / gguf.gguf_name(q)
+        if not final.exists():
+            subprocess.run(gguf.quantize_command(quant_bin, gdir, q, PART), check=True,
                            stdout=subprocess.DEVNULL)  # fmt: skip
+            final.with_name(final.name + PART).replace(final)
     sizes = {q: round((gdir / gguf.gguf_name(q)).stat().st_size / 1e9, 2) for q in gguf.QUANTS}
     sizes["mmproj"] = round((gdir / gguf.MMPROJ).stat().st_size / 1e9, 2)
     print(f"GGUF files (GB): {sizes}")
@@ -146,6 +157,9 @@ def main() -> int:
                 print(f"llama-server {q} did not start; see {out / f'llama_server_{q}.log'}")
                 print("C24 SMOKE FAILED")
                 return 1
+            log = out / f"llama_server_{q}.log"
+            device = gguf.server_device(log.read_text(errors="replace") if log.exists() else "")
+            print(f"  {q}: llama-server on {device}", flush=True)
             backend = OpenAIServerBackend(url, gguf.gguf_name(q), concurrency=1, timeout_s=600)
             rep = run_condition(val, backend, JsonCodec(), prompt, spec, cache,
                                 f"llamacpp:{gguf.gguf_name(q)}@{rev[:8]}",
@@ -157,7 +171,8 @@ def main() -> int:
                                 "max_pixels": spec.max_pixels, "model": gguf.gguf_name(q),
                                 "mmproj": gguf.MMPROJ, "hub_revision": rev,
                                 "llama_cpp": version,
-                                "backend": "llama-server (Metal, 1 slot)"})  # fmt: skip
+                                "backend": f"llama-server ({device}, 1 slot)"})  # fmt: skip
+            runs[q]["device"] = device
             print(f"  {q}: F1 {runs[q]['f1']} exact {runs[q]['exact']} parse "
                   f"{runs[q]['parse_failure_rate']} {runs[q]['wall_s'] / len(val):.2f} s/receipt",
                   flush=True)  # fmt: skip
@@ -205,7 +220,7 @@ def main() -> int:
     summary = {"hub_revision": rev, "llama_cpp_converter": gguf.LLAMA_CPP_COMMIT,
                "llama_server": version, "sizes_gb": sizes,
                "runs": {q: {k: r[k] for k in ("f1", "exact", "parse_failure_rate",
-                                                "mean_output_tokens", "wall_s")}
+                                                "mean_output_tokens", "wall_s", "device")}
                         for q, r in runs.items()},
                "vllm_fp16_r4": {"f1": ref["f1"], "exact": ref["exact"]},
                "decision": decision, "space_gguf": gguf.gguf_name(chosen),

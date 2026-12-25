@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -87,17 +88,30 @@ def prepare_source(model_dir: Path, src_dir: Path) -> list[str]:
     return changes
 
 
-def convert_commands(python: str, llama_dir: Path, model_dir: Path, out_dir: Path) -> list[list]:
+def convert_commands(python: str, llama_dir: Path, model_dir: Path, out_dir: Path,
+                     suffix: str = "") -> list[list]:  # fmt: skip
     """Language model at F16, then the projector, each to its own file. The converter adds
     the 'mmproj-' prefix only when --outfile is a directory; given a file name it writes
     the projector there, so the same --outfile would overwrite the language model."""
     base = [python, str(llama_dir / "convert_hf_to_gguf.py"), str(model_dir), "--outtype", "f16"]
-    return [base + ["--outfile", str(out_dir / gguf_name("F16"))],
-            base + ["--outfile", str(out_dir / MMPROJ), "--mmproj"]]  # fmt: skip
+    return [base + ["--outfile", str(out_dir / gguf_name("F16")) + suffix],
+            base + ["--outfile", str(out_dir / MMPROJ) + suffix, "--mmproj"]]  # fmt: skip
 
 
-def quantize_command(quantize_bin: str, out_dir: Path, quant: str) -> list[str]:
-    return [quantize_bin, str(out_dir / gguf_name("F16")), str(out_dir / gguf_name(quant)), quant]
+def quantize_command(quantize_bin: str, out_dir: Path, quant: str, suffix: str = "") -> list[str]:
+    """``suffix`` (e.g. '.part') lets the caller write under a temporary name and rename on
+    success, so a crash never leaves a file that a rerun would take as finished."""
+    return [quantize_bin, str(out_dir / gguf_name("F16")),
+            str(out_dir / gguf_name(quant)) + suffix, quant]  # fmt: skip
+
+
+def server_device(log_text: str) -> str:
+    """Where llama-server put the model, from its log: 'Metal MTL0 (29/29 layers)' or 'CPU'."""
+    dev = re.search(r"using device (MTL\d+)", log_text)
+    off = re.search(r"offloaded (\d+)/(\d+) layers to GPU", log_text)
+    if dev and off and int(off.group(1)) > 0:
+        return f"Metal {dev.group(1)} ({off.group(1)}/{off.group(2)} layers)"
+    return "CPU"
 
 
 def server_command(server_bin: str, model: Path, mmproj: Path, port: int, ctx: int = 4096,

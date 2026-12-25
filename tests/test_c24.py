@@ -44,6 +44,24 @@ def test_setup_script_pins_the_same_commit_and_builds_without_brew():
     assert "--target llama-server llama-quantize" in text and "brew install" not in text
     for flag in ("-DLLAMA_OPENSSL=OFF", "-DLLAMA_USE_PREBUILT_UI=OFF", "-DBUILD_SHARED_LIBS=OFF"):
         assert flag in text
+    # Apple Silicon: CPU features from sysctl, never SVE; Metal needs CoreGraphics; the
+    # quantize kernels are self-tested before the smoke can hit them
+    assert "-DGGML_NATIVE=OFF" in text and "hw.optional.arm." in text and "+sve" not in text
+    assert "-framework CoreGraphics" in text and '"$BIN/test-quantize-fns"' in text
+    assert "rvlm_build_flags.txt" in text  # a build with other flags is redone
+
+
+def test_partial_outputs_and_device_from_the_server_log(tmp_path):
+    q = gguf.quantize_command("llama-quantize", tmp_path, "Q4_K_M", ".part")
+    assert q[2].endswith("receipt-vlm-2b-Q4_K_M.gguf.part") and q[1].endswith("-F16.gguf")
+    conv, mm = gguf.convert_commands("py", Path("/l"), Path("/m"), tmp_path, ".part")
+    assert conv[conv.index("--outfile") + 1].endswith("-F16.gguf.part")
+    assert mm[mm.index("--outfile") + 1].endswith(gguf.MMPROJ + ".part")
+    metal = ("llama_model_load_from_file_impl: using device MTL0 (Apple M2) (unknown id) - 10922 "
+             "MiB free\nload_tensors: offloaded 29/29 layers to GPU\n")  # fmt: skip
+    assert gguf.server_device(metal) == "Metal MTL0 (29/29 layers)"
+    assert gguf.server_device("load_tensors: offloaded 0/29 layers to GPU\n") == "CPU"
+    assert gguf.server_device("") == "CPU"
 
 
 def test_find_binaries_prefers_the_pinned_build(tmp_path, monkeypatch):
@@ -174,6 +192,7 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
         if "--outfile" in cmd:  # the converter reads the prepared view, not the download
             src = Path(cmd[2])
             assert src.name.endswith("-gguf-src") and (src / "tokenizer_config.json").exists()
+        assert out.name.endswith(".part")  # renamed only after the tool exits cleanly
         out.write_bytes(b"0" * 1000)
         return types.SimpleNamespace(returncode=0)
 
@@ -244,6 +263,9 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
 
     monkeypatch.setattr(client, "post_image", fake_post)
     monkeypatch.setattr("sys.argv", ["smoke_c24.py"])
+    gdir = data / "gguf"
+    gdir.mkdir(parents=True)
+    (gdir / "receipt-vlm-2b-Q4_K_M.gguf.part").write_bytes(b"half")  # left by a crash
     code = None
     try:
         runpy.run_path(str(REPO_ROOT / "scripts" / "smoke_c24.py"), run_name="__main__")
@@ -257,3 +279,5 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
         "cord_validation_0003"
     ]
     assert s["space_gguf"] == "receipt-vlm-2b-Q8_0.gguf" and "C24 SMOKE PASSED" in out
+    assert not list(gdir.glob("*.part")) and (gdir / gguf.MMPROJ).stat().st_size == 1000
+    assert {r["device"] for r in s["runs"].values()} == {"CPU"}  # the fake log names no GPU
