@@ -64,11 +64,16 @@ inference:
   cache_file: cache/predictions.sqlite
 
 deploy:
-  # C14: seed 1 is deployed as the median of the three F-JSON seeds on validation
-  # (0.887 / 0.895 / 0.903), so reported test numbers are not lifted by picking the
-  # luckiest seed. adapter_sha is the first 16 hex of the adapter's SHA-256 (C13 log).
-  adapter_tag: f_json_s1
-  adapter_sha: dcadcc413ae033ed
+  # C14 deployed QLoRA seed 1, the median of the three F-JSON seeds on validation
+  # (0.887 / 0.895 / 0.903; adapter f_json_s1, sha dcadcc413ae033ed, Hub commit 4a820b8e).
+  # C18.1 (Aditi, 2026-12-25): switched to A4, the same seed trained as plain LoRA on the
+  # fp16 base, which beat it on validation by 2.23 points [+0.9, +3.8], beyond the seed
+  # range. The QLoRA claims keep their three seeds; the test run (C19) reports both.
+  # adapter_sha is the first 16 hex of the adapter's SHA-256 (from its training log).
+  adapter_tag: a4_fp16
+  adapter_sha: d84b9bc120ce28c6
+  adapter_run: c18
+  recipe: lora_fp16
   hf_repo: Aditibaheti/receipt-vlm-qwen3vl-2b
   private: false
   merge_tolerance_points: 0.5   # REFERENCE 12, C14: merged F1 within 0.5 points of adapter

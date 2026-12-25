@@ -14,15 +14,20 @@ CFG = load_config()
 RES = CFG.resolve(CFG.paths.results_dir)
 
 
-def test_deployed_adapter_is_the_median_seed_and_its_hash_matches_the_training_log():
+def test_deployed_adapter_is_pinned_to_its_training_log_and_beat_the_c14_release():
+    # C14 released the median QLoRA seed; C18.1 switched to A4 (same seed, fp16 LoRA)
+    # because it scored higher on validation by more than the seed range.
     d = CFG.deploy
     f1 = {}
     for seed, folder in ((0, "c11"), (1, "c13"), (2, "c13")):
         f1[seed] = json.loads((RES / folder / f"f_json_s{seed}.json").read_text())["f1"]
-    median = sorted(f1, key=f1.get)[1]
-    assert d.adapter_tag == f"f_json_s{median}"
-    log = json.loads((RES / "c13" / f"train_log_{d.adapter_tag}.json").read_text())
-    assert log["adapter_sha"] == d.adapter_sha
+    assert sorted(f1, key=f1.get)[1] == 1  # the C14 release was the median seed
+    assert (d.adapter_tag, d.adapter_run, d.recipe) == ("a4_fp16", "c18", "lora_fp16")
+    log = json.loads((RES / d.adapter_run / f"train_log_{d.adapter_tag}.json").read_text())
+    assert log["adapter_sha"] == d.adapter_sha and log["seed"] == 1
+    assert log["train_base"] == "fp16"
+    a4 = json.loads((RES / "c18" / "summary_b.json").read_text())["comparisons"][0]
+    assert a4["tag"] == d.adapter_tag and a4["verdict"] == "better"
 
 
 def _fake_adapter(folder, payload=b"weights"):

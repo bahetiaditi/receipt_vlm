@@ -113,11 +113,14 @@ class InferenceCfg(_Strict):
 
 
 class DeployCfg(_Strict):
-    """The model that ships (C14): which adapter is merged, where it is published, and how
-    close the merged model must stay to the adapter it came from."""
+    """The model that ships (C14, switched in C18.1): which adapter is merged, how it was
+    trained, where its own validation run is, where it is published, and how close the
+    merged model must stay to the adapter it came from."""
 
     adapter_tag: str
     adapter_sha: str = Field(min_length=16, max_length=16)
+    adapter_run: str  # results folder holding <adapter_tag>.json and its training log
+    recipe: Literal["qlora", "lora_fp16"]
     hf_repo: str = Field(pattern=r"^[A-Za-z0-9][\w.-]*/[\w.-]+$")
     private: bool
     merge_tolerance_points: float = Field(gt=0)
