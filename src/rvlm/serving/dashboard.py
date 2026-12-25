@@ -29,6 +29,10 @@ def _panel(pid, title, kind, x, y, w, h, targets, unit=None, desc="", extra=None
         "fieldConfig": {"defaults": {"unit": unit} if unit else {}, "overrides": []},
         "options": {},
     }  # fmt: skip
+    if kind in ("stat", "bargauge"):
+        # One neutral colour: Grafana's default thresholds paint any count above 80 red,
+        # which reads as an alarm on a plain request total (seen in the C23 screenshot).
+        p["fieldConfig"]["defaults"]["color"] = {"mode": "fixed", "fixedColor": "blue"}
     if kind == "timeseries":
         p["fieldConfig"]["defaults"]["custom"] = {"lineWidth": 2, "fillOpacity": 10}
         p["options"] = {"legend": {"displayMode": "list", "placement": "bottom"},
@@ -43,7 +47,7 @@ def dashboard() -> dict:
     panels = [
         # Row 1: the headline numbers
         _panel(1, "Requests (last hour)", "stat", 0, 0, 4, 4,
-               [(f"sum(increase(rvlm_requests_total{{{DONE}}}[1h]))", "")],
+               [(f"round(sum(increase(rvlm_requests_total{{{DONE}}}[1h])))", "")],
                desc="Requests answered, excluding rejected uploads."),
         _panel(2, "Sent to review", "stat", 4, 0, 4, 4,
                [('sum(rate(rvlm_requests_total{status="needs_review"}[5m])) / '
@@ -52,13 +56,14 @@ def dashboard() -> dict:
         _panel(3, "p95 latency", "stat", 8, 0, 4, 4, [(q.format(q=0.95), "")], unit="s",
                desc="End to end, from upload to answer."),
         _panel(4, "Parse failures (5 min)", "stat", 12, 0, 4, 4,
-               [("sum(increase(rvlm_parse_failures_total[5m]))", "")],
+               [("round(sum(increase(rvlm_parse_failures_total[5m])))", "")],
                desc="Outputs that did not decode; each gets one constrained retry."),
         _panel(5, "Backend errors (5 min)", "stat", 16, 0, 4, 4,
-               [("sum(increase(rvlm_backend_errors_total[5m]))", "")]),
+               [("round(sum(increase(rvlm_backend_errors_total[5m])))", "")]),
         _panel(6, "Model", "stat", 20, 0, 4, 4,
                [("max by (model_version, backend) (rvlm_model_info)", "{{model_version}}")],
-               extra={"options": {"textMode": "name", "colorMode": "none"}}),
+               extra={"options": {"textMode": "name", "colorMode": "none",
+                                  "text": {"valueSize": 16}}}),
         # Row 2: traffic and latency
         _panel(7, "Requests per second by status", "timeseries", 0, 4, 12, 8,
                [("sum by (status) (rate(rvlm_requests_total[1m]))", "{{status}}")],
@@ -76,7 +81,7 @@ def dashboard() -> dict:
                  "output")],
                desc="Visual tokens are fixed by the serving resolution (R4)."),
         _panel(10, "Failed checks by check (15 min)", "bargauge", 12, 12, 12, 8,
-               [("sum by (check) (increase(rvlm_rule_failures_total[15m]))", "{{check}}")],
+               [("round(sum by (check) (increase(rvlm_rule_failures_total[15m])))", "{{check}}")],
                desc="Which checks fail; only active checks route to review (C17).",
                extra={"options": {"orientation": "horizontal", "displayMode": "basic"}}),
         _panel(11, "Retries per minute by kind", "timeseries", 0, 20, 24, 6,
@@ -84,7 +89,7 @@ def dashboard() -> dict:
     ]  # fmt: skip
     return {
         "uid": UID, "title": "receipt_vlm: extraction service", "tags": ["receipt_vlm"],
-        "schemaVersion": 39, "version": 1, "editable": False, "timezone": "browser",
+        "schemaVersion": 39, "version": 2, "editable": False, "timezone": "browser",
         "time": {"from": "now-15m", "to": "now"}, "refresh": "5s",
         "panels": panels, "templating": {"list": []}, "annotations": {"list": []},
     }  # fmt: skip

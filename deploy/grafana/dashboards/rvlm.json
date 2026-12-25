@@ -5,7 +5,7 @@
   "receipt_vlm"
  ],
  "schemaVersion": 39,
- "version": 1,
+ "version": 2,
  "editable": false,
  "timezone": "browser",
  "time": {
@@ -36,12 +36,17 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(increase(rvlm_requests_total{status=~\"accepted|needs_review|failed\"}[1h]))",
+     "expr": "round(sum(increase(rvlm_requests_total{status=~\"accepted|needs_review|failed\"}[1h])))",
      "legendFormat": ""
     }
    ],
    "fieldConfig": {
-    "defaults": {},
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
     "overrides": []
    },
    "options": {}
@@ -74,7 +79,11 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "percentunit"
+     "unit": "percentunit",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
     },
     "overrides": []
    },
@@ -108,7 +117,11 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "s",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
     },
     "overrides": []
    },
@@ -136,12 +149,17 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(increase(rvlm_parse_failures_total[5m]))",
+     "expr": "round(sum(increase(rvlm_parse_failures_total[5m])))",
      "legendFormat": ""
     }
    ],
    "fieldConfig": {
-    "defaults": {},
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
     "overrides": []
    },
    "options": {}
@@ -168,12 +186,17 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum(increase(rvlm_backend_errors_total[5m]))",
+     "expr": "round(sum(increase(rvlm_backend_errors_total[5m])))",
      "legendFormat": ""
     }
    ],
    "fieldConfig": {
-    "defaults": {},
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
     "overrides": []
    },
    "options": {}
@@ -205,12 +228,20 @@
     }
    ],
    "fieldConfig": {
-    "defaults": {},
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
     "overrides": []
    },
    "options": {
     "textMode": "name",
-    "colorMode": "none"
+    "colorMode": "none",
+    "text": {
+     "valueSize": 16
+    }
    }
   },
   {
@@ -408,12 +439,17 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (check) (increase(rvlm_rule_failures_total[15m]))",
+     "expr": "round(sum by (check) (increase(rvlm_rule_failures_total[15m])))",
      "legendFormat": "{{check}}"
     }
    ],
    "fieldConfig": {
-    "defaults": {},
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     }
+    },
     "overrides": []
    },
    "options": {
