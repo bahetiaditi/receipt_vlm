@@ -6,7 +6,9 @@
 
 1. Download the release from Hugging Face (Aditibaheti/receipt-vlm-qwen3vl-2b; its
    revision must be the C14 release, 4a820b8e) to data/merged/.
-2. Convert to GGUF with llama.cpp's converter: language model F16 + vision projector F16;
+2. Convert to GGUF with llama.cpp's converter (reading a symlinked view of the download
+   whose tokenizer_config.json transformers 4.57 can read; see gguf.prepare_source):
+   language model F16 + vision projector F16;
    quantize the language model to Q8_0 and Q4_K_M. Files in data/gguf/ (about 7 GB).
 3. For each quantization: llama-server on Metal (one slot), the 100 CORD validation
    receipts at the serving resolution R4 through the evaluation harness; F1, exact match,
@@ -114,7 +116,9 @@ def main() -> int:
     gdir = data / "gguf"
     gdir.mkdir(parents=True, exist_ok=True)
     if not (gdir / gguf.gguf_name("F16")).exists() or not (gdir / gguf.MMPROJ).exists():
-        for cmd in gguf.convert_commands(str(py), llama_dir, model_dir, gdir):
+        src = model_dir.with_name(model_dir.name + "-gguf-src")
+        print(f"converter source {src}: {gguf.prepare_source(model_dir, src) or 'unchanged'}")
+        for cmd in gguf.convert_commands(str(py), llama_dir, src, gdir):
             subprocess.run(cmd, check=True)
     for q in gguf.QUANTS[1:]:
         if not (gdir / gguf.gguf_name(q)).exists():

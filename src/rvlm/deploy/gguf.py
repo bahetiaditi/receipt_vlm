@@ -13,6 +13,7 @@ resolution and aligned to 32 px, so llama.cpp's own smart resize leaves them unc
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -61,11 +62,38 @@ def size_gb(path: Path) -> float:
     return sum(f.stat().st_size for f in files) / 1e9
 
 
+def prepare_source(model_dir: Path, src_dir: Path) -> list[str]:
+    """A view of the release that llama.cpp's converter can read.
+
+    The release was saved with transformers 5, which writes ``extra_special_tokens`` in
+    tokenizer_config.json as a list; the converter pins transformers 4.57, which expects
+    a dict and fails ('list' object has no attribute 'keys'). The tokens it names are
+    also in tokenizer.json's added tokens, so the key is dropped. Every other file is a
+    symlink to the download, so no weights are copied and the download stays as published.
+    Returns what was changed."""
+    if src_dir.exists():
+        shutil.rmtree(src_dir)
+    src_dir.mkdir(parents=True)
+    changes = []
+    for f in sorted(model_dir.iterdir()):
+        if f.name == "tokenizer_config.json":
+            cfg = json.loads(f.read_text(encoding="utf-8"))
+            if isinstance(cfg.get("extra_special_tokens"), list):
+                cfg.pop("extra_special_tokens")
+                changes.append("tokenizer_config.json: dropped list-form extra_special_tokens")
+            (src_dir / f.name).write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
+        elif f.is_file():
+            (src_dir / f.name).symlink_to(f.resolve())
+    return changes
+
+
 def convert_commands(python: str, llama_dir: Path, model_dir: Path, out_dir: Path) -> list[list]:
-    """Language model at F16, then the projector (the converter prefixes 'mmproj-')."""
-    conv = [python, str(llama_dir / "convert_hf_to_gguf.py"), str(model_dir), "--outtype", "f16",
-            "--outfile", str(out_dir / gguf_name("F16"))]  # fmt: skip
-    return [conv, conv + ["--mmproj"]]
+    """Language model at F16, then the projector, each to its own file. The converter adds
+    the 'mmproj-' prefix only when --outfile is a directory; given a file name it writes
+    the projector there, so the same --outfile would overwrite the language model."""
+    base = [python, str(llama_dir / "convert_hf_to_gguf.py"), str(model_dir), "--outtype", "f16"]
+    return [base + ["--outfile", str(out_dir / gguf_name("F16"))],
+            base + ["--outfile", str(out_dir / MMPROJ), "--mmproj"]]  # fmt: skip
 
 
 def quantize_command(quantize_bin: str, out_dir: Path, quant: str) -> list[str]:

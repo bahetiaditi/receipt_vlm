@@ -18,7 +18,9 @@ def test_convert_and_quantize_commands(tmp_path):
     assert conv[:3] == ["py", "/l/convert_hf_to_gguf.py", "/m"]
     assert conv[conv.index("--outtype") + 1] == "f16"
     assert conv[conv.index("--outfile") + 1].endswith("receipt-vlm-2b-F16.gguf")
-    assert mm == conv + ["--mmproj"] and gguf.MMPROJ == "mmproj-receipt-vlm-2b-F16.gguf"
+    assert mm[-1] == "--mmproj" and gguf.MMPROJ == "mmproj-receipt-vlm-2b-F16.gguf"
+    # the projector goes to its own file: the converter writes it to whatever --outfile names
+    assert mm[mm.index("--outfile") + 1] == str(tmp_path / gguf.MMPROJ)
     q = gguf.quantize_command("llama-quantize", tmp_path, "Q4_K_M")
     assert q[1].endswith("-F16.gguf") and q[2].endswith("-Q4_K_M.gguf") and q[3] == "Q4_K_M"
 
@@ -111,6 +113,33 @@ def test_dashboard_counts_are_whole_and_neutral():
                 assert t["expr"].startswith("round("), t["expr"]
 
 
+def _fake_release(*a, local_dir, **k):
+    """The files a transformers-5 save of the release holds, tokenizer config included."""
+    d = Path(local_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / ".cache").mkdir(exist_ok=True)  # huggingface_hub keeps its bookkeeping here
+    for name in ("config.json", "model.safetensors", "tokenizer.json", "processor_config.json"):
+        (d / name).write_text("{}")
+    (d / "tokenizer_config.json").write_text(json.dumps({
+        "tokenizer_class": "Qwen2Tokenizer", "eos_token": "<|im_end|>",
+        "extra_special_tokens": ["<|im_start|>", "<|im_end|>"]}))  # fmt: skip
+
+
+def test_prepare_source_fixes_the_tokenizer_config_and_copies_no_weights(tmp_path):
+    model, src = tmp_path / "rel", tmp_path / "rel-gguf-src"
+    _fake_release(local_dir=model)
+    assert gguf.prepare_source(model, src) == [
+        "tokenizer_config.json: dropped list-form extra_special_tokens"]  # fmt: skip
+    cfg = json.loads((src / "tokenizer_config.json").read_text())
+    assert "extra_special_tokens" not in cfg and cfg["eos_token"] == "<|im_end|>"
+    assert (src / "model.safetensors").is_symlink() and not (src / ".cache").exists()
+    assert (src / "model.safetensors").resolve() == (model / "model.safetensors").resolve()
+    # a second run rebuilds the view; a config already in the old format is left alone
+    (model / "tokenizer_config.json").write_text(json.dumps({"extra_special_tokens": {}}))
+    assert gguf.prepare_source(model, src) == []
+    assert json.loads((src / "tokenizer_config.json").read_text()) == {"extra_special_tokens": {}}
+
+
 def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
     """The script with brew, Hugging Face, conversion and llama-server replaced."""
     import io
@@ -142,15 +171,16 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
         if cmd[0] == "/opt/llama-server":
             return types.SimpleNamespace(stdout="", stderr="version: 9999 (abc)", returncode=0)
         out = Path(cmd[cmd.index("--outfile") + 1]) if "--outfile" in cmd else Path(cmd[2])
-        if "--mmproj" in cmd:
-            out = out.with_name("mmproj-" + out.name)
+        if "--outfile" in cmd:  # the converter reads the prepared view, not the download
+            src = Path(cmd[2])
+            assert src.name.endswith("-gguf-src") and (src / "tokenizer_config.json").exists()
         out.write_bytes(b"0" * 1000)
         return types.SimpleNamespace(returncode=0)
 
     monkeypatch.setattr("subprocess.run", run)
     hub = types.SimpleNamespace(HfApi=lambda: types.SimpleNamespace(
         model_info=lambda repo: types.SimpleNamespace(sha="4a820b8e" + "0" * 32)),
-        snapshot_download=lambda *a, **k: None)  # fmt: skip
+        snapshot_download=_fake_release)  # fmt: skip
     monkeypatch.setitem(__import__("sys").modules, "huggingface_hub", hub)
 
     class Rec:
