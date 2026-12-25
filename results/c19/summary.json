@@ -1,0 +1,178 @@
+{
+ "rows": [
+  {
+   "name": "b0_json",
+   "dataset": "cord",
+   "val_f1": 0.4777,
+   "f1": 0.4506,
+   "exact": 0.0,
+   "parse_failure_rate": 0.02,
+   "mean_output_tokens": 404.5,
+   "wall_s": 365.1,
+   "error": null
+  },
+  {
+   "name": "b0_toon",
+   "dataset": "cord",
+   "val_f1": 0.4578,
+   "f1": 0.5153,
+   "exact": 0.02,
+   "parse_failure_rate": 0.35,
+   "mean_output_tokens": 241.1,
+   "wall_s": 297.9,
+   "error": null
+  },
+  {
+   "name": "b1",
+   "dataset": "cord",
+   "val_f1": 0.7458,
+   "f1": 0.7117,
+   "exact": 0.05,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 208.8,
+   "wall_s": 447.0,
+   "error": null
+  },
+  {
+   "name": "b2",
+   "dataset": "cord",
+   "val_f1": 0.3794,
+   "f1": 0.3639,
+   "exact": 0.0,
+   "parse_failure_rate": 0.03,
+   "mean_output_tokens": 412.8,
+   "wall_s": 203.6,
+   "error": null
+  },
+  {
+   "name": "f_json_s0",
+   "dataset": "cord",
+   "val_f1": 0.8866,
+   "f1": 0.8757,
+   "exact": 0.44,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 118.5,
+   "wall_s": 179.7,
+   "error": null
+  },
+  {
+   "name": "f_json_s1",
+   "dataset": "cord",
+   "val_f1": 0.8954,
+   "f1": 0.852,
+   "exact": 0.42,
+   "parse_failure_rate": 0.02,
+   "mean_output_tokens": 116.8,
+   "wall_s": 178.2,
+   "error": null
+  },
+  {
+   "name": "f_json_s2",
+   "dataset": "cord",
+   "val_f1": 0.903,
+   "f1": 0.8614,
+   "exact": 0.45,
+   "parse_failure_rate": 0.01,
+   "mean_output_tokens": 118.0,
+   "wall_s": 181.0,
+   "error": null
+  },
+  {
+   "name": "f_toon_s0",
+   "dataset": "cord",
+   "val_f1": 0.8893,
+   "f1": 0.8331,
+   "exact": 0.36,
+   "parse_failure_rate": 0.05,
+   "mean_output_tokens": 120.0,
+   "wall_s": 181.7,
+   "error": null
+  },
+  {
+   "name": "f_json_s1_r1",
+   "dataset": "cord",
+   "val_f1": 0.9007,
+   "f1": 0.8429,
+   "exact": 0.41,
+   "parse_failure_rate": 0.03,
+   "mean_output_tokens": 118.3,
+   "wall_s": 212.0,
+   "error": null
+  },
+  {
+   "name": "f_json_s1_r3",
+   "dataset": "cord",
+   "val_f1": 0.8964,
+   "f1": 0.8472,
+   "exact": 0.44,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 118.7,
+   "wall_s": 139.7,
+   "error": null
+  },
+  {
+   "name": "f_json_s1_r4",
+   "dataset": "cord",
+   "val_f1": 0.8874,
+   "f1": 0.8023,
+   "exact": 0.39,
+   "parse_failure_rate": 0.01,
+   "mean_output_tokens": 126.8,
+   "wall_s": 135.2,
+   "error": null
+  },
+  {
+   "name": "f_json_s1_r5",
+   "dataset": "cord",
+   "val_f1": 0.8491,
+   "f1": 0.7737,
+   "exact": 0.35,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 119.0,
+   "wall_s": 96.9,
+   "error": null
+  },
+  {
+   "name": "f_json_s1_cd_r4",
+   "dataset": "cord",
+   "val_f1": 0.8796,
+   "f1": 0.8201,
+   "exact": 0.38,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 119.3,
+   "wall_s": 108.5,
+   "error": null
+  },
+  {
+   "name": "b0_sroie",
+   "dataset": "sroie",
+   "val_f1": 0.8373,
+   "f1": 0.8141,
+   "exact": 0.4035,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 92.6,
+   "wall_s": 536.3,
+   "error": null
+  },
+  {
+   "name": "f_sroie",
+   "dataset": "sroie",
+   "val_f1": 0.8889,
+   "f1": 0.8984,
+   "exact": 0.6571,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 76.6,
+   "wall_s": 537.6,
+   "error": null
+  }
+ ],
+ "errors": {},
+ "adapters_found": [
+  "f_json_s0",
+  "f_json_s1",
+  "f_json_s2",
+  "f_sroie_json_s1",
+  "f_toon_s0"
+ ],
+ "seconds": 4386
+}

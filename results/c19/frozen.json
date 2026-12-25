@@ -1,0 +1,243 @@
+{
+ "config_sha256": "02293c27777c5d6a03ed1ffde6875945c74b4f6e0a91a8756d725fbbd3a36347",
+ "splits_sha16": {
+  "cord": "877dfb2dec163226",
+  "sroie": "4cfd67ebdd301dbb"
+ },
+ "prompts": {
+  "zeroshot_json_v2": "106ca0f1f149",
+  "zeroshot_toon_v1": "64577bfe7fe8",
+  "ocr_json_v1": "9568e2f1cdc6",
+  "train_json_v1": "034e98ac5430",
+  "train_toon_v1": "801607599a5b",
+  "zeroshot_sroie_json_v1": "78f7e2fe08b5",
+  "train_sroie_json_v1": "a8a4049a0029"
+ },
+ "adapters": {
+  "f_json_s0": {
+   "sha": "be24632092f44218",
+   "found": true
+  },
+  "f_json_s1": {
+   "sha": "dcadcc413ae033ed",
+   "found": true
+  },
+  "f_json_s2": {
+   "sha": "df14f677cd1fc0fc",
+   "found": true
+  },
+  "f_toon_s0": {
+   "sha": "17cd73cecb793fcb",
+   "found": true
+  },
+  "f_sroie_json_s1": {
+   "sha": "ad0cb9e92b459869",
+   "found": true
+  },
+  "a4_fp16": {
+   "sha": "d84b9bc120ce28c6",
+   "found": false
+  },
+  "a1_r4": {
+   "sha": "df7700088c45484c",
+   "found": false
+  }
+ },
+ "conditions": [
+  {
+   "name": "b0_json",
+   "val_run": "c07_1/b0_json_v2_rescored",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "Qwen/Qwen3-VL-2B-Instruct",
+   "fmt": "json",
+   "prompt": "zeroshot_json_v2",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": null
+  },
+  {
+   "name": "b0_toon",
+   "val_run": "c07_1/b0_toon_v1_rescored",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "Qwen/Qwen3-VL-2B-Instruct",
+   "fmt": "toon",
+   "prompt": "zeroshot_toon_v1",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": null
+  },
+  {
+   "name": "b1",
+   "val_run": "c09/b1_json_v2",
+   "dataset": "cord",
+   "server": "base4b",
+   "model": "Qwen/Qwen3-VL-4B-Instruct",
+   "fmt": "json",
+   "prompt": "zeroshot_json_v2",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": null
+  },
+  {
+   "name": "b2",
+   "val_run": "c08/b2_json_v1",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "Qwen/Qwen3-VL-2B-Instruct",
+   "fmt": "json",
+   "prompt": "ocr_json_v1",
+   "max_pixels": null,
+   "constrained": false,
+   "ocr": true,
+   "adapter": null
+  },
+  {
+   "name": "f_json_s0",
+   "val_run": "c11/f_json_s0",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s0",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_json_s0"
+  },
+  {
+   "name": "f_json_s1",
+   "val_run": "c13/f_json_s1",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s1",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_json_s1"
+  },
+  {
+   "name": "f_json_s2",
+   "val_run": "c13/f_json_s2",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s2",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_json_s2"
+  },
+  {
+   "name": "f_toon_s0",
+   "val_run": "c12/f_toon_s0",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_toon_s0",
+   "fmt": "toon",
+   "prompt": "train_toon_v1",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_toon_s0"
+  },
+  {
+   "name": "f_json_s1_r1",
+   "val_run": "c15/f_json_r1",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s1",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 2097152,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_json_s1"
+  },
+  {
+   "name": "f_json_s1_r3",
+   "val_run": "c15/f_json_r3",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s1",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 741376,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_json_s1"
+  },
+  {
+   "name": "f_json_s1_r4",
+   "val_run": "c15/f_json_r4",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s1",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 441344,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_json_s1"
+  },
+  {
+   "name": "f_json_s1_r5",
+   "val_run": "c15/f_json_r5",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s1",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 262144,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_json_s1"
+  },
+  {
+   "name": "f_json_s1_cd_r4",
+   "val_run": "c16/f_json_cd_r4",
+   "dataset": "cord",
+   "server": "lora",
+   "model": "f_json_s1",
+   "fmt": "json",
+   "prompt": "train_json_v1",
+   "max_pixels": 441344,
+   "constrained": true,
+   "ocr": false,
+   "adapter": "f_json_s1"
+  },
+  {
+   "name": "b0_sroie",
+   "val_run": "c18_2/b0_sroie",
+   "dataset": "sroie",
+   "server": "lora",
+   "model": "Qwen/Qwen3-VL-2B-Instruct",
+   "fmt": "json",
+   "prompt": "zeroshot_sroie_json_v1",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": null
+  },
+  {
+   "name": "f_sroie",
+   "val_run": "c18_2/f_sroie_json_s1",
+   "dataset": "sroie",
+   "server": "lora",
+   "model": "f_sroie_json_s1",
+   "fmt": "json",
+   "prompt": "train_sroie_json_v1",
+   "max_pixels": 1247232,
+   "constrained": false,
+   "ocr": false,
+   "adapter": "f_sroie_json_s1"
+  }
+ ]
+}

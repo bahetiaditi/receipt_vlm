@@ -1,0 +1,96 @@
+{
+ "name": "f_sroie",
+ "format": "json",
+ "codec": "json_sroie",
+ "dataset": "sroie",
+ "split": "test",
+ "prompt": "train_sroie_json_v1",
+ "prompt_hash": "a8a4049a0029",
+ "max_pixels": 1247232,
+ "model": "f_sroie_json_s1",
+ "adapter_sha": "ad0cb9e92b459869",
+ "constrained": false,
+ "input": "image",
+ "validation_run": "c18_2/f_sroie_json_s1",
+ "backend": "vllm 0.35.0",
+ "receipts": 347,
+ "generated": 347,
+ "cached": 0,
+ "wall_s": 537.6,
+ "f1": 0.8984,
+ "precision": 0.8984,
+ "recall": 0.8984,
+ "ted": 0.9821,
+ "exact": 0.6571,
+ "parse_failure_rate": 0.0,
+ "recovered_rate": 0.0,
+ "mean_output_tokens": 76.6,
+ "placeholder_zeros_per_receipt": 0.0,
+ "by_group": {
+  "sroie": 0.8984
+ },
+ "metrics": {
+  "receipts": 347,
+  "micro": {
+   "f1": 0.8984,
+   "precision": 0.8984,
+   "recall": 0.8984,
+   "tp": 1247,
+   "fp": 141,
+   "fn": 141
+  },
+  "by_group": {
+   "sroie": {
+    "f1": 0.8984,
+    "precision": 0.8984,
+    "recall": 0.8984,
+    "tp": 1247,
+    "fp": 141,
+    "fn": 141
+   }
+  },
+  "by_field": {
+   "sroie.company": {
+    "f1": 0.9308,
+    "precision": 0.9308,
+    "recall": 0.9308,
+    "tp": 323,
+    "fp": 24,
+    "fn": 24,
+    "support": 347
+   },
+   "sroie.date": {
+    "f1": 0.9769,
+    "precision": 0.9769,
+    "recall": 0.9769,
+    "tp": 339,
+    "fp": 8,
+    "fn": 8,
+    "support": 347
+   },
+   "sroie.address": {
+    "f1": 0.7233,
+    "precision": 0.7233,
+    "recall": 0.7233,
+    "tp": 251,
+    "fp": 96,
+    "fn": 96,
+    "support": 347
+   },
+   "sroie.total": {
+    "f1": 0.9625,
+    "precision": 0.9625,
+    "recall": 0.9625,
+    "tp": 334,
+    "fp": 13,
+    "fn": 13,
+    "support": 347
+   }
+  },
+  "exact_match_rate": 0.6571,
+  "ted_accuracy": 0.9821,
+  "parse_failure_rate": 0.0,
+  "recovered_rate": 0.0,
+  "mean_output_tokens": 76.6
+ }
+}
