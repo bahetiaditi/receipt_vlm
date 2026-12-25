@@ -1,8 +1,8 @@
 """C24 (Mac): GGUF export, quantization and the llama.cpp backend.
 
-    brew install llama.cpp                 # llama-server, llama-quantize (Metal)
-    bash scripts/setup_gguf_env.sh         # llama.cpp converter at a pinned commit
+    bash scripts/setup_gguf_env.sh         # llama.cpp at a pinned commit: converter + build
     python scripts/smoke_c24.py
+    python scripts/clean_gguf.py --yes     # afterwards: frees about 10 GB
 
 1. Download the release from Hugging Face (Aditibaheti/receipt-vlm-qwen3vl-2b; its
    revision must be the C14 release, 4a820b8e) to data/merged/.
@@ -20,13 +20,15 @@
    an EXIF rotation are left out of that comparison and counted: the API turns them
    upright, as a phone photo needs, while training and the harness used stored pixels.
 Writes results/c24/. Needs about 12 GB of free disk; about 45 minutes on an M-series Air.
+llama-server and llama-quantize are built from the pinned commit by setup_gguf_env.sh
+(Homebrew has no bottles for macOS 14, and a build from the same commit as the converter
+keeps the two in step); binaries on PATH are the fallback.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -84,9 +86,10 @@ def main() -> int:
     data = cfg.resolve(cfg.paths.data_dir)
     tools = data / "tools"
     llama_dir, py = tools / "llama.cpp", tools / "gguf-env" / "bin" / "python"
-    server_bin, quant_bin = shutil.which("llama-server"), shutil.which("llama-quantize")
+    bins = gguf.find_binaries(tools)
+    server_bin, quant_bin = bins["llama-server"], bins["llama-quantize"]
     if not (py.exists() and llama_dir.exists() and server_bin and quant_bin):
-        print("Run `brew install llama.cpp` and `bash scripts/setup_gguf_env.sh` first.")
+        print("Run `bash scripts/setup_gguf_env.sh` first (it ends with SETUP OK).")
         print("C24 SMOKE FAILED")
         return 1
     version = subprocess.run([server_bin, "--version"], capture_output=True, text=True)

@@ -36,9 +36,66 @@ def test_choose_quant():
     assert gguf.choose_quant({"F16": 0.885, "Q8_0": 0.87, "Q4_K_M": 0.86}, 1.0)["chosen"] == "F16"
 
 
-def test_setup_script_pins_the_same_commit():
+def test_setup_script_pins_the_same_commit_and_builds_without_brew():
     text = (REPO_ROOT / "scripts" / "setup_gguf_env.sh").read_text()
     assert f'COMMIT="{gguf.LLAMA_CPP_COMMIT}"' in text and "SETUP OK" in text
+    assert "--target llama-server llama-quantize" in text and "brew install" not in text
+    for flag in ("-DLLAMA_OPENSSL=OFF", "-DLLAMA_USE_PREBUILT_UI=OFF", "-DBUILD_SHARED_LIBS=OFF"):
+        assert flag in text
+
+
+def test_find_binaries_prefers_the_pinned_build(tmp_path, monkeypatch):
+    monkeypatch.setattr("shutil.which", lambda b: f"/opt/{b}")
+    assert gguf.find_binaries(tmp_path) == {b: f"/opt/{b}" for b in gguf.BINARIES}
+    bin_dir = tmp_path / "llama.cpp" / "build" / "bin"
+    bin_dir.mkdir(parents=True)
+    for b in gguf.BINARIES:
+        (bin_dir / b).write_text("")
+        (bin_dir / b).chmod(0o755)
+    assert gguf.find_binaries(tmp_path) == {b: str(bin_dir / b) for b in gguf.BINARIES}
+
+
+def _fake_c24_data(root: Path) -> Path:
+    data = root / "data"
+    for d in ("merged/receipt-vlm-qwen3vl-2b", "tools/gguf-env/bin", "tools/llama.cpp/build/bin",
+              "gguf"):  # fmt: skip
+        (data / d).mkdir(parents=True)
+    (data / "merged/receipt-vlm-qwen3vl-2b/model.safetensors").write_bytes(b"0" * 4000)
+    (data / "tools/gguf-env/bin/python").write_bytes(b"0" * 500)
+    (data / "tools/llama.cpp/build/bin/llama-server").write_bytes(b"0" * 300)
+    for name in [gguf.gguf_name(q) for q in gguf.QUANTS] + [gguf.MMPROJ]:
+        (data / "gguf" / name).write_bytes(b"0" * 1000)
+    return data
+
+
+def test_cleanup_keeps_what_c27_needs(tmp_path):
+    data = _fake_c24_data(tmp_path)
+    paths = gguf.cleanup_paths(data, "Q4_K_M")
+    names = {p.name for p in paths}
+    assert names == {"merged", "gguf-env", gguf.gguf_name("F16"), gguf.gguf_name("Q8_0")}
+    assert round(sum(gguf.size_gb(p) for p in paths) * 1e9) == 4000 + 500 + 2000
+    everything = gguf.cleanup_paths(data, None)
+    assert {p.name for p in everything} == {"merged", "gguf", "tools"}
+
+
+def test_clean_gguf_script(tmp_path, monkeypatch, capsys):
+    import runpy
+
+    data, res = _fake_c24_data(tmp_path), tmp_path / "results"
+    (res / "c24").mkdir(parents=True)
+    (res / "c24" / "summary.json").write_text(json.dumps({"space_gguf": gguf.gguf_name("Q8_0")}))
+    cfg = CFG.model_copy(update={"paths": CFG.paths.model_copy(update={
+        "results_dir": str(res), "data_dir": str(data)})})  # fmt: skip
+    monkeypatch.setattr("rvlm.config.load_config", lambda *a, **k: cfg)
+    main = runpy.run_path(str(REPO_ROOT / "scripts" / "clean_gguf.py"))["main"]
+    assert main([]) == 0 and (data / "merged").exists()  # listing only
+    assert "would be freed" in capsys.readouterr().out
+    assert main(["--yes"]) == 0
+    left = sorted(p.name for p in (data / "gguf").iterdir())
+    assert left == sorted([gguf.gguf_name("Q8_0"), gguf.MMPROJ])
+    assert not (data / "merged").exists() and not (data / "tools" / "gguf-env").exists()
+    assert (data / "tools" / "llama.cpp" / "build" / "bin" / "llama-server").exists()
+    assert main(["--all", "--yes"]) == 0 and not any(data.iterdir())
 
 
 def test_dashboard_counts_are_whole_and_neutral():

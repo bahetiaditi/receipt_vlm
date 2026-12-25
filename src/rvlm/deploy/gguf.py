@@ -14,6 +14,7 @@ resolution and aligned to 32 px, so llama.cpp's own smart resize leaves them unc
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -23,8 +24,41 @@ QUANTS = ("F16", "Q8_0", "Q4_K_M")  # largest first
 MMPROJ = f"mmproj-{STEM}-F16.gguf"
 
 
+BINARIES = ("llama-server", "llama-quantize")
+
+
 def gguf_name(quant: str) -> str:
     return f"{STEM}-{quant}.gguf"
+
+
+def find_binaries(tools_dir: Path) -> dict[str, str | None]:
+    """llama-server and llama-quantize: the build at the pinned commit made by
+    scripts/setup_gguf_env.sh (data/tools/llama.cpp/build/bin) first, else PATH."""
+    built = tools_dir / "llama.cpp" / "build" / "bin"
+    return {b: str(built / b) if os.access(built / b, os.X_OK) else shutil.which(b)
+            for b in BINARIES}  # fmt: skip
+
+
+def cleanup_paths(data_dir: Path, keep_quant: str | None) -> list[Path]:
+    """What scripts/clean_gguf.py deletes. With ``keep_quant`` (the GGUF chosen in C24):
+    the downloaded release, the converter's virtualenv and every other GGUF; the chosen
+    GGUF, its projector and the llama.cpp build stay for C27. Without it: everything C24
+    put under data/ (merged/, gguf/, tools/)."""
+    if keep_quant is None:
+        return [p for p in (data_dir / "merged", data_dir / "gguf", data_dir / "tools")
+                if p.exists()]  # fmt: skip
+    keep = {gguf_name(keep_quant), MMPROJ}
+    gdir = data_dir / "gguf"
+    paths = [data_dir / "merged", data_dir / "tools" / "gguf-env"]
+    paths += sorted(p for p in gdir.glob("*.gguf") if p.name not in keep) if gdir.exists() else []
+    return [p for p in paths if p.exists()]
+
+
+def size_gb(path: Path) -> float:
+    if path.is_file():
+        return path.stat().st_size / 1e9
+    files = (f for f in path.rglob("*") if f.is_file() and not f.is_symlink())
+    return sum(f.stat().st_size for f in files) / 1e9
 
 
 def convert_commands(python: str, llama_dir: Path, model_dir: Path, out_dir: Path) -> list[list]:
