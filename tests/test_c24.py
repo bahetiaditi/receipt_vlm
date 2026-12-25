@@ -28,12 +28,18 @@ def test_convert_and_quantize_commands(tmp_path):
 def test_server_command_is_one_slot_with_the_projector():
     c = gguf.server_command("llama-server", Path("m.gguf"), Path("p.gguf"), 8090, threads=2)
     assert c[c.index("-np") + 1] == "1" and c[c.index("--mmproj") + 1] == "p.gguf"
-    assert "--jinja" in c and c[c.index("-t") + 1] == "2" and c[c.index("-c") + 1] == "4096"
+    assert "--jinja" in c and c[c.index("-t") + 1] == "2" and c[c.index("-c") + 1] == "2048"
 
 
 def test_choose_quant():
     r = gguf.choose_quant({"F16": 0.885, "Q8_0": 0.884, "Q4_K_M": 0.876}, 1.0)
-    assert r["chosen"] == "Q4_K_M" and r["loss_points_vs_f16"]["Q4_K_M"] == 0.9
+    assert r["chosen"] == "Q4_K_M" and r["loss_points_vs_reference"]["Q4_K_M"] == 0.9
+    assert r["reference"] == "F16"
+    # fallback reference: F16 not served, Q8_0 stands in
+    q8 = gguf.choose_quant({"Q8_0": 0.884, "Q4_K_M": 0.876}, 1.0, "Q8_0")
+    assert q8["chosen"] == "Q4_K_M"
+    assert q8["loss_points_vs_reference"] == {"Q8_0": 0.0, "Q4_K_M": 0.8}
+    assert gguf.choose_quant({"Q8_0": 0.884, "Q4_K_M": 0.86}, 1.0, "Q8_0")["chosen"] == "Q8_0"
     assert gguf.choose_quant({"F16": 0.885, "Q8_0": 0.88, "Q4_K_M": 0.86}, 1.0)["chosen"] == "Q8_0"
     assert gguf.choose_quant({"F16": 0.885, "Q8_0": 0.87, "Q4_K_M": 0.86}, 1.0)["chosen"] == "F16"
 
@@ -41,14 +47,60 @@ def test_choose_quant():
 def test_setup_script_pins_the_same_commit_and_builds_without_brew():
     text = (REPO_ROOT / "scripts" / "setup_gguf_env.sh").read_text()
     assert f'COMMIT="{gguf.LLAMA_CPP_COMMIT}"' in text and "SETUP OK" in text
-    assert "--target llama-server llama-quantize" in text and "brew install" not in text
+    assert "brew install" not in text
+    # Apple Silicon: the official build of the same commit, checksum pinned, with the
+    # same tag, file name and hash as rvlm.deploy.gguf
+    assert f'TAG="{gguf.RELEASE_TAG}"' in text and f'MAC_SHA256="{gguf.MAC_ARM64_SHA256}"' in text
+    assert 'MAC_TARBALL="llama-$TAG-bin-macos-arm64.tar.gz"' in text and "shasum -a 256" in text
+    assert gguf.MAC_ARM64_TARBALL == f"llama-{gguf.RELEASE_TAG}-bin-macos-arm64.tar.gz"
+    assert f'COREGRAPHICS="{gguf.COREGRAPHICS}"' in text
+    # elsewhere: the local build with llama.cpp's quantize self-test
+    assert "--target llama-server llama-quantize test-quantize-fns" in text
     for flag in ("-DLLAMA_OPENSSL=OFF", "-DLLAMA_USE_PREBUILT_UI=OFF", "-DBUILD_SHARED_LIBS=OFF"):
         assert flag in text
-    # Apple Silicon: CPU features from sysctl, never SVE; Metal needs CoreGraphics; the
-    # quantize kernels are self-tested before the smoke can hit them
-    assert "-DGGML_NATIVE=OFF" in text and "hw.optional.arm." in text and "+sve" not in text
-    assert "-framework CoreGraphics" in text and '"$BIN/test-quantize-fns"' in text
-    assert "rvlm_build_flags.txt" in text  # a build with other flags is redone
+    assert '"$BIN/test-quantize-fns"' in text and "rvlm_build_flags.txt" in text
+
+
+def test_binaries_prefer_the_official_mac_build_and_metal_gets_coregraphics(tmp_path, monkeypatch):
+    monkeypatch.setattr("shutil.which", lambda b: f"/opt/{b}")
+    assert gguf.find_binaries(tmp_path) == {b: f"/opt/{b}" for b in gguf.BINARIES}
+    dirs = [tmp_path / "llama.cpp" / "build" / "bin", tmp_path / "llama-bin" / "llama-b13712"]
+    for d in dirs:  # local build first, then the official one, which must win
+        d.mkdir(parents=True)
+        for b in gguf.BINARIES:
+            (d / b).write_text("")
+            (d / b).chmod(0o755)
+        assert gguf.find_binaries(tmp_path) == {b: str(d / b) for b in gguf.BINARIES}
+    assert gguf.server_env("darwin")["DYLD_INSERT_LIBRARIES"] == gguf.COREGRAPHICS
+    assert "DYLD_INSERT_LIBRARIES" not in gguf.server_env("linux")
+
+
+VM_STAT = """Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                               50000.
+Pages active:                            150000.
+Pages inactive:                           90000.
+Pages speculative:                        10000.
+Pages throttled:                              0.
+Pages wired down:                        120000.
+Pages purgeable:                           5000.
+"""
+
+
+def test_memory_check(tmp_path):
+    assert gguf.parse_vm_stat(VM_STAT) == round(155000 * 16384 / 1e9, 2)  # 2.54 GB
+    model, mm = tmp_path / "m.gguf", tmp_path / "p.gguf"
+    model.write_bytes(b"0" * 3_000_000)
+    mm.write_bytes(b"0" * 1_000_000)
+    need = gguf.memory_needed_gb(model, mm)
+    kv = gguf.CTX * gguf.KV_BYTES_PER_TOKEN / 1e9
+    assert need == round(0.004 + kv + gguf.SERVER_OVERHEAD_GB + gguf.HEADROOM_GB, 2)
+    assert gguf.memory_check(model, mm, need)[0] and not gguf.memory_check(model, mm, need - 0.1)[0]
+    assert gguf.memory_check(model, mm, None) == (True, "free memory unknown, not checked")
+    # the real F16 GGUF + projector on an 8 GB M1 with 5 GB free: not started
+    assert round(3.45 + 0.82 + kv + gguf.SERVER_OVERHEAD_GB + gguf.HEADROOM_GB, 1) > 5.0
+    c = gguf.server_command("llama-server", Path("m.gguf"), Path("p.gguf"), 8090)
+    assert c[c.index("-c") + 1] == str(gguf.CTX) == "2048" and "--no-mmproj-offload" not in c
+    assert "--no-mmproj-offload" in gguf.server_command("s", model, mm, 1, gpu_layers=0)
 
 
 def test_partial_outputs_and_device_from_the_server_log(tmp_path):
@@ -62,17 +114,6 @@ def test_partial_outputs_and_device_from_the_server_log(tmp_path):
     assert gguf.server_device(metal) == "Metal MTL0 (29/29 layers)"
     assert gguf.server_device("load_tensors: offloaded 0/29 layers to GPU\n") == "CPU"
     assert gguf.server_device("") == "CPU"
-
-
-def test_find_binaries_prefers_the_pinned_build(tmp_path, monkeypatch):
-    monkeypatch.setattr("shutil.which", lambda b: f"/opt/{b}")
-    assert gguf.find_binaries(tmp_path) == {b: f"/opt/{b}" for b in gguf.BINARIES}
-    bin_dir = tmp_path / "llama.cpp" / "build" / "bin"
-    bin_dir.mkdir(parents=True)
-    for b in gguf.BINARIES:
-        (bin_dir / b).write_text("")
-        (bin_dir / b).chmod(0o755)
-    assert gguf.find_binaries(tmp_path) == {b: str(bin_dir / b) for b in gguf.BINARIES}
 
 
 def _fake_c24_data(root: Path) -> Path:
@@ -158,8 +199,9 @@ def test_prepare_source_fixes_the_tokenizer_config_and_copies_no_weights(tmp_pat
     assert json.loads((src / "tokenizer_config.json").read_text()) == {"extra_special_tokens": {}}
 
 
-def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
-    """The script with brew, Hugging Face, conversion and llama-server replaced."""
+@pytest.mark.parametrize("case", ["fits", "f16_too_big", "docker_up", "kaggle"])
+def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys, case):
+    """The script with Hugging Face, conversion and llama-server replaced."""
     import io
     import runpy
     import shutil
@@ -185,7 +227,21 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("rvlm.config.load_config", lambda *a, **k: cfg)
     monkeypatch.setattr("shutil.which", lambda b: f"/opt/{b}")
 
+    setups = []
+    if case == "kaggle":  # a fresh Kaggle session: no converter env yet
+        (data / "tools" / "gguf-env" / "bin" / "python").unlink()
+        monkeypatch.setenv("RVLM_KAGGLE_DIR", str(tmp_path / "kaggle"))
+        (tmp_path / "kaggle").mkdir()
+    else:
+        monkeypatch.setenv("RVLM_KAGGLE_DIR", str(tmp_path / "not-kaggle"))
+
     def run(cmd, **k):
+        if cmd[0] == "bash":  # setup_gguf_env.sh, run by the smoke itself on Kaggle
+            setups.append(cmd)
+            (data / "tools" / "gguf-env" / "bin" / "python").write_text("")
+            return types.SimpleNamespace(stdout="SETUP OK | local build", stderr="", returncode=0)
+        if cmd[1:4] == ["-m", "pip", "install"]:  # serving packages, when fastapi is absent
+            return types.SimpleNamespace(stdout="", stderr="", returncode=0)
         if cmd[0] == "/opt/llama-server":
             return types.SimpleNamespace(stdout="", stderr="version: 9999 (abc)", returncode=0)
         out = Path(cmd[cmd.index("--outfile") + 1]) if "--outfile" in cmd else Path(cmd[2])
@@ -230,7 +286,18 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
         def terminate(self):
             pass
 
-    monkeypatch.setattr(gguf, "start_server", lambda cmd, log: Proc())
+    started = []
+    monkeypatch.setattr(gguf, "start_server", lambda cmd, log: started.append(cmd) or Proc())
+    monkeypatch.setattr(gguf, "running_containers", lambda: 2 if case == "docker_up" else 0)
+    monkeypatch.setattr(gguf, "available_memory_gb", lambda: 4.0)
+    real_check = gguf.memory_check
+
+    def check(model, mmproj, available):
+        if case == "f16_too_big" and "F16" in model.name:
+            return False, "4.0 GB free, 5.9 GB needed"
+        return real_check(model, mmproj, available)
+
+    monkeypatch.setattr(gguf, "memory_check", check)
     monkeypatch.setattr(vllm_server, "stop", lambda p: None)
     monkeypatch.setattr("subprocess.Popen", lambda *a, **k: Proc())
 
@@ -272,8 +339,21 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
     except SystemExit as e:
         code = e.code
     out = capsys.readouterr().out
+    if case == "docker_up":
+        assert code == 1 and "C24 SMOKE STOPPED" in out and "docker compose" in out
+        assert not started and not (res / "c24" / "summary.json").exists()
+        return
     assert code == 0, out
     s = json.loads((res / "c24" / "summary.json").read_text())
+    # smallest first; the API check reuses the chosen model
+    served = [Path(c[c.index("-m") + 1]).name for c in started]
+    if case == "f16_too_big":
+        assert served[:2] == ["receipt-vlm-2b-Q4_K_M.gguf", "receipt-vlm-2b-Q8_0.gguf"]
+        assert "receipt-vlm-2b-F16.gguf" not in served and "F16" not in s["runs"]
+        assert s["decision"]["reference"] == "Q8_0" and "F16" in s["decision"]["skipped"]
+    else:
+        assert served[:3] == [f"receipt-vlm-2b-{q}.gguf" for q in ("Q4_K_M", "Q8_0", "F16")]
+        assert s["decision"]["reference"] == "F16" and s["decision"]["skipped"] == {}
     assert s["decision"]["chosen"] == "Q8_0"  # Q4_K_M lost 3 receipts -> beyond 1 point
     assert s["api_same_as_harness"] == 20 and s["validation_images_with_exif_rotation"] == [
         "cord_validation_0003"
@@ -281,3 +361,11 @@ def test_smoke_c24_dry_run(tmp_path, monkeypatch, capsys):
     assert s["space_gguf"] == "receipt-vlm-2b-Q8_0.gguf" and "C24 SMOKE PASSED" in out
     assert not list(gdir.glob("*.part")) and (gdir / gguf.MMPROJ).stat().st_size == 1000
     assert {r["device"] for r in s["runs"].values()} == {"CPU"}  # the fake log names no GPU
+    if case == "kaggle":
+        assert len(setups) == 1 and setups[0][1] == "scripts/setup_gguf_env.sh"
+        import zipfile
+
+        names = zipfile.ZipFile(tmp_path / "kaggle" / "results_c24.zip").namelist()
+        assert "results/c24/summary.json" in names and not [n for n in names if n.endswith(".log")]
+    else:
+        assert not setups and not (tmp_path / "not-kaggle").exists()

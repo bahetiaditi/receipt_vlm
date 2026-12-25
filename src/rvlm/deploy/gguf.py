@@ -18,9 +18,20 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 LLAMA_CPP_COMMIT = "0376b39f91ade6d482b3a863771cb18114c6fa9e"  # 2026-12-25
+# The official build of that commit (release tag b13712) for Apple Silicon: built on
+# macOS 26 with a current Xcode, minimum macOS 13.3. Used on Macs instead of a local build
+# because AppleClang 15.0.0 (Command Line Tools 15.0) miscompiled ggml-base on an M1: an
+# unallocated encoding (0x1e01c840) in quantize_row_q2_K_ref, SIGILL in llama-quantize.
+# Checked before pinning: no i8mm, bf16 or SME instructions in libggml-cpu (only sdot,
+# which every M1 has) and nothing undecodable in libggml-base.
+RELEASE_TAG = "b13712"
+MAC_ARM64_TARBALL = f"llama-{RELEASE_TAG}-bin-macos-arm64.tar.gz"
+MAC_ARM64_SHA256 = "cafd1a6f5144847ca7189efe24558b932ac1e88e84f6e38be1b4b53d7500e5d8"
+COREGRAPHICS = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics"
 STEM = "receipt-vlm-2b"
 QUANTS = ("F16", "Q8_0", "Q4_K_M")  # largest first
 MMPROJ = f"mmproj-{STEM}-F16.gguf"
@@ -34,11 +45,28 @@ def gguf_name(quant: str) -> str:
 
 
 def find_binaries(tools_dir: Path) -> dict[str, str | None]:
-    """llama-server and llama-quantize: the build at the pinned commit made by
-    scripts/setup_gguf_env.sh (data/tools/llama.cpp/build/bin) first, else PATH."""
-    built = tools_dir / "llama.cpp" / "build" / "bin"
-    return {b: str(built / b) if os.access(built / b, os.X_OK) else shutil.which(b)
-            for b in BINARIES}  # fmt: skip
+    """llama-server and llama-quantize at the pinned commit, as scripts/setup_gguf_env.sh
+    left them: the official Mac build (data/tools/llama-bin/llama-<tag>), else the local
+    build (data/tools/llama.cpp/build/bin, Linux), else PATH."""
+    dirs = [tools_dir / "llama-bin" / f"llama-{RELEASE_TAG}",
+            tools_dir / "llama.cpp" / "build" / "bin"]  # fmt: skip
+    found = {}
+    for b in BINARIES:
+        hit = next((d / b for d in dirs if os.access(d / b, os.X_OK)), None)
+        found[b] = str(hit) if hit else shutil.which(b)
+    return found
+
+
+def server_env(platform: str = sys.platform) -> dict[str, str]:
+    """llama-server's environment. On macOS it loads CoreGraphics: macOS hands a Metal
+    device to a command-line program only if CoreGraphics is in the process, and the
+    official build does not link it (C24.3: without it, an unnamed 0 MiB device and CPU
+    only). Popen runs llama-server directly, not through a shell, so the variable is not
+    stripped by System Integrity Protection."""
+    env = dict(os.environ)
+    if platform == "darwin":
+        env["DYLD_INSERT_LIBRARIES"] = COREGRAPHICS
+    return env
 
 
 def cleanup_paths(data_dir: Path, keep_quant: str | None) -> list[Path]:
@@ -114,29 +142,102 @@ def server_device(log_text: str) -> str:
     return "CPU"
 
 
-def server_command(server_bin: str, model: Path, mmproj: Path, port: int, ctx: int = 4096,
+# Context per request: the prompt at R4 is under 450 tokens (about 390 visual) and replies
+# are capped at 1024 tokens, so 2048 holds one request; half the KV cache of 4096.
+CTX = 2048
+# KV cache bytes per token for Qwen3-VL-2B: K and V, 28 layers, 8 KV heads of 128, F16.
+KV_BYTES_PER_TOKEN = 2 * 28 * 8 * 128 * 2
+# llama-server beyond weights and KV cache: compute buffers, the vision encoder's
+# activations for one image, the process itself (measured run: see C24 summary).
+SERVER_OVERHEAD_GB = 0.6
+# What the rest of the machine needs to stay responsive while llama-server runs.
+HEADROOM_GB = 0.8
+
+
+def server_command(server_bin: str, model: Path, mmproj: Path, port: int, ctx: int = CTX,
                    gpu_layers: int = 99, threads: int | None = None) -> list[str]:  # fmt: skip
     """One slot (-np 1): requests run one at a time, so outputs do not depend on batching.
-    ``--alias`` makes the served model name the GGUF file name, which clients send."""
+    ``--alias`` makes the served model name the GGUF file name, which clients send.
+    ``gpu_layers=0`` keeps everything on the CPU, projector included."""
     cmd = [server_bin, "-m", str(model), "--mmproj", str(mmproj), "--port", str(port),
            "--host", "127.0.0.1", "-c", str(ctx), "-np", "1", "-ngl", str(gpu_layers),
            "--jinja", "--no-webui", "--alias", model.name]  # fmt: skip
+    if gpu_layers == 0:
+        cmd.append("--no-mmproj-offload")
     if threads:
         cmd += ["-t", str(threads)]
     return cmd
 
 
+def memory_needed_gb(model: Path, mmproj: Path, ctx: int = CTX) -> float:
+    """Free memory llama-server needs, headroom included. Weights count in full: on Metal
+    (unified memory) they are kept resident, and on the CPU paging them would re-read GBs
+    from disk for every token."""
+    weights = (model.stat().st_size + mmproj.stat().st_size) / 1e9
+    return round(weights + ctx * KV_BYTES_PER_TOKEN / 1e9 + SERVER_OVERHEAD_GB + HEADROOM_GB, 2)
+
+
+def parse_vm_stat(text: str) -> float:
+    """Available memory in GB from macOS ``vm_stat``: free, inactive, speculative and
+    purgeable pages (what the system can hand out without swapping)."""
+    page = int(re.search(r"page size of (\d+) bytes", text).group(1))
+    pages = 0
+    for name in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"):
+        m = re.search(rf"{name}:\s+(\d+)", text)
+        pages += int(m.group(1)) if m else 0
+    return round(pages * page / 1e9, 2)
+
+
+def available_memory_gb(platform: str = sys.platform) -> float | None:
+    """Memory available now, in GB (macOS: vm_stat; Linux: MemAvailable); None if unknown."""
+    try:
+        if platform == "darwin":
+            return parse_vm_stat(subprocess.run(["vm_stat"], capture_output=True, text=True,
+                                                timeout=10).stdout)  # fmt: skip
+        if platform.startswith("linux"):
+            m = re.search(r"MemAvailable:\s+(\d+) kB", Path("/proc/meminfo").read_text())
+            return round(int(m.group(1)) * 1024 / 1e9, 2) if m else None
+    except (OSError, subprocess.SubprocessError, AttributeError):
+        return None
+    return None
+
+
+def running_containers() -> int:
+    """How many Docker containers are running (0 if Docker is absent or stopped). The C23
+    stack keeps a Linux VM of several GB alive; on an 8 GB Mac that froze the machine."""
+    if not shutil.which("docker"):
+        return 0
+    try:
+        r = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    return len(r.stdout.split()) if r.returncode == 0 else 0
+
+
+def memory_check(model: Path, mmproj: Path, available: float | None) -> tuple[bool, str]:
+    """Whether llama-server may start with this model now. Unknown free memory (no vm_stat
+    or /proc/meminfo) is not checked."""
+    if available is None:
+        return True, "free memory unknown, not checked"
+    need = memory_needed_gb(model, mmproj)
+    return available >= need, f"{available} GB free, {need} GB needed"
+
+
 def start_server(cmd: list[str], log_path: Path) -> subprocess.Popen:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log = open(log_path, "w")  # noqa: SIM115 - kept open for the child's lifetime
-    return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ))
+    return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=server_env())
 
 
-def choose_quant(f1: dict[str, float], max_loss_points: float) -> dict:
+def choose_quant(f1: dict[str, float], max_loss_points: float, reference: str = "F16") -> dict:
     """Rule fixed before the run: the release ships the smallest quantization whose
-    validation F1 at the serving resolution is within ``max_loss_points`` of F16 GGUF."""
-    ref = f1["F16"]
-    loss = {q: round(100 * (ref - f1[q]), 2) for q in QUANTS if q in f1}
-    ok = [q for q in reversed(QUANTS) if q in loss and loss[q] <= max_loss_points]
-    return {"chosen": ok[0] if ok else "F16", "loss_points_vs_f16": loss,
-            "max_loss_points": max_loss_points}  # fmt: skip
+    validation F1 at the serving resolution is within ``max_loss_points`` of F16 GGUF.
+    Fallback fixed before any GGUF was scored (C24.5): if F16 cannot be served on the
+    measuring machine (memory), the reference is Q8_0, which llama.cpp lists as near
+    lossless (+0.0026 perplexity on Llama-3-8B); the summary records the substitution."""
+    ref = f1[reference]
+    order = QUANTS[QUANTS.index(reference) :]  # the reference and everything smaller
+    loss = {q: round(100 * (ref - f1[q]), 2) for q in order if q in f1}
+    ok = [q for q in reversed(order) if q in loss and loss[q] <= max_loss_points]
+    return {"chosen": ok[0] if ok else reference, "reference": reference,
+            "loss_points_vs_reference": loss, "max_loss_points": max_loss_points}  # fmt: skip
