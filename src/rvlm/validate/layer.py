@@ -124,3 +124,30 @@ def choose_settings(gold_labels: list[dict], grid: list[float], max_fail: float)
         else:
             tolerances[check] = 0.0
     return Settings(tolerances, active, rates, len(gold_labels), max_fail)
+
+
+def route_rows(rows: list[dict], settings: Settings) -> dict:
+    """Route saved predictions (results/*/preds_*.jsonl rows) and measure the flags
+    against "wrong" = not an exact match (F1 < 1). Used by C17 on validation and C21 on
+    test."""
+    from rvlm.formats.codecs import JsonCodec
+
+    codec = JsonCodec()
+    n = wrong = review = caught = 0
+    fires: dict[str, int] = {}
+    for row in rows:
+        receipt = codec.decode(row["text"]).receipt if row.get("text") is not None else None
+        res = run_checks(receipt, settings.tolerances)
+        decision, reasons = route(res, settings.active)
+        is_wrong = row["f1"] < 1.0
+        n += 1
+        wrong += is_wrong
+        if decision == "review":
+            review += 1
+            caught += is_wrong
+            for c in reasons:
+                fires[c] = fires.get(c, 0) + 1
+    return {"n": n, "wrong": wrong, "review": review, "review_rate": round(review / n, 4),
+            "precision": round(caught / review, 4) if review else None,
+            "recall": round(caught / wrong, 4) if wrong else None,
+            "base_wrong_rate": round(wrong / n, 4), "fires": fires}  # fmt: skip

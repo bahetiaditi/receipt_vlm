@@ -1,0 +1,363 @@
+{
+ "split": "test",
+ "cord_receipts": 100,
+ "f_json": {
+  "f1_seed_averaged": 0.8632,
+  "seeds": {
+   "n": 3,
+   "mean": 0.863,
+   "min": 0.852,
+   "max": 0.8757,
+   "range_points": 2.37
+  }
+ },
+ "claim1": {
+  "claim": "1",
+  "verdict": "supported",
+  "gain_vs_b0_points": 41.26,
+  "gain_vs_b2_points": 49.93,
+  "ci_lo_vs_b0": 0.3776,
+  "ci_lo_vs_b2": 0.4552,
+  "f_json_minus_b0": {
+   "diff": 0.4125,
+   "lo": 0.3776,
+   "hi": 0.4439,
+   "p_b_better": 1.0,
+   "n": 1000,
+   "ci": 0.95
+  },
+  "f_json_minus_b2": {
+   "diff": 0.4992,
+   "lo": 0.4552,
+   "hi": 0.5412,
+   "p_b_better": 1.0,
+   "n": 1000,
+   "ci": 0.95
+  },
+  "per_seed_gain_vs_b0": {
+   "f_json_s0": 42.51,
+   "f_json_s1": 40.14,
+   "f_json_s2": 41.08
+  }
+ },
+ "f_json_vs_b1": {
+  "diff": 0.1514,
+  "lo": 0.1171,
+  "hi": 0.1814,
+  "p_b_better": 1.0,
+  "n": 1000,
+  "ci": 0.95,
+  "b1_f1": 0.7117
+ },
+ "claim2a": {
+  "claim": "2a",
+  "verdict": "inconclusive",
+  "gap_points": -6.47,
+  "supported_if_gap_at_least": 3.0,
+  "falsified_if_gap_within": 1.0,
+  "b0_toon_minus_b0_json": {
+   "diff": 0.0646,
+   "lo": 0.0049,
+   "hi": 0.1134,
+   "p_b_better": 0.982,
+   "n": 1000,
+   "ci": 0.95
+  },
+  "b0_toon_parse_failure_rate": 0.35
+ },
+ "claim2b": {
+  "claim": "2b",
+  "verdict": "falsified",
+  "gap_points": 3.01,
+  "token_saving": -0.0188,
+  "accuracy_criterion": "failed",
+  "token_criterion": "failed",
+  "compared_with": "F-JSON, seed-averaged (REFERENCE 9.4)",
+  "f_toon_minus_f_json": {
+   "diff": -0.0301,
+   "lo": -0.0607,
+   "hi": -0.0017,
+   "p_b_better": 0.017,
+   "n": 1000,
+   "ci": 0.95
+  },
+  "same_seed_check": {
+   "claim": "2b",
+   "verdict": "falsified",
+   "gap_points": 4.26,
+   "token_saving": -0.0127,
+   "accuracy_criterion": "failed",
+   "token_criterion": "failed",
+   "f_toon_minus_f_json_s0": {
+    "diff": -0.0427,
+    "lo": -0.0716,
+    "hi": -0.0166,
+    "p_b_better": 0.0,
+    "n": 1000,
+    "ci": 0.95
+   }
+  },
+  "f_toon_parse_failure_rate": 0.05
+ },
+ "claim3": {
+  "claim": "3",
+  "verdict": "inconclusive",
+  "r1": "R1",
+  "levels_at_or_below_token_fraction": [
+   "R4",
+   "R5"
+  ],
+  "loss_points": {
+   "R4": 4.06,
+   "R5": 6.92
+  },
+  "levels": [
+   {
+    "name": "R1",
+    "run": "f_json_s1_r1",
+    "f1": 0.8429,
+    "visual_tokens": 1085.9,
+    "wall_s": 212.0
+   },
+   {
+    "name": "R2",
+    "run": "f_json_s1",
+    "f1": 0.852,
+    "visual_tokens": 915.7,
+    "wall_s": 178.2
+   },
+   {
+    "name": "R3",
+    "run": "f_json_s1_r3",
+    "f1": 0.8472,
+    "visual_tokens": 611.3,
+    "wall_s": 139.7
+   },
+   {
+    "name": "R4",
+    "run": "f_json_s1_r4",
+    "f1": 0.8023,
+    "visual_tokens": 388.2,
+    "wall_s": 135.2
+   },
+   {
+    "name": "R5",
+    "run": "f_json_s1_r5",
+    "f1": 0.7737,
+    "visual_tokens": 244.9,
+    "wall_s": 96.9
+   }
+  ],
+  "token_fraction_of_r1": {
+   "R1": 1.0,
+   "R2": 0.843,
+   "R3": 0.563,
+   "R4": 0.357,
+   "R5": 0.226
+  },
+  "seed": 1,
+  "served_level_minus_r1": {
+   "diff": -0.0405,
+   "lo": -0.0847,
+   "hi": -0.0014,
+   "p_b_better": 0.018,
+   "n": 1000,
+   "ci": 0.95
+  }
+ },
+ "claim4": {
+  "claim": "4",
+  "verdict": "inconclusive",
+  "recall": 0.3903,
+  "precision": 0.9722,
+  "supported_if": "recall >= 0.5 and precision >= 0.7",
+  "falsified_if": "precision < 0.5",
+  "per_seed": {
+   "f_json_s0": {
+    "n": 100,
+    "wrong": 56,
+    "review": 20,
+    "review_rate": 0.2,
+    "precision": 1.0,
+    "recall": 0.3571,
+    "base_wrong_rate": 0.56,
+    "fires": {
+     "schema": 8,
+     "cash_minus_total_is_change": 4,
+     "has_total": 2,
+     "items_sum_to_subtotal": 4,
+     "subtotal_plus_charges_is_total": 3,
+     "amount_format": 4
+    }
+   },
+   "f_json_s1": {
+    "n": 100,
+    "wrong": 58,
+    "review": 25,
+    "review_rate": 0.25,
+    "precision": 0.96,
+    "recall": 0.4138,
+    "base_wrong_rate": 0.58,
+    "fires": {
+     "schema": 9,
+     "cash_minus_total_is_change": 3,
+     "parse": 2,
+     "has_total": 3,
+     "subtotal_plus_charges_is_total": 3,
+     "items_sum_to_subtotal": 3,
+     "amount_format": 5
+    }
+   },
+   "f_json_s2": {
+    "n": 100,
+    "wrong": 55,
+    "review": 23,
+    "review_rate": 0.23,
+    "precision": 0.9565,
+    "recall": 0.4,
+    "base_wrong_rate": 0.55,
+    "fires": {
+     "schema": 9,
+     "cash_minus_total_is_change": 3,
+     "parse": 1,
+     "has_total": 3,
+     "items_sum_to_subtotal": 4,
+     "subtotal_plus_charges_is_total": 2,
+     "amount_format": 4
+    }
+   }
+  },
+  "served_configuration": {
+   "n": 100,
+   "wrong": 61,
+   "review": 28,
+   "review_rate": 0.28,
+   "precision": 0.9643,
+   "recall": 0.4426,
+   "base_wrong_rate": 0.61,
+   "fires": {
+    "schema": 10,
+    "items_sum_to_subtotal": 8,
+    "subtotal_plus_charges_is_total": 7,
+    "cash_minus_total_is_change": 5,
+    "has_total": 4,
+    "amount_format": 4,
+    "parse": 1
+   }
+  },
+  "served_verdict": "inconclusive"
+ },
+ "constrained_minus_free_r4": {
+  "diff": 0.0178,
+  "lo": -0.0021,
+  "hi": 0.0557,
+  "p_b_better": 0.878,
+  "n": 1000,
+  "ci": 0.95,
+  "free_f1": 0.8023,
+  "cd_f1": 0.8201,
+  "parse_failures": {
+   "free": 0.01,
+   "cd": 0.0
+  }
+ },
+ "sroie": {
+  "diff": 0.0843,
+  "lo": 0.0699,
+  "hi": 0.0994,
+  "p_b_better": 1.0,
+  "n": 1000,
+  "ci": 0.95,
+  "b0_f1": 0.8141,
+  "f_sroie_f1": 0.8984,
+  "receipts": 347
+ },
+ "weakest_fields": [
+  {
+   "field": "menu.sub.nm",
+   "f1": 0.4421,
+   "support": 36,
+   "fp": 40,
+   "fn": 66
+  },
+  {
+   "field": "menu.sub.price",
+   "f1": 0.4471,
+   "support": 20,
+   "fp": 6,
+   "fn": 41
+  },
+  {
+   "field": "menu.sub.cnt",
+   "f1": 0.5,
+   "support": 17,
+   "fp": 6,
+   "fn": 32
+  },
+  {
+   "field": "menu.num",
+   "f1": 0.5333,
+   "support": 11,
+   "fp": 0,
+   "fn": 21
+  },
+  {
+   "field": "menu.unitprice",
+   "f1": 0.8271,
+   "support": 67,
+   "fp": 50,
+   "fn": 24
+  },
+  {
+   "field": "menu.nm",
+   "f1": 0.8332,
+   "support": 251,
+   "fp": 132,
+   "fn": 121
+  }
+ ],
+ "served_weakest_fields": [
+  {
+   "field": "menu.sub.price",
+   "f1": 0.2143,
+   "support": 20,
+   "fp": 5,
+   "fn": 17
+  },
+  {
+   "field": "menu.sub.cnt",
+   "f1": 0.24,
+   "support": 17,
+   "fp": 5,
+   "fn": 14
+  },
+  {
+   "field": "menu.sub.nm",
+   "f1": 0.3662,
+   "support": 36,
+   "fp": 22,
+   "fn": 23
+  },
+  {
+   "field": "menu.num",
+   "f1": 0.5333,
+   "support": 11,
+   "fp": 0,
+   "fn": 7
+  },
+  {
+   "field": "menu.unitprice",
+   "f1": 0.726,
+   "support": 67,
+   "fp": 26,
+   "fn": 14
+  },
+  {
+   "field": "menu.nm",
+   "f1": 0.7588,
+   "support": 251,
+   "fp": 68,
+   "fn": 56
+  }
+ ]
+}

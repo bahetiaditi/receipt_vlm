@@ -131,3 +131,18 @@ def data_needed(curve: dict[int, float], full_f1: float, max_loss_points: float)
     trained on all receipts (A5); None if no size gets there."""
     ok = [n for n, f in sorted(curve.items()) if _points(full_f1, f) <= max_loss_points]
     return ok[0] if ok else None
+
+
+def claim4(recall: float, precision: float, r: DecisionRulesCfg) -> dict:
+    """Rules catch wrong extractions: needs_review recall >= 50% at precision >= 70% for
+    F-JSON on CORD test; falsified if precision is below 50%."""
+    if recall >= r.claim4_min_recall and precision >= r.claim4_min_precision:
+        verdict = "supported"
+    elif precision < r.claim4_falsify_precision:
+        verdict = "falsified"
+    else:
+        verdict = "inconclusive"
+    return {"claim": "4", "verdict": verdict, "recall": recall, "precision": precision,
+            "supported_if": f"recall >= {r.claim4_min_recall} and precision >= "
+                            f"{r.claim4_min_precision}",
+            "falsified_if": f"precision < {r.claim4_falsify_precision}"}  # fmt: skip
