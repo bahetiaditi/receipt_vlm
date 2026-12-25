@@ -131,3 +131,45 @@ def codec_from_config(fmt: str, formats_cfg) -> JsonCodec | ToonCodec:
             raise ValueError("TOON settings are decided in C5; pin them in config first")
         return ToonCodec(formats_cfg.toon_delimiter, formats_cfg.toon_nonuniform)
     raise ValueError(f"unknown format {fmt!r}")
+
+
+class SroieJsonCodec:
+    """SROIE's four fields as one flat JSON object (C18.2).
+
+    The model reads and writes ``{"company": ..., "date": ..., "address": ..., "total": ...}``;
+    inside the project a label is ``{"sroie": {...}}`` (rvlm.data.sroie), so this codec
+    unwraps on encode and wraps on decode. Keys other than the four are ignored, as in
+    the SROIE task, whose score covers only these entities; numbers become text and
+    empty or null values count as absent. An output with none of the four is a parse
+    failure.
+    """
+
+    name = "json_sroie"
+
+    def encode(self, label: dict) -> str:
+        from rvlm.data.sroie import GROUP
+
+        return json.dumps(label[GROUP], ensure_ascii=False, separators=(",", ":"))
+
+    def decode(self, text: str) -> Decoded:
+        from rvlm.data.sroie import FIELDS, GROUP
+
+        try:
+            obj = json.loads(strip_fences(text), parse_int=str, parse_float=str)
+        except json.JSONDecodeError as exc:
+            return Decoded(None, f"JSONDecodeError: {exc}")
+        if isinstance(obj, dict) and isinstance(obj.get(GROUP), dict):
+            obj = obj[GROUP]
+        if not isinstance(obj, dict):
+            return Decoded(None, f"FormatError: top level is {type(obj).__name__}, not an object")
+        out = {}
+        for k in FIELDS:
+            v = obj.get(k)
+            if v is None or isinstance(v, (dict, list)):
+                continue
+            v = " ".join(str(v).split())
+            if v:
+                out[k] = v
+        if not out:
+            return Decoded(None, "FormatError: none of the SROIE fields")
+        return Decoded({GROUP: out})

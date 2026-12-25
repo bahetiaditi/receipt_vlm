@@ -39,9 +39,23 @@ def norm_count(value: str) -> str | None:
     return None
 
 
+def norm_decimal(value: str) -> str | None:
+    """SROIE totals ("9.00", "RM 1,234.50", "1234.5"): Malaysian receipts use "." for
+    decimals and "," for thousands, so compare the value in cents."""
+    s = re.sub(r"(?i)\brm\b|[^0-9.,\-]", "", value).replace(",", "")
+    try:
+        return str(round(float(s) * 100))
+    except ValueError:
+        return None
+
+
 def normalise(field: str, value: str) -> str:
     """Comparison key for one leaf; ``field`` is an index-free name like "menu.price"."""
-    if field in AMOUNT_FIELDS:
+    if field == "sroie.total":
+        n = norm_decimal(value)
+        if n is not None:
+            return "amt:" + n
+    elif field in AMOUNT_FIELDS:
         n = norm_amount(value)
         if n is not None:
             return "amt:" + n

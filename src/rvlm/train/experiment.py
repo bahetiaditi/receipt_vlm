@@ -50,6 +50,20 @@ class Plan:
     extra: dict = field(default_factory=dict)
     quantized: bool = True  # False = plain LoRA on the fp16 base (A4)
     max_pixels: int | None = None  # training and evaluation cap; None = vision.max_pixels (A1)
+    dataset: str = "cord"  # "sroie": four-field labels, SroieJsonCodec, data.sroie prompt
+
+
+def codec_and_prompt(cfg: Config, plan: Plan):
+    """(codec, prompt name) for a plan: CORD by format, SROIE (C18.2) JSON only."""
+    if plan.dataset == "sroie":
+        from rvlm.formats.codecs import SroieJsonCodec
+
+        if plan.fmt != "json":
+            raise ValueError("SROIE runs are JSON only")
+        return SroieJsonCodec(), cfg.data.sroie.prompt_train
+    if plan.dataset != "cord":
+        raise ValueError(f"unknown dataset {plan.dataset!r}")
+    return codec_from_config(plan.fmt, cfg.formats), getattr(cfg.training, f"prompt_{plan.fmt}")
 
 
 SUBSET_SEED = 0  # fixed, so A5's subsets are the same in every run and nested
@@ -135,8 +149,8 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
 
     t = cfg.training
     out_dir.mkdir(parents=True, exist_ok=True)
-    codec = codec_from_config(plan.fmt, cfg.formats)
-    prompt, prompt_hash = load_prompt(getattr(t, f"prompt_{plan.fmt}"))
+    codec, prompt_name = codec_and_prompt(cfg, plan)
+    prompt, prompt_hash = load_prompt(prompt_name)
     spec = cfg.vision.spec(plan.max_pixels)
     train_recs = training_subset(train_records, plan.n_train)
     train_ex = build_examples(train_recs, codec, prompt, spec)
@@ -210,7 +224,8 @@ def run(cfg: Config, plan: Plan, train_records, val_records, out_dir: Path, adap
                                 wall_s=time.perf_counter() - t1)  # fmt: skip
         backend_name = f"transformers {base} (in process; vLLM path unavailable)"
 
-    meta = {"format": plan.fmt, "codec": codec.name, "prompt": getattr(t, f"prompt_{plan.fmt}"),
+    meta = {"format": plan.fmt, "codec": codec.name, "prompt": prompt_name,
+            "dataset": plan.dataset,
             "prompt_hash": prompt_hash, "split": "validation", "max_pixels": spec.max_pixels,
             "model": f"{cfg.model.base_id} + LoRA {plan.tag}", "adapter_sha": adapter_sha,
             "backend": backend_name, "decoder": "C7.1", "seed": plan.seed,

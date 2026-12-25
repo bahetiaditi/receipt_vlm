@@ -40,8 +40,13 @@ class CordCfg(_Strict):
 
 
 class SroieCfg(_Strict):
-    hf_id: str | None
+    source: str
+    input_glob: str
+    splits_file: str
     val_fraction: float = Field(gt=0, lt=1)
+    split_seed: int
+    prompt_zeroshot: str
+    prompt_train: str
 
 
 class IndianCfg(_Strict):

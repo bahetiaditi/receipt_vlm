@@ -190,7 +190,7 @@ def score_receipt(pred: dict | None, gold: dict, min_sim: float = 0.5) -> Receip
     return ReceiptScore(total, by_field, exact=exact, ted=ted_accuracy(pred, gold), parsed=True)
 
 
-GROUPS = ("menu", "void_menu", "sub_total", "total", "extra")
+GROUPS = ("menu", "void_menu", "sub_total", "total", "extra", "sroie")
 
 
 def aggregate(scores: list[ReceiptScore]) -> dict:

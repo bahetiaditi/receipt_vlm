@@ -1,0 +1,1 @@
+Extract the company, date, address and total of this receipt as JSON.

@@ -25,9 +25,11 @@ def hf_token() -> str | None:
 
 
 def serve_and_score(cfg, model_path: str, runs: dict, records, prompt: str, gpu: str,
-                    log_path: Path, model_version: str, log=print) -> dict | None:  # fmt: skip
-    """One vLLM server for the merged folder; one scored run per entry of ``runs``
-    (name -> VisionSpec). Returns name -> RunReport, or None if the server never came up."""
+                    log_path: Path, model_version: str, log=print,
+                    codec=None) -> dict | None:  # fmt: skip
+    """One vLLM server for a model folder or Hub id (no LoRA); one scored run per entry of
+    ``runs`` (name -> VisionSpec). Returns name -> RunReport, or None if the server never
+    came up. ``codec`` defaults to CORD JSON."""
     from rvlm.formats.codecs import JsonCodec
     from rvlm.infer import vllm_server
     from rvlm.infer.backends import OpenAIServerBackend
@@ -49,7 +51,8 @@ def serve_and_score(cfg, model_path: str, runs: dict, records, prompt: str, gpu:
         if not ready:
             return None
         cache = PredictionCache(cfg.resolve(inf.cache_file))
-        return {name: run_condition(records, backend, JsonCodec(), prompt, spec, cache,
+        codec = codec or JsonCodec()
+        return {name: run_condition(records, backend, codec, prompt, spec, cache,
                                     model_version, inf.max_new_tokens, inf.chunk,
                                     cfg.eval.item_match_min_name_sim)
                 for name, spec in runs.items()}  # fmt: skip

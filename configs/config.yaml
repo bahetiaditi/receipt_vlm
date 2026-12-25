@@ -17,8 +17,16 @@ data:
     revision: 7f0115a4b758a71d6473b8d085751692da2fef98   # pinned from C3's first run
     splits_file: splits/cord.json   # frozen ids + fingerprints, committed
   sroie:
-    hf_id: null           # chosen when the SROIE loader is built (before F-SROIE, C18)
+    # C18.2: Kaggle mirror of the ICDAR 2019 SROIE data, chosen by Aditi (2026-12-25).
+    # No licence is stated: evaluation and one fine-tune only, images never
+    # redistributed, no SROIE-trained model published.
+    source: urbikn/sroie-datasetv2   # attach on Kaggle: Add Input -> Datasets
+    input_glob: "*sroie*"            # only folders under /kaggle/input matching this
+    splits_file: splits/sroie.json   # frozen ids + fingerprints, committed after C18.2
     val_fraction: 0.10    # SROIE has no official validation split
+    split_seed: 0
+    prompt_zeroshot: zeroshot_sroie_json_v1
+    prompt_train: train_sroie_json_v1
   indian:
     dir: annotations/indian   # labels only; images stay local unless published by choice
 

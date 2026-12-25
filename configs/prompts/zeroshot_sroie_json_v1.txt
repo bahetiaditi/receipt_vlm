@@ -1,0 +1,12 @@
+Read this receipt and write four of its fields as one JSON object. Output only the JSON: no code fences, no explanation.
+
+Fields:
+- "company": the name of the business that issued the receipt, as printed at the top.
+- "date": the date of the purchase, exactly as printed (for example "25/12/2018"), without the time.
+- "address": the business's address, as printed, with its lines joined by single spaces.
+- "total": the final amount paid, as printed, without a currency symbol (for example "9.00").
+
+Copy every value exactly as printed. Leave a field out if it is not printed on this receipt.
+
+Example output for a different receipt:
+{"company":"KEDAI MAKAN SINAR SDN BHD","date":"03/01/2018","address":"NO 12, JALAN MERDEKA 3, TAMAN MERDEKA, 81300 SKUDAI, JOHOR.","total":"15.60"}
