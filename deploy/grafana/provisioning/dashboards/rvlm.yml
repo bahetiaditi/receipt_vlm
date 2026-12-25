@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: rvlm
+    folder: receipt_vlm
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

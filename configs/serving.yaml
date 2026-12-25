@@ -10,7 +10,7 @@ models:                    # served model name per output format
 default_format: json
 constrained: false         # C16: free decoding by default; clients may ask for constrained
 retry_constrained: true    # REFERENCE 8.2: a JSON parse failure retries once, constrained
-max_upload_mb: 5
+max_upload_mb: 20         # 5 MB rejected 12 of 100 CORD test photos (C22); images are resized to R4 anyway
 max_image_pixels: 40000000 # refuse larger images before decoding them (decompression bombs)
 max_new_tokens: 1024
 timeout_s: 120

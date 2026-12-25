@@ -1,0 +1,20 @@
+# Keep the build context small: the image needs only the locks, configs, src and one
+# results file (see deploy/docker/api.Dockerfile).
+.git
+.venv
+venv
+data
+cache
+checkpoints
+outputs
+notebooks
+deploy/compose/replay
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+results/**/preds_*.jsonl
+results/ocr
+*.safetensors
+*.gguf
+*.zip

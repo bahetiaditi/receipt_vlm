@@ -34,3 +34,7 @@ tests/_generated/
 
 # vLLM server logs are large and session-specific
 /results/*/vllm_server.log
+
+# Replay set for the local stack (CORD test photos + recorded outputs), made by
+# scripts/make_replay_set.py
+/deploy/compose/replay/

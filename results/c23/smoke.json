@@ -1,0 +1,73 @@
+{
+ "services_up": true,
+ "readyz": {
+  "ready": true,
+  "backend": "replay",
+  "model_version": "Aditibaheti/receipt-vlm-qwen3vl-2b@f_json_s1:dcadcc413ae033ed"
+ },
+ "requests_scraped": 181.0,
+ "scrape_up": true,
+ "missing_metrics": [],
+ "queries": {
+  "sum(increase(rvlm_requests_total{status=~\"accepted|needs_review|failed\"}[1h]))": {
+   "ok": true,
+   "series": 1
+  },
+  "sum(rate(rvlm_requests_total{status=\"needs_review\"}[5m])) / sum(rate(rvlm_requests_total{status=~\"accepted|needs_review|failed\"}[5m]))": {
+   "ok": true,
+   "series": 1
+  },
+  "histogram_quantile(0.95, sum by (le) (rate(rvlm_request_seconds_bucket[1m])))": {
+   "ok": true,
+   "series": 1
+  },
+  "sum(increase(rvlm_parse_failures_total[5m]))": {
+   "ok": true,
+   "series": 1
+  },
+  "sum(increase(rvlm_backend_errors_total[5m]))": {
+   "ok": true,
+   "series": 1
+  },
+  "max by (model_version, backend) (rvlm_model_info)": {
+   "ok": true,
+   "series": 1
+  },
+  "sum by (status) (rate(rvlm_requests_total[1m]))": {
+   "ok": true,
+   "series": 3
+  },
+  "histogram_quantile(0.5, sum by (le) (rate(rvlm_request_seconds_bucket[1m])))": {
+   "ok": true,
+   "series": 1
+  },
+  "histogram_quantile(0.99, sum by (le) (rate(rvlm_request_seconds_bucket[1m])))": {
+   "ok": true,
+   "series": 1
+  },
+  "histogram_quantile(0.95, sum by (le) (rate(rvlm_model_seconds_bucket[1m])))": {
+   "ok": true,
+   "series": 1
+  },
+  "rate(rvlm_visual_tokens_sum[1m]) / rate(rvlm_visual_tokens_count[1m])": {
+   "ok": true,
+   "series": 1
+  },
+  "sum(rate(rvlm_output_tokens_sum[1m])) / sum(rate(rvlm_output_tokens_count[1m]))": {
+   "ok": true,
+   "series": 1
+  },
+  "sum by (check) (increase(rvlm_rule_failures_total[15m]))": {
+   "ok": true,
+   "series": 8
+  },
+  "sum by (kind) (rate(rvlm_retries_total[5m])) * 60": {
+   "ok": true,
+   "series": 1
+  }
+ },
+ "query_errors": [],
+ "empty_queries": [],
+ "grafana_datasource": "OK",
+ "dashboard_panels": 11
+}
