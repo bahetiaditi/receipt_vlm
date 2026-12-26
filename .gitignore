@@ -41,3 +41,7 @@ tests/_generated/
 
 # llama-server logs (C24): large and machine-specific; results/c24 keeps the metrics
 /results/c24/*.log
+
+# Screen recordings (C26): kept outside git
+*.mov
+*.mp4

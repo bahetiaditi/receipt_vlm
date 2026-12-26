@@ -1,0 +1,282 @@
+{
+  "endpoint": "https://bahetiaa--receipt-vlm-serve.us-east.modal.run",
+  "gpu": "T4",
+  "containers": "1 (max_containers=1, 32 inputs at once)",
+  "started_utc": "2026-12-26T09:16:30+00:00",
+  "finished_utc": "2026-12-26T09:39:10+00:00",
+  "cold_start_s": 231,
+  "images": "100 CORD test photos, upright, resized to R4 on the client, JPEG q95",
+  "run_s": 120,
+  "warmup_s": 20,
+  "scenarios": {
+    "json_u1": {
+      "requests": 26,
+      "window_s": 100,
+      "window_requests": 21,
+      "window_completed": 21,
+      "window_ok": 21,
+      "throughput_rps": 0.21,
+      "p50_s": 4.096,
+      "p95_s": 9.13,
+      "p99_s": 9.212,
+      "mean_s": 4.715,
+      "model_p50_s": 3.67,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 18,
+        "needs_review": 3
+      },
+      "retries": 0,
+      "output_tokens_mean": 119.2,
+      "users": 1,
+      "format": "json",
+      "started_utc": "2026-12-26T09:20:21+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.7143,
+        "with_host_assumed": 0.9659
+      }
+    },
+    "toon_u1": {
+      "requests": 25,
+      "window_s": 100,
+      "window_requests": 20,
+      "window_completed": 20,
+      "window_ok": 20,
+      "throughput_rps": 0.2,
+      "p50_s": 4.505,
+      "p95_s": 8.786,
+      "p99_s": 17.029,
+      "mean_s": 5.209,
+      "model_p50_s": 4.103,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 14,
+        "needs_review": 6
+      },
+      "retries": 1,
+      "output_tokens_mean": 137.4,
+      "users": 1,
+      "format": "toon",
+      "started_utc": "2026-12-26T09:22:28+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.75,
+        "with_host_assumed": 1.0142
+      }
+    },
+    "json_u4": {
+      "requests": 94,
+      "window_s": 100,
+      "window_requests": 79,
+      "window_completed": 79,
+      "window_ok": 79,
+      "throughput_rps": 0.79,
+      "p50_s": 4.726,
+      "p95_s": 9.959,
+      "p99_s": 10.544,
+      "mean_s": 5.23,
+      "model_p50_s": 4.325,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 63,
+        "needs_review": 16
+      },
+      "retries": 0,
+      "output_tokens_mean": 114.8,
+      "users": 4,
+      "format": "json",
+      "started_utc": "2026-12-26T09:24:40+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.1899,
+        "with_host_assumed": 0.2568
+      }
+    },
+    "toon_u4": {
+      "requests": 75,
+      "window_s": 100,
+      "window_requests": 60,
+      "window_completed": 60,
+      "window_ok": 60,
+      "throughput_rps": 0.6,
+      "p50_s": 5.516,
+      "p95_s": 9.967,
+      "p99_s": 55.704,
+      "mean_s": 6.564,
+      "model_p50_s": 5.04,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 43,
+        "needs_review": 17
+      },
+      "retries": 2,
+      "output_tokens_mean": 137.6,
+      "users": 4,
+      "format": "toon",
+      "started_utc": "2026-12-26T09:26:54+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.25,
+        "with_host_assumed": 0.3381
+      }
+    },
+    "json_u16": {
+      "requests": 227,
+      "window_s": 100,
+      "window_requests": 183,
+      "window_completed": 184,
+      "window_ok": 183,
+      "throughput_rps": 1.84,
+      "p50_s": 7.378,
+      "p95_s": 16.09,
+      "p99_s": 21.086,
+      "mean_s": 8.444,
+      "model_p50_s": 6.901,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 143,
+        "needs_review": 40
+      },
+      "retries": 0,
+      "output_tokens_mean": 120.0,
+      "users": 16,
+      "format": "json",
+      "started_utc": "2026-12-26T09:29:03+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.0815,
+        "with_host_assumed": 0.1102
+      }
+    },
+    "toon_u16": {
+      "requests": 206,
+      "window_s": 100,
+      "window_requests": 166,
+      "window_completed": 166,
+      "window_ok": 166,
+      "throughput_rps": 1.66,
+      "p50_s": 8.229,
+      "p95_s": 18.931,
+      "p99_s": 31.049,
+      "mean_s": 9.653,
+      "model_p50_s": 7.733,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 126,
+        "needs_review": 40
+      },
+      "retries": 5,
+      "output_tokens_mean": 133.4,
+      "users": 16,
+      "format": "toon",
+      "started_utc": "2026-12-26T09:31:14+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.0904,
+        "with_host_assumed": 0.1222
+      }
+    },
+    "json_u32": {
+      "requests": 299,
+      "window_s": 100,
+      "window_requests": 240,
+      "window_completed": 240,
+      "window_ok": 240,
+      "throughput_rps": 2.4,
+      "p50_s": 11.187,
+      "p95_s": 25.074,
+      "p99_s": 31.444,
+      "mean_s": 12.686,
+      "model_p50_s": 10.738,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 178,
+        "needs_review": 62
+      },
+      "retries": 0,
+      "output_tokens_mean": 122.8,
+      "users": 32,
+      "format": "json",
+      "started_utc": "2026-12-26T09:33:57+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.0625,
+        "with_host_assumed": 0.0845
+      }
+    },
+    "toon_u32": {
+      "requests": 272,
+      "window_s": 100,
+      "window_requests": 214,
+      "window_completed": 214,
+      "window_ok": 214,
+      "throughput_rps": 2.14,
+      "p50_s": 12.973,
+      "p95_s": 28.498,
+      "p99_s": 40.01,
+      "mean_s": 14.797,
+      "model_p50_s": 12.625,
+      "error_rate": 0.0,
+      "outcomes": {
+        "accepted": 149,
+        "needs_review": 65
+      },
+      "retries": 11,
+      "output_tokens_mean": 134.7,
+      "users": 32,
+      "format": "toon",
+      "started_utc": "2026-12-26T09:36:19+00:00",
+      "locust_exit": 0,
+      "cost_per_1000_usd": {
+        "gpu_only": 0.0701,
+        "with_host_assumed": 0.0948
+      }
+    }
+  },
+  "toon_vs_json": [
+    {
+      "users": 1,
+      "p50_toon_over_json": 1.1,
+      "throughput_toon_over_json": 0.952,
+      "tokens_toon_over_json": 1.153
+    },
+    {
+      "users": 4,
+      "p50_toon_over_json": 1.167,
+      "throughput_toon_over_json": 0.759,
+      "tokens_toon_over_json": 1.199
+    },
+    {
+      "users": 16,
+      "p50_toon_over_json": 1.115,
+      "throughput_toon_over_json": 0.902,
+      "tokens_toon_over_json": 1.112
+    },
+    {
+      "users": 32,
+      "p50_toon_over_json": 1.16,
+      "throughput_toon_over_json": 0.892,
+      "tokens_toon_over_json": 1.097
+    }
+  ],
+  "prices": {
+    "source": "https://modal.com/pricing",
+    "read": "2026-12-26",
+    "gpu_t4_per_s": 0.00015,
+    "gpu_l4_per_s": 0.000206,
+    "cpu_core_per_s": 1.31e-05,
+    "memory_gib_per_s": 2.22e-06
+  },
+  "host_assumed": {
+    "cpu_cores": 2.0,
+    "memory_gib": 12.0
+  },
+  "estimated_run_cost_usd": 0.34,
+  "minutes": 22.7,
+  "checks": {
+    "every_scenario_answered_requests": true,
+    "no_key_refusals": true
+  },
+  "expectation_before_run": "TOON not faster than JSON: it writes 3.8% more tokens (C12)"
+}

@@ -1,0 +1,3 @@
+# Load testing (C26), on the Mac only: Locust against the live endpoint.
+# pip install -r requirements-load.txt
+locust==2.48.0

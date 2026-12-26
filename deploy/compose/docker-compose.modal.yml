@@ -1,0 +1,41 @@
+# Monitoring for the live Modal endpoint (C26): Prometheus and Grafana only, on the Mac.
+# Started and stopped by scripts/smoke_c26.py (monitor up / monitor down), which first
+# writes data/c26/prometheus.yml with the endpoint's host.
+#
+# Every scrape is an HTTP request to the endpoint, so while this stack runs the GPU
+# container never scales to zero (and a scrape wakes it if it was asleep). Run it only
+# during the load test and the recording, then take it down.
+#
+# Same dashboard and datasource as the local stack (docker-compose.yml); no API, no loadgen.
+name: receipt-vlm-modal
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml",
+              "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ../../data/c26/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom-data:/prometheus
+    ports:
+      - "9090:9090"
+    mem_limit: 512m
+
+  grafana:
+    image: grafana/grafana:12.0.2
+    depends_on:
+      - prometheus
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/rvlm.json
+    volumes:
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    mem_limit: 512m
+
+volumes:
+  prom-data:
