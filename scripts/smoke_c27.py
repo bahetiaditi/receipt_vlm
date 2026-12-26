@@ -45,11 +45,18 @@ EXAMPLES = ("cord_test_0075", "cord_test_0000", "cord_test_0024")  # accepted, r
 N_PARITY, MAX_DIFF_POINTS = 20, 2.0
 GITHUB = "https://github.com/bahetiaditi/receipt_vlm"
 EXT = {"JPEG": ".jpg", "PNG": ".png"}
-STALE = ["src/**", "configs/**", "examples/**", "results/**"]  # replaced on every upload
+VIDEO_LINE = "\nA recorded demo video is in the app's **Demo video** tab.\n"
+STALE = [
+    "src/**",
+    "configs/**",
+    "examples/**",
+    "results/**",
+    "demo.mp4",
+]  # replaced on every upload
 BAD_STAGES = {"BUILD_ERROR", "RUNTIME_ERROR", "CONFIG_ERROR", "NO_APP_FILE"}
 
 
-def readme(model_repo: str, about: str) -> str:
+def readme(model_repo: str, about: str, video: bool = False) -> str:
     return f"""---
 title: Receipt Photo to JSON
 emoji: 🧾
@@ -70,12 +77,14 @@ suggested_hardware: {HARDWARE}
 # Receipt photo to JSON
 
 Code, evaluation and the full write-up: [{GITHUB.split("github.com/")[1]}]({GITHUB}).
-
+{VIDEO_LINE if video else ""}
 {about}"""
 
 
-def build_space(root: Path, out: Path, records: dict, model_repo: str, revision: str) -> Path:
-    """Everything the Space needs, in one folder (replaced on every run)."""
+def build_space(root: Path, out: Path, records: dict, model_repo: str, revision: str,
+                video: Path | None = None) -> Path:  # fmt: skip
+    """Everything the Space needs, in one folder (replaced on every run); ``video`` is
+    the recorded demo as MP4 (scripts/make_demo_video.py), copied as demo.mp4."""
     from PIL import Image
 
     from rvlm.serving.space import about_markdown
@@ -99,7 +108,9 @@ def build_space(root: Path, out: Path, records: dict, model_repo: str, revision:
     (out / "about.md").write_text(about)
     (out / "space.json").write_text(json.dumps({"model_repo": model_repo, "revision": revision},
                                                indent=2) + "\n")  # fmt: skip
-    (out / "README.md").write_text(readme(model_repo, about))
+    if video:
+        shutil.copy2(video, out / "demo.mp4")
+    (out / "README.md").write_text(readme(model_repo, about, video=bool(video)))
     return out
 
 
@@ -176,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--space", help=f"USER/{SPACE_NAME} (default: your user name)")
     ap.add_argument("--skip-deploy", action="store_true", help="check the running Space only")
     ap.add_argument("--n", type=int, default=N_PARITY)
+    ap.add_argument("--video", type=Path, help="demo MP4 (default: data/c27/demo.mp4 if there)")
     args = ap.parse_args(argv)
 
     cfg = load_config()
@@ -198,7 +210,12 @@ def main(argv: list[str] | None = None) -> int:
     records = {r.receipt_id: r for r in cord.iter_split("test", paths["test"])}
 
     if not args.skip_deploy:
-        folder = build_space(root, data / "c27" / "space", records, model_repo, HUB_REVISION)
+        video = args.video or data / "c27" / "demo.mp4"
+        if not video.exists():
+            print(f"no demo video at {video}: the Space gets no video tab")
+            video = None
+        folder = build_space(root, data / "c27" / "space", records, model_repo, HUB_REVISION,
+                             video)  # fmt: skip
         n_files = sum(1 for p in folder.rglob("*") if p.is_file())
         print(f"Space folder: {folder} ({n_files} files)", flush=True)
         deploy(api, space_id, folder, f"C27 deploy from receipt_vlm {git_sha(root)}")

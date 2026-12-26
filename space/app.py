@@ -41,7 +41,9 @@ gpu = spaces.GPU(duration=GPU_SECONDS) if spaces is not None else None
 handle = make_handler(service, stats, gpu)
 
 examples = sorted(str(p) for p in (HERE / "examples").iterdir() if p.suffix in (".jpg", ".png"))
-demo = build_demo(handle, stats, (HERE / "about.md").read_text(), examples)
+video = HERE / "demo.mp4"
+demo = build_demo(handle, stats, (HERE / "about.md").read_text(), examples,
+                  str(video) if video.exists() else None)  # fmt: skip
 
 if __name__ == "__main__":
     demo.launch()

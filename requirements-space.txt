@@ -1,5 +1,7 @@
 # Deploying and checking the Hugging Face Space (C27), on the Mac.
-# gradio runs the Space's page in the local end-to-end test; gradio_client calls the Space.
+# gradio runs the Space's page in the local end-to-end test; gradio_client calls the Space;
+# imageio-ffmpeg brings an ffmpeg binary for the demo video (C27.1).
 # pip install -r requirements-space.txt
 gradio==6.34.0
 gradio_client==2.7.2
+imageio-ffmpeg==0.7.0

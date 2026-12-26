@@ -82,15 +82,10 @@ class Stats:
 
 
 def about_markdown(results: Path, model_repo: str, revision: str) -> str:
-    """The about tab, with every number read from the committed results."""
+    """The about tab, with every number read from the committed results (C19, C26)."""
     c19 = json.loads((results / "c19" / "f_json_s1_r4.json").read_text())
-    c24 = json.loads((results / "c24" / "summary.json").read_text())
     c26 = json.loads((results / "c26" / "summary.json").read_text())
-    quant = c24["decision"]["chosen"]
-    q8 = c24["runs"][quant]
-    loss = c24["decision"]["loss_points_vs_reference"][quant]
     u32 = c26["scenarios"]["json_u32"]
-    s_per_receipt = q8["wall_s"] / 100
     return f"""\
 ## What this is
 
@@ -100,16 +95,10 @@ schema and the arithmetic and routes doubtful receipts to human review.
 Model: [{model_repo}](https://huggingface.co/{model_repo}) at revision `{revision[:8]}`.
 Field-level F1 on the CORD test set at this resolution: **{c19["f1"]:.2f}**.
 
-## Where it runs, and what changed
+## Where it runs
 
 This Space runs on **Hugging Face ZeroGPU**: each request borrows a slice of an NVIDIA GPU
 for a few seconds, and the model runs in fp16 with transformers.
-
-The project's plan was a permanent **CPU** demo with llama.cpp (the {quant} GGUF file).
-Since July 2026 Hugging Face requires a paid plan for new Gradio and Docker Spaces on CPU
-hardware, so that version is not hosted. It was measured instead: {quant} on 4 Kaggle CPU
-cores took about **{s_per_receipt:.0f} s per receipt**, with F1 {q8["f1"]:.3f} on CORD
-validation, {loss:.2f} points below the unquantized file.
 
 Production serving and load tests ran on **vLLM on a Modal T4**: {u32["throughput_rps"]:.1f}
 receipts per second with 32 requests in flight (p50 {u32["p50_s"]:.1f} s), about
@@ -132,8 +121,10 @@ Example photos: CORD v2 (Clova AI, CC BY 4.0).
 """
 
 
-def build_demo(handler, stats: Stats, about: str, examples: list[str] | None = None):
-    """``handler(path) -> (status_md, items, totals, checks, body)``."""
+def build_demo(handler, stats: Stats, about: str, examples: list[str] | None = None,
+               video: str | None = None):  # fmt: skip
+    """``handler(path) -> (status_md, items, totals, checks, body)``; ``video``: the
+    recorded demo (C26), shown in its own tab when given."""
     import gradio as gr
 
     with gr.Blocks(title="Receipt photo to JSON", delete_cache=(3600, 3600),
@@ -159,6 +150,12 @@ def build_demo(handler, stats: Stats, about: str, examples: list[str] | None = N
                     raw = gr.JSON(label="Full response")
             button.click(handler, inputs=image, outputs=[status, items, totals, checks, raw],
                          api_name="extract")  # fmt: skip
+        if video:
+            with gr.Tab("Demo video"):
+                gr.Markdown("Recorded on the GPU deployment (vLLM on Modal): two receipts "
+                            "through the API, then live traffic with Locust's charts and the "
+                            "Grafana dashboard.")  # fmt: skip
+                gr.Video(value=video, interactive=False, label="Demo video")
         with gr.Tab("Stats"):
             shown = gr.Markdown(stats.markdown())
             refresh = gr.Button("Refresh")

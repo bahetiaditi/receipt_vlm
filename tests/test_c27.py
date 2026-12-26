@@ -78,15 +78,22 @@ def test_space_service_never_retries_constrained_and_refuses_it():
 
 def test_about_quotes_the_committed_results():
     about = sp.about_markdown(RES, "Aditibaheti/receipt-vlm-qwen3vl-2b", "4a820b8e" + "0" * 32)
-    c24 = json.loads((RES / "c24" / "summary.json").read_text())
     c26 = json.loads((RES / "c26" / "summary.json").read_text())
     c19 = json.loads((RES / "c19" / "f_json_s1_r4.json").read_text())
-    q8 = c24["runs"]["Q8_0"]
-    for part in (f"{c19['f1']:.2f}", f"{q8['f1']:.3f}", f"{q8['wall_s'] / 100:.0f} s per receipt",
-                 f"{c26['scenarios']['json_u32']['throughput_rps']:.1f}",
-                 f"${c26['scenarios']['json_u32']['cost_per_1000_usd']['gpu_only']:.2f}",
-                 "July 2026", "ZeroGPU", "paid plan", "`4a820b8e`", "CC BY 4.0"):  # fmt: skip
+    u32 = c26["scenarios"]["json_u32"]
+    for part in (f"{c19['f1']:.2f}", f"{u32['throughput_rps']:.1f}",
+                 f"${u32['cost_per_1000_usd']['gpu_only']:.2f}", "ZeroGPU", "`4a820b8e`",
+                 "CC BY 4.0"):  # fmt: skip
         assert part in about, part
+    # C27.1: the Space shows the demo and the video; it does not discuss the CPU plan
+    for absent in ("CPU", "paid", "llama.cpp", "GGUF"):
+        assert absent not in about, absent
+
+
+def test_readme_links_the_live_demo_and_the_video():
+    readme = (REPO_ROOT / "README.md").read_text()
+    space = f"https://huggingface.co/spaces/Aditibaheti/{_script().SPACE_NAME}"
+    assert f"({space})" in readme and f"({space}/resolve/main/demo.mp4)" in readme
 
 
 def test_stats_count_and_summarise():
@@ -148,7 +155,11 @@ def test_handler_runs_the_api_pipeline(tmp_path):
 def test_space_tooling_is_pinned_to_the_space_sdk():
     lines = [x for x in (REPO_ROOT / "requirements-space.txt").read_text().splitlines()
              if x and not x.startswith("#")]  # fmt: skip
-    assert lines == [f"gradio=={_script().SDK_VERSION}", "gradio_client==2.7.2"]
+    assert lines == [
+        f"gradio=={_script().SDK_VERSION}",
+        "gradio_client==2.7.2",
+        "imageio-ffmpeg==0.7.0",
+    ]
 
 
 def test_space_requirements_match_the_training_environment():
@@ -175,7 +186,14 @@ def _records():
 
 def test_space_bundle(tmp_path):
     s = _script()
-    out = s.build_space(REPO_ROOT, tmp_path / "space", _records(), "u/m", "a" * 40)
+    (tmp_path / "v.mp4").write_bytes(b"mp4")
+    out = s.build_space(REPO_ROOT, tmp_path / "space", _records(), "u/m", "a" * 40,
+                        tmp_path / "v.mp4")  # fmt: skip
+    assert (out / "demo.mp4").read_bytes() == b"mp4" and "Demo video" in (
+        out / "README.md"
+    ).read_text()
+    bare = s.build_space(REPO_ROOT, tmp_path / "bare", _records(), "u/m", "a" * 40)
+    assert not (bare / "demo.mp4").exists() and "Demo video" not in (bare / "README.md").read_text()
     names = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
     for need in ("app.py", "requirements.txt", "README.md", "about.md", "space.json",
                  "configs/config.yaml", "configs/serving.yaml",
@@ -193,6 +211,48 @@ def test_space_bundle(tmp_path):
     assert (out / "src" / "rvlm" / "config.py").exists()
 
 
+def _ffmpeg() -> str | None:
+    try:
+        import imageio_ffmpeg
+
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def _tiny_video(path: Path) -> Path | None:
+    """Two seconds of a test pattern, or None without ffmpeg."""
+    exe = _ffmpeg()
+    if exe is None:
+        return None
+    subprocess.run([exe, "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    "testsrc=size=320x200:rate=30:duration=2", str(path)], check=True)  # fmt: skip
+    return path
+
+
+def test_demo_video_is_made_small_and_browser_ready(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location(
+        "make_demo_video", REPO_ROOT / "scripts" / "make_demo_video.py"
+    )
+    mv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mv)
+    cmd = mv.command("ffmpeg", Path("a.mov"), Path("b.mp4"), 26, "libx264")
+    for part in ("libx264", "26", "yuv420p", "+faststart", "-an", "scale='min(1920,iw)':-2,fps=30"):
+        assert part in cmd, part
+    assert "-b:v" in mv.command("ffmpeg", Path("a"), Path("b"), 26, "h264_videotoolbox")
+    if _ffmpeg() is None:
+        pytest.skip("no ffmpeg (pip install -r requirements-space.txt)")
+    src = _tiny_video(tmp_path / "rec.mov")
+    cfg = CFG.model_copy(update={"paths": CFG.paths.model_copy(
+        update={"data_dir": str(tmp_path / "data")})})  # fmt: skip
+    monkeypatch.setattr("rvlm.config.load_config", lambda *a, **k: cfg)
+    assert mv.main(["--src", str(src)]) == 0
+    out = tmp_path / "data" / "c27" / "demo.mp4"
+    head = out.read_bytes()[:64]
+    assert b"ftyp" in head and b"moov" in out.read_bytes()[:4096]  # index at the start
+    assert mv.main(["--src", str(tmp_path / "missing.mov")]) == 1
+
+
 def _free_port() -> int:
     with socket.socket() as so:
         so.bind(("127.0.0.1", 0))
@@ -206,7 +266,8 @@ def test_space_runs_end_to_end_with_a_fake_model(tmp_path):
     gc = pytest.importorskip("gradio_client")
     s = _script()
     recs = _records()
-    out = s.build_space(REPO_ROOT, tmp_path / "space", recs, "u/m", "a" * 40)
+    video = _tiny_video(tmp_path / "v.mp4")
+    out = s.build_space(REPO_ROOT, tmp_path / "space", recs, "u/m", "a" * 40, video)
     good = [r["receipt"] for r in C25 if r["status"] == "accepted"][:3]
     replay = {hashlib.sha256(r.image_bytes).hexdigest(): json.dumps(good[i])
               for i, r in enumerate(recs.values())}  # fmt: skip
@@ -249,6 +310,8 @@ def test_space_runs_end_to_end_with_a_fake_model(tmp_path):
             assert body["receipt"] == want and body["status"] in ("accepted", "needs_review")
             assert body["model_version"].startswith("u/m@")
         assert json.loads((out / "gpu.json").read_text()) == {"duration": 30}
+        page = urllib.request.urlopen(f"http://127.0.0.1:{port}/config", timeout=10).read()
+        assert (b"Demo video" in page) == (video is not None)
     finally:
         proc.terminate()
         proc.wait(timeout=10)

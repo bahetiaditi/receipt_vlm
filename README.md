@@ -2,7 +2,12 @@
 
 Fine-tuning a 2B open vision-language model with QLoRA on one free T4 to turn receipt photos into structured data, then shipping it as a validated, monitored service on GPU and CPU.
 
-**Status:** C6 of 31 (evaluation harness: vLLM server, prediction cache, end-to-end scoring). No model results yet. Every number in this README will come from a committed run.
+**Status:** C27 of 31. The model is trained and evaluated, served with vLLM on a Modal GPU, and live as a demo on Hugging Face; the full write-up comes in C30. Every number in this README will come from a committed run.
+
+## Demo
+
+- **Live demo:** [huggingface.co/spaces/Aditibaheti/receipt-vlm-demo](https://huggingface.co/spaces/Aditibaheti/receipt-vlm-demo). Upload a receipt photo (or pick an example) and get the validated JSON back.
+- **Demo video:** available [here](https://huggingface.co/spaces/Aditibaheti/receipt-vlm-demo/resolve/main/demo.mp4) (also in the Space's *Demo video* tab): two receipts through the API on the Modal GPU deployment, then live traffic with Locust and the Grafana dashboard.
 
 ## Thesis
 
@@ -22,7 +27,7 @@ Each claim has pass and fail thresholds fixed before any test-set run (`configs/
 | 0–1 | Scaffold, data loaders, scorer, lossless JSON and TOON codecs |
 | 2–3 | Zero-shot and OCR baselines; QLoRA training (3 seeds per format) |
 | 4–5 | Resolution sweep, constrained decoding, validation rules; final test runs |
-| 6 | FastAPI service, vLLM on Modal GPU, llama.cpp on a free Hugging Face Space, Prometheus + Grafana, CI with an accuracy gate, load tests |
+| 6 | FastAPI service, vLLM on Modal GPU, llama.cpp GGUF on CPU, a demo on Hugging Face, Prometheus + Grafana, CI with an accuracy gate, load tests |
 | 7 | Writeup, model card, demo |
 
 `REFERENCE.md` holds the full specification and build log.
