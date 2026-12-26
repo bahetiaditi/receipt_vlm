@@ -1,0 +1,68 @@
+{
+  "post_hoc": true,
+  "rule_verdict_unchanged": "failed: +1.63 points vs the 1.0 bound",
+  "receipts": 100,
+  "identical": 97,
+  "differing": [
+    {
+      "id": "cord_test_0005",
+      "retry": null,
+      "c19_parsed": true,
+      "c19": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 1
+      },
+      "live": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 1
+      },
+      "c19_f1": 0.8,
+      "live_f1": 0.8
+    },
+    {
+      "id": "cord_test_0039",
+      "retry": null,
+      "c19_parsed": true,
+      "c19": {
+        "tp": 9,
+        "fp": 8,
+        "fn": 12
+      },
+      "live": {
+        "tp": 9,
+        "fp": 8,
+        "fn": 12
+      },
+      "c19_f1": 0.4737,
+      "live_f1": 0.4737
+    },
+    {
+      "id": "cord_test_0085",
+      "retry": "constrained",
+      "c19_parsed": false,
+      "c19": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 39
+      },
+      "live": {
+        "tp": 37,
+        "fp": 2,
+        "fn": 2
+      },
+      "c19_f1": 0.0,
+      "live_f1": 0.9487
+    }
+  ],
+  "retried": [
+    "cord_test_0085"
+  ],
+  "f1_live": 0.8186,
+  "f1_c19": 0.8023,
+  "f1_live_retried_scored_as_c19": 0.8023,
+  "gap_points": 1.63,
+  "gap_from_retry_points": 1.63,
+  "gap_from_other_differences_points": 0.0
+}

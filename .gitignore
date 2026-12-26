@@ -38,3 +38,6 @@ tests/_generated/
 # Replay set for the local stack (CORD test photos + recorded outputs), made by
 # scripts/make_replay_set.py
 /deploy/compose/replay/
+
+# llama-server logs (C24): large and machine-specific; results/c24 keeps the metrics
+/results/c24/*.log

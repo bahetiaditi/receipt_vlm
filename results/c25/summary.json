@@ -1,0 +1,56 @@
+{
+  "endpoint": "https://bahetiaa--receipt-vlm-serve.us-east.modal.run",
+  "gpu": "T4",
+  "modal": "1.7.1",
+  "cold_start_s": 251,
+  "golden_set": "CORD test (100), JSON, free decoding, R4",
+  "c19_f1_all": 0.8023,
+  "live_f1_all": 0.8186,
+  "exif_rotated": [],
+  "upright": 100,
+  "c19_f1_upright": 0.8023,
+  "live_f1_upright": 0.8186,
+  "diff_points": 1.63,
+  "max_diff_points": 1.0,
+  "bootstrap_live_minus_c19": {
+    "diff": 0.0163,
+    "lo": 0.0,
+    "hi": 0.0516,
+    "p_b_better": 0.633,
+    "n": 1000,
+    "ci": 0.95
+  },
+  "identical_receipts": 97,
+  "exact_live": 0.39,
+  "statuses": {
+    "needs_review": 27,
+    "accepted": 73
+  },
+  "retries": 1,
+  "latency": {
+    "p50_s": 8.75,
+    "p95_s": 21.26,
+    "model_ms_p50": 5604.5,
+    "wall_s_100": 157.3,
+    "workers": 8
+  },
+  "toon": {
+    "n": 20,
+    "f1_live": 0.7846,
+    "f1_c19_r2_same_receipts": 0.8273,
+    "json_fallbacks": 0
+  },
+  "constrained": {
+    "http": 200,
+    "status": "accepted"
+  },
+  "requests_counted_by_metrics": 121.0,
+  "checks": {
+    "refuses_without_key": true,
+    "json_all_http_200": true,
+    "json_within_rule": false,
+    "toon_all_answered": true,
+    "constrained_ok": true
+  },
+  "minutes": 9.5
+}
