@@ -379,25 +379,30 @@ def compare_lines(pred: dict | None, gold: dict) -> tuple[list, list]:
 
 
 def _visible(lines: list, max_lines: int) -> list:
-    """Every line that differs, then as many matching lines as fit, in reading order;
-    None marks a gap."""
+    """At most ``max_lines`` rows: every line that differs (as many as fit), then matching
+    lines, in reading order. None marks a gap; a final ("more", n, n_bad) row counts what
+    did not fit."""
     if len(lines) <= max_lines:
         return list(lines)
     bad = [i for i, (*_, ok) in enumerate(lines) if not ok]
     room = max(0, max_lines - len(bad) - 2)
     keep = set(bad) | {i for i, (*_, ok) in enumerate(lines) if ok and i < room}
-    out, last = [], -1
-    for i in sorted(keep)[: max_lines - 1]:
+    out, last, shown = [], -1, set()
+    for i in sorted(keep):
+        if len(out) + (i != last + 1) >= max_lines - 1:
+            break
         if i != last + 1:
             out.append(None)
         out.append(lines[i])
+        shown.add(i)
         last = i
-    if last != len(lines) - 1:
-        out.append(None)
+    rest = [lines[i] for i in range(len(lines)) if i not in shown]
+    if rest:
+        out.append(("more", len(rest), sum(not ok for *_, ok in rest)))
     return out
 
 
-def _text_column(ax, title: str, lines: list, max_lines: int = 25) -> None:
+def _text_column(ax, title: str, lines: list, max_lines: int = 23) -> None:
     ax.set_axis_off()
     ax.text(0, 1, title, transform=ax.transAxes, va="top", fontsize=10, color=INK,
             weight="bold")  # fmt: skip
@@ -405,6 +410,10 @@ def _text_column(ax, title: str, lines: list, max_lines: int = 25) -> None:
         y = 0.95 - i * 0.037
         if line is None:
             ax.text(0.06, y, "...", transform=ax.transAxes, va="top", fontsize=8.5, color=INK2)
+            continue
+        if line[0] == "more":
+            msg = f"... {line[1]} more lines not shown, {line[2]} of them without a match"
+            ax.text(0.06, y, msg, transform=ax.transAxes, va="top", fontsize=8.5, color=INK2)
             continue
         p, v, ok = line
         ax.text(0, y, "  " if ok else "✗ ", transform=ax.transAxes, va="top", fontsize=8.5,
@@ -504,7 +513,8 @@ def captions(res: Path, root: Path, cases: dict | None = None) -> dict[str, str]
     out = {
         "fig1_baselines.png":
             f"Field-level F1 on the CORD v2 test set (100 receipts). Fine-tuning Qwen3-VL-2B "
-            f"with QLoRA on 800 receipts lifts F1 by {c1['gain_vs_b0_points']:.1f} points over "
+            f"with QLoRA on 800 receipts lifts F1 by {100 * c1['f_json_minus_b0']['diff']:.1f} "
+            f"points over "
             f"the same model zero-shot (95% interval {100 * c1['ci_lo_vs_b0']:.1f} to "
             f"{100 * c1['f_json_minus_b0']['hi']:.1f}) and by {100 * b1['diff']:.1f} points "
             f"over Qwen3-VL-4B zero-shot; feeding the 2B model OCR text instead of the image "

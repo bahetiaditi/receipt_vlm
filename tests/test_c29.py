@@ -61,17 +61,22 @@ def test_compare_lines_marks_what_differs():
     assert f.compare_lines(None, gold)[1] == []
 
 
-def test_long_columns_keep_every_difference():
+def test_long_columns_keep_every_difference_that_fits():
     lines = [(f"menu[{i}].nm", "x", i != 30) for i in range(40)]
     shown = f._visible(lines, 25)
-    assert len(shown) <= 26 and ("menu[30].nm", "x", False) in shown and None in shown
+    assert len(shown) <= 25 and ("menu[30].nm", "x", False) in shown and None in shown
     assert f._visible(lines[:10], 25) == lines[:10]
+    many = [(f"menu[{i}].nm", "x", i % 2 == 0) for i in range(60)]  # 30 differences
+    shown = f._visible(many, 23)
+    assert len(shown) <= 23 and shown[-1][0] == "more"
+    listed = [x for x in shown if x and x[0] != "more"]
+    assert shown[-1][1] == 60 - len(listed) and shown[-1][2] > 0
 
 
 def test_captions_quote_the_results():
     caps = f.captions(RES, REPO_ROOT)
     assert set(caps) == set(f.CHARTS)
-    assert "41.3 points" in caps["fig1_baselines.png"] and "falsified" in caps["fig3_formats.png"]
+    assert "41.2 points" in caps["fig1_baselines.png"] and "falsified" in caps["fig3_formats.png"]
     assert "recall 0.44" in caps["fig4_review.png"] and "2.40" in caps["fig5_load.png"]
     md = f.readme(caps)
     assert md.count("![") == len(caps) and "CC BY 4.0" in md

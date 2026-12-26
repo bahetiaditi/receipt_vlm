@@ -6,7 +6,7 @@ Made by `python scripts/make_figures.py` from the committed results; every numbe
 
 ![fig1_baselines.png](fig1_baselines.png)
 
-Field-level F1 on the CORD v2 test set (100 receipts). Fine-tuning Qwen3-VL-2B with QLoRA on 800 receipts lifts F1 by 41.3 points over the same model zero-shot (95% interval 37.8 to 44.4) and by 15.1 points over Qwen3-VL-4B zero-shot; feeding the 2B model OCR text instead of the image does worse than the image alone. Mean of 3 seeds, range 0.852 to 0.876.
+Field-level F1 on the CORD v2 test set (100 receipts). Fine-tuning Qwen3-VL-2B with QLoRA on 800 receipts lifts F1 by 41.2 points over the same model zero-shot (95% interval 37.8 to 44.4) and by 15.1 points over Qwen3-VL-4B zero-shot; feeding the 2B model OCR text instead of the image does worse than the image alone. Mean of 3 seeds, range 0.852 to 0.876.
 
 ## fig2_resolution.png
 
