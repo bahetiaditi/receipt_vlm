@@ -1,0 +1,64 @@
+{
+ "hub_revision": "4a820b8e1a671dad2f52ea5308a24db6a926d817",
+ "llama_cpp_converter": "0376b39f91ade6d482b3a863771cb18114c6fa9e",
+ "llama_server": [
+  "built with GNU 13.3.0 for Linux x86_64"
+ ],
+ "sizes_gb": {
+  "F16": 3.45,
+  "Q8_0": 1.83,
+  "Q4_K_M": 1.11,
+  "mmproj": 0.82
+ },
+ "runs": {
+  "Q4_K_M": {
+   "f1": 0.8577,
+   "exact": 0.48,
+   "parse_failure_rate": 0.02,
+   "mean_output_tokens": 120.1,
+   "wall_s": 3857.6,
+   "device": "CPU"
+  },
+  "Q8_0": {
+   "f1": 0.8803,
+   "exact": 0.54,
+   "parse_failure_rate": 0.0,
+   "mean_output_tokens": 109.6,
+   "wall_s": 4509.0,
+   "device": "CPU"
+  },
+  "F16": {
+   "f1": 0.8862,
+   "exact": 0.54,
+   "parse_failure_rate": 0.01,
+   "mean_output_tokens": 109.3,
+   "wall_s": 5162.4,
+   "device": "CPU"
+  }
+ },
+ "vllm_fp16_r4": {
+  "f1": 0.8854,
+  "exact": 0.55
+ },
+ "decision": {
+  "chosen": "Q8_0",
+  "reference": "F16",
+  "loss_points_vs_reference": {
+   "F16": 0.0,
+   "Q8_0": 0.59,
+   "Q4_K_M": 2.85
+  },
+  "max_loss_points": 1.0,
+  "skipped": {}
+ },
+ "space_gguf": "receipt-vlm-2b-Q8_0.gguf",
+ "api_same_as_harness": 20,
+ "api_diffs": [],
+ "constrained_check": {
+  "http": 200,
+  "status": "accepted",
+  "constrained": true
+ },
+ "validation_images_with_exif_rotation": [],
+ "minutes": 243.5
+}
