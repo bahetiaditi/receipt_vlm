@@ -107,6 +107,8 @@ class Service:
             constrained = self.s.constrained if constrained is None else constrained
             if constrained and fmt != "json":
                 raise RequestError(400, "constrained decoding is available for JSON only")
+            if constrained and not self.backends.supports_constrained:
+                raise RequestError(400, "constrained decoding is not available on this deployment")
             sha = hashlib.sha256(data).hexdigest()
             image = fit_image(self.load_image(data), self.spec)
             vt = visual_tokens(image.height, image.width, self.spec)
@@ -119,7 +121,8 @@ class Service:
                 if fmt == "toon":
                     retry = "json_fallback"
                     decoded, res = self.call(f"{sha}:retry", image, "json", constrained=False)
-                elif not constrained and self.s.retry_constrained:
+                elif (not constrained and self.s.retry_constrained
+                      and self.backends.supports_constrained):  # fmt: skip
                     retry = "constrained"
                     decoded, res = self.call(f"{sha}:retry", image, "json", constrained=True)
                 if retry:
@@ -164,17 +167,17 @@ class Service:
 
 
 def build_service(cfg: Config | None = None, s: ServingSettings | None = None,
-                  replay=None) -> Service:  # fmt: skip
+                  replay=None, local=None) -> Service:  # fmt: skip
     cfg = cfg or load_config()
     s = s or load_settings()
-    if s.backend == "mock" and replay is None:
+    if s.backend == "mock" and replay is None and local is None:
         from rvlm.serving.backends import ReplayBackend
 
         path = os.environ.get("RVLM_REPLAY_FILE")
         if not path:
             raise RuntimeError("backend 'mock' needs RVLM_REPLAY_FILE (image sha256 -> output)")
         replay = ReplayBackend.from_file(path)
-    backends = Backends(s, api_key=os.environ.get(s.backend_key_env), replay=replay)
+    backends = Backends(s, api_key=os.environ.get(s.backend_key_env), replay=replay, local=local)
     rules = Settings.load(cfg.resolve(cfg.rules.settings_file))
     return Service(cfg, s, backends, rules, Metrics())
 

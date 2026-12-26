@@ -1,0 +1,5 @@
+# Deploying and checking the Hugging Face Space (C27), on the Mac.
+# gradio runs the Space's page in the local end-to-end test; gradio_client calls the Space.
+# pip install -r requirements-space.txt
+gradio==6.34.0
+gradio_client==2.7.2

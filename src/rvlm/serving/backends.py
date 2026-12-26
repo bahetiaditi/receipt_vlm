@@ -48,13 +48,25 @@ class ReplayBackend:
 
 
 class Backends:
-    """``get(fmt, constrained)`` -> a backend; ``ready()`` -> is the server reachable."""
+    """``get(fmt, constrained)`` -> a backend; ``ready()`` -> is the server reachable.
 
-    def __init__(self, s: ServingSettings, api_key: str | None = None, replay=None):
-        self.s, self.api_key, self.replay = s, api_key, replay
+    ``local`` is a backend running in this process (transformers on the ZeroGPU Space,
+    C27). It answers every request itself and has no constrained decoding."""
+
+    def __init__(self, s: ServingSettings, api_key: str | None = None, replay=None,
+                 local=None):  # fmt: skip
+        self.s, self.api_key, self.replay, self.local = s, api_key, replay, local
         self._cache: dict = {}
 
+    @property
+    def supports_constrained(self) -> bool:
+        return self.local is None
+
     def get(self, fmt: str, constrained: bool):
+        if self.local is not None:
+            if constrained:
+                raise ValueError("this backend has no constrained decoding")
+            return self.local
         if self.replay is not None:
             return self.replay
         key = (fmt, constrained)
@@ -67,7 +79,7 @@ class Backends:
         return self._cache[key]
 
     def ready(self) -> bool:
-        if self.replay is not None:
+        if self.replay is not None or self.local is not None:
             return True
         req = urllib.request.Request(f"{self.s.base_url.rstrip('/')}/v1/models", headers=(
             {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}))  # fmt: skip
@@ -78,4 +90,6 @@ class Backends:
             return False
 
     def describe(self) -> str:
+        if self.local is not None:
+            return f"local:{self.local.info().get('backend', 'local')}"
         return "replay" if self.replay is not None else self.s.base_url

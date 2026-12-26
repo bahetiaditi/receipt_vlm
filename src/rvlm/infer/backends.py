@@ -185,13 +185,14 @@ class HFBackend:
                  for m in msgs]  # fmt: skip
         inputs = self.processor(text=texts, images=[r.image for r in batch], padding=True,
                                 return_tensors="pt").to(self.model.device)  # fmt: skip
-        torch.cuda.synchronize(self.device)
+        sync = torch.cuda.synchronize if torch.cuda.is_available() else (lambda *_: None)
+        sync(self.device)
         start = time.perf_counter()
         with torch.inference_mode():
             gen = self.model.generate(
                 **inputs, do_sample=False, max_new_tokens=max(r.max_new_tokens for r in batch)
             )
-        torch.cuda.synchronize(self.device)
+        sync(self.device)
         latency = (time.perf_counter() - start) / len(batch)
         n_in = inputs["input_ids"].shape[1]
         mask = inputs["attention_mask"]

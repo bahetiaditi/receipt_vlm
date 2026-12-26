@@ -1,0 +1,27 @@
+{
+  "space": "Aditibaheti/receipt-vlm-demo",
+  "url": "https://huggingface.co/spaces/Aditibaheti/receipt-vlm-demo",
+  "hardware": "zero-a10g",
+  "model": "Aditibaheti/receipt-vlm-qwen3vl-2b@4a820b8e1a671dad2f52ea5308a24db6a926d817",
+  "dtype": "float16",
+  "sdk": "gradio 6.34.0",
+  "n": 20,
+  "f1_space": 0.7908,
+  "f1_vllm_c25_same_receipts": 0.7908,
+  "diff_points": 0.0,
+  "max_diff_points": 2.0,
+  "identical_receipts": 20,
+  "vllm_retries_on_these": 0,
+  "statuses": {
+    "accepted": 15,
+    "needs_review": 5
+  },
+  "latency_p50_s": 10.78,
+  "latency_max_s": 25.62,
+  "model_p50_s": 2.84,
+  "checks": {
+    "space_running_on_zerogpu": true,
+    "every_receipt_answered": true,
+    "f1_within_rule": true
+  }
+}

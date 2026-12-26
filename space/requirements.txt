@@ -1,0 +1,11 @@
+# The Space's own environment (C27). Gradio itself comes from sdk_version in README.md;
+# ZeroGPU supports torch 2.8 to 2.13 and provides the `spaces` package.
+# torch and transformers match the training and merge environment (Kaggle, C10-C14).
+torch==2.11.0
+# Qwen3-VL's processor needs torchvision (its video processor); 0.26 is torch 2.11's pair
+torchvision==0.26.0
+transformers==5.27.1
+tokenizers==0.23.3
+toon-format==1.2.0
+prometheus-client==0.27.0
+PyYAML==6.0.5
