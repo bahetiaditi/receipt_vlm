@@ -14,7 +14,15 @@ review routing with the settings C17 measured on gold labels (rvlm.validate.laye
 
 Status: ``accepted`` (every active check passed), ``needs_review`` (an active check
 failed; ``review_reasons`` lists them), ``failed`` (no readable receipt after the retry).
+An accepted receipt on which no arithmetic check could run (for example only a total was
+read) is marked ``unverified``: the routing rules measured in C17 stay as they are, but the
+caller can see that nothing was cross-checked. ``verified_by`` lists the arithmetic checks
+that ran and passed.
+
 Images are processed in memory and never stored; logs carry only the image's SHA-256.
+Uploads larger than the limit are refused from the Content-Length header, or as soon as
+the streamed body passes the limit, before the image is parsed; multipart uploads are
+held in memory up to that limit instead of Starlette's default 1 MB spool to disk.
 """
 
 import hashlib
@@ -35,11 +43,14 @@ from rvlm.serving.backends import Backends
 from rvlm.serving.metrics import Metrics
 from rvlm.serving.settings import ServingSettings, load_settings
 from rvlm.validate.arith import Outcome
-from rvlm.validate.layer import Settings, route, run_checks
+from rvlm.validate.layer import ARITH, Settings, route, run_checks
 from rvlm.vision.tokens import visual_tokens
 
 log = logging.getLogger("rvlm.serving")
 ALLOWED = {"JPEG": "image/jpeg", "PNG": "image/png"}
+FORMATS = ("json", "toon")
+# Room for the multipart envelope and the form fields around the image.
+FORM_OVERHEAD = 64 * 1024
 
 
 class RequestError(Exception):
@@ -102,7 +113,7 @@ class Service:
         fmt = fmt or self.s.default_format
         status = "failed"
         try:
-            if fmt not in ("json", "toon") or not self.s.models.get(fmt):
+            if fmt not in FORMATS or not self.s.models.get(fmt):
                 raise RequestError(400, f"format {fmt!r} is not served here")
             constrained = self.s.constrained if constrained is None else constrained
             if constrained and fmt != "json":
@@ -138,11 +149,14 @@ class Service:
             else:
                 decision, reasons = route(checks, self.rules.active)
                 status = "accepted" if decision == "auto" else "needs_review"
+            verified = [c.check for c in checks if c.check in ARITH and c.outcome is Outcome.PASS]
             ms = round(1000 * (time.perf_counter() - t0), 1)
             body = {
                 "status": status,
                 "receipt": decoded.receipt,
                 "review_reasons": reasons,
+                "unverified": status == "accepted" and not verified,
+                "verified_by": verified if decoded.receipt is not None else [],
                 "checks": [{"check": c.check, "outcome": c.outcome.value, "detail": c.detail,
                             "routes": c.check in self.rules.active} for c in checks],
                 "format": fmt,
@@ -162,7 +176,9 @@ class Service:
             status = "rejected" if exc.status < 500 else "failed"
             return exc.status, {"status": status, "detail": exc.detail}
         finally:
-            self.metrics.requests.labels(status if status else "failed", fmt or "?").inc()
+            # A label value per client-supplied string would grow the series without bound.
+            label = fmt if fmt in FORMATS else "invalid"
+            self.metrics.requests.labels(status if status else "failed", label).inc()
             self.metrics.request_seconds.observe(time.perf_counter() - t0)
 
 
@@ -182,14 +198,80 @@ def build_service(cfg: Config | None = None, s: ServingSettings | None = None,
     return Service(cfg, s, backends, rules, Metrics())
 
 
+class _BodyLimit:
+    """ASGI middleware: refuse request bodies over ``max_bytes`` before they are parsed."""
+
+    def __init__(self, app, max_bytes: int):
+        self.app, self.max_bytes = app, max_bytes
+
+    async def _refuse(self, send):
+        body = b'{"status":"rejected","detail":"request body too large"}'
+        await send({"type": "http.response.start", "status": 413,
+                    "headers": [(b"content-type", b"application/json"),
+                                (b"content-length", str(len(body)).encode())]})  # fmt: skip
+        await send({"type": "http.response.body", "body": body})
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        length = dict(scope.get("headers") or []).get(b"content-length", b"")
+        if length.isdigit() and int(length) > self.max_bytes:
+            return await self._refuse(send)
+        seen, started = 0, False
+
+        async def limited_receive():
+            nonlocal seen
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body", b""))
+                if seen > self.max_bytes:
+                    raise _too_large_type()(413, "request body too large")
+            return message
+
+        async def tracking_send(message):
+            nonlocal started
+            started = started or message["type"] == "http.response.start"
+            await send(message)
+
+        try:
+            await self.app(scope, limited_receive, tracking_send)
+        except _TooLarge:
+            if not started:
+                await self._refuse(send)
+
+
+class _TooLarge(Exception):
+    """Raised from the wrapped ``receive``; it subclasses Starlette's HTTPException below so
+    that FastAPI's body parsing re-raises it instead of turning it into a 400."""
+
+
+_TOO_LARGE = None
+
+
+def _too_large_type():
+    # Built lazily: the module imports without FastAPI (the Space and tests use Service).
+    global _TOO_LARGE
+    if _TOO_LARGE is None:
+        from starlette.exceptions import HTTPException
+
+        _TOO_LARGE = type("TooLarge", (_TooLarge, HTTPException), {})
+    return _TOO_LARGE
+
+
 def create_app(service: Service | None = None):
     from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
     from fastapi.concurrency import run_in_threadpool
     from fastapi.responses import JSONResponse, PlainTextResponse
     from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+    from starlette.formparsers import MultiPartParser
 
     svc = service or build_service()
+    limit = svc.s.max_upload_mb * 1024 * 1024 + FORM_OVERHEAD
+    # Starlette spools uploads over 1 MB to a temporary file; keep them in memory instead
+    # (the body limit below bounds how much that can be).
+    MultiPartParser.spool_max_size = max(MultiPartParser.spool_max_size, limit)
     app = FastAPI(title="receipt_vlm", version=svc.model_version)
+    app.add_middleware(_BodyLimit, max_bytes=limit)
     app.state.service = svc
     required_key = os.environ.get(svc.s.api_key_env)
 

@@ -19,6 +19,8 @@ import re
 import statistics
 from pathlib import Path
 
+from rvlm.eval.stats import micro_f1, paired_bootstrap
+
 DOCS = ("README.md", "docs/WRITEUP.md", "MODEL_CARD.md")
 SPACE = "https://huggingface.co/spaces/Aditibaheti/receipt-vlm-demo"
 VIDEO = f"{SPACE}/resolve/main/demo.mp4"
@@ -32,6 +34,19 @@ def _j(res: Path, *parts: str) -> dict:
 
 def _pct(x: float) -> str:
     return f"{100 * x:.1f}"
+
+
+def _preds(res: Path, run: str) -> list[dict]:
+    return [json.loads(x) for x in (res / "c19" / f"preds_{run}.jsonl").read_text().splitlines()]
+
+
+def _served(res: Path) -> dict:
+    """Routing of the served model's 100 test receipts, in counts."""
+    s = _j(res, "c21", "verdicts.json")["claim4"]["served_configuration"]
+    flagged_wrong = round(s["precision"] * s["review"])
+    return {"n": s["n"], "review": s["review"], "accepted": s["n"] - s["review"],
+            "wrong": s["wrong"], "accepted_wrong": s["wrong"] - flagged_wrong,
+            "precision": s["precision"], "recall": s["recall"]}  # fmt: skip
 
 
 def _ci(b: dict) -> str:
@@ -64,7 +79,9 @@ def results_table(res: Path) -> str:
     out.append(line.format("Fine-tuned 2B, TOON (seed 0)", f"{t['f1']:.3f}", _pct(t["exact"]),
                            _pct(t["parse_failure_rate"]), t["mean_output_tokens"]))  # fmt: skip
     r4 = rows["f_json_s1_r4"]
-    out.append(line.format("Served model (seed 1) at the serving resolution R4",
+    r4_tokens = v["claim3"]["levels"][3]["visual_tokens"]
+    out.append(line.format(f"Served model (seed 1) at the serving resolution R4 (about "
+                           f"{r4_tokens:.0f} visual tokens)",
                            f"{r4['f1']:.3f}", _pct(r4["exact"]),
                            _pct(r4["parse_failure_rate"]), r4["mean_output_tokens"]))  # fmt: skip
     sr = v["sroie"]
@@ -78,7 +95,7 @@ def claims_table(res: Path) -> str:
     v = _j(res, "c21", "verdicts.json")
     c1, c2a, c2b, c3, c4 = (v[k] for k in ("claim1", "claim2a", "claim2b", "claim3", "claim4"))
     served = c4["served_configuration"]
-    lv = {p["name"]: p for p in c3["levels"]}
+    r3 = paired_bootstrap(_preds(res, "f_json_s1_r1"), _preds(res, "f_json_s1_r3"))
     rows = [
         ("1. QLoRA fine-tuning beats the same model zero-shot and an OCR + LLM pipeline",
          "≥ +5 points over zero-shot and ≥ +3 over OCR, intervals above 0",
@@ -97,7 +114,7 @@ def claims_table(res: Path) -> str:
          "a level with ≤ 50% of R1's tokens within 2 points of R1",
          f"R4 at {c3['token_fraction_of_r1']['R4']:.0%} of the tokens: "
          f"−{c3['loss_points']['R4']:.1f} points (R3 at "
-         f"{c3['token_fraction_of_r1']['R3']:.0%}: {100 * (lv['R3']['f1'] - lv['R1']['f1']):+.1f})",
+         f"{c3['token_fraction_of_r1']['R3']:.0%}: {_ci(r3)}; one seed)",
          c3["verdict"]),
         ("4. Deterministic checks catch most wrong extractions",
          "recall ≥ 50% at precision ≥ 70%",
@@ -122,7 +139,8 @@ def deployment_table(res: Path) -> str:
            f"| vLLM fp16 on a Modal T4 (the API) | {u1['throughput_rps']:.2f} receipts/s at 1 "
            f"request in flight (p50 {u1['p50_s']:.1f} s); {u32['throughput_rps']:.2f} at 32 "
            f"(p50 {u32['p50_s']:.1f} s, p95 {u32['p95_s']:.1f} s); "
-           f"${u32['cost_per_1000_usd']['gpu_only']:.3f} per 1,000 receipts in GPU time; cold "
+           f"${u32['cost_per_1000_usd']['gpu_only']:.3f} per 1,000 receipts in GPU time at 32 in "
+           f"flight, ${u1['cost_per_1000_usd']['gpu_only']:.2f} at 1 (GPU only); cold "
            f"start {sc['cold_start_s']} s; F1 on the 100 test receipts through the live API "
            f"{c25['live_f1_all']:.3f} ({c25['c19_f1_all']:.3f} offline; the difference is one "
            "receipt recovered by the API's constrained retry) |",
@@ -175,8 +193,51 @@ def release_block(root: Path) -> str:
     return "\n".join(out)
 
 
+def glance(res: Path) -> str:
+    """The README's first screen: the headline, the deployed number, routing and cost."""
+    rows = {r["name"]: r for r in _j(res, "c19", "summary.json")["rows"]}
+    v = _j(res, "c21", "verdicts.json")
+    sv = _served(res)
+    sc = _j(res, "c26", "summary.json")["scenarios"]
+    u1, u32 = sc["json_u1"]["cost_per_1000_usd"], sc["json_u32"]["cost_per_1000_usd"]
+    return "\n".join([
+        f"- **Accuracy (CORD v2 test, 100 receipts, field-level F1):** "
+        f"{v['f_json']['f1_seed_averaged']:.2f} fine-tuned (mean of 3 seeds) against "
+        f"{rows['b0_json']['f1']:.2f} for the same model zero-shot and "
+        f"{rows['b1']['f1']:.2f} for the 4B model zero-shot. The deployed model, at the "
+        f"smaller serving resolution, scores {rows['f_json_s1_r4']['f1']:.2f}.",
+        f"- **Review routing:** arithmetic checks send {sv['review']} of {sv['n']} receipts to "
+        f"review, and {sv['precision']:.0%} of those are wrong; they catch "
+        f"{sv['recall']:.0%} of wrong receipts, so {sv['accepted_wrong']} of the "
+        f"{sv['accepted']} accepted receipts still have at least one wrong field.",
+        f"- **GPU cost on a T4:** ${u32['gpu_only']:.2f} per 1,000 receipts with 32 requests "
+        f"in flight, ${u1['gpu_only']:.2f} with one at a time (GPU time only; human review "
+        "of the flagged receipts costs more than either).",
+    ])  # fmt: skip
+
+
+def placeholders(res: Path) -> str:
+    """How much of the zero-shot gap is placeholder zeros (unprinted fields written as 0)."""
+
+    def row(run):
+        p = _preds(res, run)
+        zeros = sum(r["placeholder_zeros"] for r in p) / len(p)
+        clean = [dict(r, fp=r["fp"] - r["placeholder_zeros"]) for r in p]
+        return micro_f1(p), micro_f1(clean), zeros
+
+    b0, b2 = row("b0_json"), row("b2")
+    ft = _j(res, "c21", "verdicts.json")["f_json"]["f1_seed_averaged"]
+    return (f"Part of the gain is the output convention rather than reading: zero-shot, the "
+            f"2B model writes {b0[2]:.1f} placeholder zeros per receipt for fields that are not "
+            f"printed (the OCR pipeline {b2[2]:.1f}), and each one is a false positive. Not "
+            f"counting them, zero-shot JSON would score {b0[1]:.3f} instead of {b0[0]:.3f} and "
+            f"the OCR pipeline {b2[1]:.3f} instead of {b2[0]:.3f}; fine-tuning still leads by "
+            f"{100 * (ft - b0[1]):.0f} points.")  # fmt: skip
+
+
 BLOCKS = {"results": results_table, "claims": claims_table, "deployment": deployment_table,
-          "ablations": ablations_table}  # fmt: skip
+          "ablations": ablations_table, "glance": glance,
+          "placeholders": placeholders}  # fmt: skip
 
 
 def render(name: str, res: Path, root: Path) -> str:

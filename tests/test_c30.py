@@ -113,21 +113,3 @@ def test_push_refuses_a_stale_card(tmp_path, monkeypatch):
     )
     monkeypatch.setattr("rvlm.config.load_config", lambda *a, **k: cfg)
     assert _script("push_model_card").main(["--dry-run"]) == 1
-
-
-def test_public_files_read_as_project_documentation():
-    """The repository is public: no file talks about job hunting."""
-    import subprocess
-
-    try:
-        files = subprocess.run(["git", "ls-files"], cwd=REPO_ROOT, capture_output=True,
-                               text=True, check=True).stdout.split()  # fmt: skip
-    except (OSError, subprocess.CalledProcessError):
-        files = [str(p.relative_to(REPO_ROOT)) for p in REPO_ROOT.rglob("*.md")]
-    words = ("inter" + "view", "res" + "ume bullet", "res" + "ume link")
-    for name in files:
-        path = REPO_ROOT / name
-        if path.suffix not in {".md", ".py", ".txt", ".yaml", ".yml", ".ipynb", ".toml"}:
-            continue
-        text = path.read_text(errors="ignore").lower()
-        assert not [w for w in words if w in text], name

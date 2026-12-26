@@ -11,15 +11,18 @@
    fp16, max_model_len 4096, gpu-memory-utilization 0.85), on port 8000 inside the
    container. This is how the C19 test numbers were produced, so the live endpoint is
    checked against them.
-3. Once vLLM answers, the API (python -m rvlm.serving) replaces this process on port
-   8080, the port Modal exposes. Modal counts the container as started only when 8080
-   opens, so no request reaches an API whose model is not loaded.
+3. Once vLLM answers, the API (python -m rvlm.serving) starts on port 8080, the port
+   Modal exposes. Modal counts the container as started only when 8080 opens, so no
+   request reaches an API whose model is not loaded.
+4. This process stays as a supervisor (C31): if either vLLM or the API exits, it stops
+   the other and the container exits, instead of an API answering 502 for a dead model.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -35,6 +38,7 @@ ADAPTERS_MOUNT = Path("/adapters")
 VLLM_BIN = "/opt/vllm/bin/vllm"
 VLLM_PORT, API_PORT = 8000, 8080
 READY_TIMEOUT_S = 1500
+POLL_S = 5.0
 
 
 def served_models(cfg) -> dict[str, str]:
@@ -105,7 +109,50 @@ def main() -> None:
     print(f"[launch] vLLM ready in {ready_s:.0f} s ({time.monotonic() - t0:.0f} s since start)",
           flush=True)  # fmt: skip
     argv = [sys.executable, "-m", "rvlm.serving", "--host", "0.0.0.0", "--port", str(API_PORT)]
-    os.execvpe(sys.executable, argv, api_env(cfg, dict(os.environ)))
+    api = subprocess.Popen(argv, env=api_env(cfg, dict(os.environ)))
+    sys.exit(supervise({"vLLM": proc, "API": api}))
+
+
+def supervise(procs: dict[str, subprocess.Popen], poll_s: float = POLL_S) -> int:
+    """Wait until any process exits, stop the others, return a non-zero exit code.
+
+    Before C31 the launcher exec'd into the API, so nothing watched vLLM: if vLLM died,
+    /healthz stayed 200 and every request failed with a 502. Now the container exits
+    with the failure, and Modal starts a fresh one for the next request.
+    """
+    stopping = False
+
+    def stop(signum, _frame):
+        nonlocal stopping
+        stopping = True
+
+    previous = signal.signal(signal.SIGTERM, stop)
+    try:
+        while not stopping:
+            for name, p in procs.items():
+                if p.poll() is not None:
+                    print(f"[launch] {name} exited with {p.returncode}; stopping the rest",
+                          flush=True)  # fmt: skip
+                    _stop_all(procs)
+                    return p.returncode or 1
+            time.sleep(poll_s)
+        _stop_all(procs)
+        return 0
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def _stop_all(procs: dict[str, subprocess.Popen], grace_s: float = 20.0) -> None:
+    for p in procs.values():
+        if p.poll() is None:
+            p.terminate()
+    deadline = time.monotonic() + grace_s
+    for p in procs.values():
+        try:
+            p.wait(timeout=max(0.1, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
 
 
 if __name__ == "__main__":

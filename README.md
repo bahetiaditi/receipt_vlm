@@ -2,7 +2,21 @@
 
 [![CI](https://github.com/bahetiaditi/receipt_vlm/actions/workflows/ci.yml/badge.svg)](https://github.com/bahetiaditi/receipt_vlm/actions/workflows/ci.yml)
 
-A 2B open vision-language model, fine-tuned with QLoRA on one free T4, that reads a receipt photo and returns it as validated JSON: served with vLLM on a serverless GPU behind a FastAPI service with monitoring, load tests and an accuracy gate in CI.
+A 2B open vision-language model, fine-tuned with QLoRA on one free T4, that reads a receipt photo and returns it as validated JSON: served with vLLM on a serverless GPU behind a FastAPI service with monitoring, load tests and an accuracy gate in CI. It is for teams that process receipts or expense claims in volume and want structured data from photos on hardware they control.
+
+```
+receipt photo ──► fine-tuned Qwen3-VL-2B ──► JSON (items, subtotal, tax, total, cash, change)
+                                                 │
+                                    schema + arithmetic checks
+                                     │                     │
+                                 accepted            needs_review (with the failed checks)
+```
+
+<!-- generated:glance -->
+- **Accuracy (CORD v2 test, 100 receipts, field-level F1):** 0.86 fine-tuned (mean of 3 seeds) against 0.45 for the same model zero-shot and 0.71 for the 4B model zero-shot. The deployed model, at the smaller serving resolution, scores 0.80.
+- **Review routing:** arithmetic checks send 28 of 100 receipts to review, and 96% of those are wrong; they catch 44% of wrong receipts, so 34 of the 72 accepted receipts still have at least one wrong field.
+- **GPU cost on a T4:** $0.06 per 1,000 receipts with 32 requests in flight, $0.71 with one at a time (GPU time only; human review of the flagged receipts costs more than either).
+<!-- /generated:glance -->
 
 ## Demo
 
@@ -13,7 +27,7 @@ A 2B open vision-language model, fine-tuned with QLoRA on one free T4, that read
 
 ## The question
 
-Fine-tuning a vision model on receipts is a common tutorial. This project asks what a production team asks next, as four claims with pass and fail thresholds fixed before the test set was touched:
+Fine-tuning a vision model on receipts is a common tutorial. This project asks what a production team asks next, as four claims with pass and fail thresholds fixed before the test run:
 
 1. **Does fine-tuning beat what you would otherwise run?** The same model zero-shot, a model twice its size, and an OCR + LLM pipeline.
 2. **What should the model write?** [TOON](https://github.com/toon-format/toon) is promoted as a token-saving alternative to JSON; models write it badly because they never saw it in training. Does fine-tuning fix that, and does it save tokens?
@@ -31,7 +45,7 @@ Fine-tuning a vision model on receipts is a common tutorial. This project asks w
 | Qwen3-VL-4B zero-shot (B1) | 0.712 | 5.0 | 0.0 | 209 |
 | **Fine-tuned 2B, JSON (QLoRA; mean of 3 seeds, 0.852–0.876)** | **0.863** | 43.7 | 1.0 | 118 |
 | Fine-tuned 2B, TOON (seed 0) | 0.833 | 36.0 | 5.0 | 120 |
-| Served model (seed 1) at the serving resolution R4 | 0.802 | 39.0 | 1.0 | 127 |
+| Served model (seed 1) at the serving resolution R4 (about 388 visual tokens) | 0.802 | 39.0 | 1.0 | 127 |
 
 SROIE (second benchmark, 347 test receipts, four fields): fine-tuned 0.898 against 0.814 zero-shot, +8.4 [+7.0, +9.9] points.
 <!-- /generated:results -->
@@ -46,20 +60,27 @@ SROIE (second benchmark, 347 test receipts, four fields): fine-tuned 0.898 again
 | 1. QLoRA fine-tuning beats the same model zero-shot and an OCR + LLM pipeline | ≥ +5 points over zero-shot and ≥ +3 over OCR, intervals above 0 | +41.2 [+37.8, +44.4] over zero-shot, +49.9 [+45.5, +54.1] over OCR; +15.1 [+11.7, +18.1] over the 4B model | **supported** |
 | 2a. Zero-shot, TOON is clearly worse than JSON | TOON ≥ 3 points below JSON | TOON +6.5 points *above* JSON, with 35% of its outputs unparseable | **inconclusive** |
 | 2b. Fine-tuning closes TOON's gap | TOON within 1.5 points of JSON with ≥ 25% fewer output tokens | TOON -3.0 [-6.1, -0.2] points; +1.9% output tokens | **falsified** |
-| 3. Visual tokens can be cut sharply at small accuracy cost | a level with ≤ 50% of R1's tokens within 2 points of R1 | R4 at 36% of the tokens: −4.1 points (R3 at 56%: +0.4) | **inconclusive** |
+| 3. Visual tokens can be cut sharply at small accuracy cost | a level with ≤ 50% of R1's tokens within 2 points of R1 | R4 at 36% of the tokens: −4.1 points (R3 at 56%: +0.4 [-2.5, +3.8]; one seed) | **inconclusive** |
 | 4. Deterministic checks catch most wrong extractions | recall ≥ 50% at precision ≥ 70% | recall 39% at precision 97% (served model: 44% at 96%) | **inconclusive** |
 
 Differences in F1 points with paired 95% bootstrap intervals over receipts; fine-tuned JSON is averaged per receipt over its 3 seeds.
 <!-- /generated:claims -->
 
-One claim held, one failed, three landed between the bars. In plain words: fine-tuning is the decisive step (a 2B model beats a 4B one by a wide margin); TOON saves no tokens on receipts and costs accuracy, before and after fine-tuning; the image can shrink to about half its tokens for free, but the serving resolution (chosen on validation, where it cost 1.3 points) cost 4.1 on test, mostly in the line items and hardest in the small-print add-ons; and the arithmetic checks are precise but catch under half the wrong receipts, because most errors are a missed or extra field that breaks no sum.
+One claim held, one failed, three landed between the bars. In plain words:
+
+- **Fine-tuning is the decisive step.** The fine-tuned 2B model beats the 4B model zero-shot by 15 points. Part of the gain over zero-shot is learning the output convention: zero-shot, the model writes placeholder zeros for unprinted fields ([write-up](docs/WRITEUP.md#claim-1-fine-tuning-is-the-decisive-step)).
+- **TOON did not pay off.** On receipts this short its labels are 3.6% longer than JSON. Zero-shot it scored higher than JSON, but a third of its outputs did not parse; fine-tuned, it was level with JSON on validation and 3.0 points lower on test.
+- **Resolution.** R3, with 56% of R1's visual tokens, scored the same as R1 on test (one seed). The serving resolution R4 (36%) was chosen on validation, where it cost 1.3 points; on test it cost 4.1, mostly in the line items and hardest in the small-print add-ons.
+- **The arithmetic checks are precise but miss most errors.** Most errors are a missed or extra field that breaks no sum.
 
 ## Serving
+
+Each response carries `status` (`accepted`, `needs_review`, `failed`), the receipt, every check with its outcome, and `verified_by`, the arithmetic checks that ran and passed. An accepted receipt on which no arithmetic check could run (for example, only a total was read) is marked `unverified: true`: the routing rules stay as measured, but the caller can see that nothing was cross-checked.
 
 <!-- generated:deployment -->
 | Serving | Measured |
 | --- | --- |
-| vLLM fp16 on a Modal T4 (the API) | 0.21 receipts/s at 1 request in flight (p50 4.1 s); 2.40 at 32 (p50 11.2 s, p95 25.1 s); $0.062 per 1,000 receipts in GPU time; cold start 231 s; F1 on the 100 test receipts through the live API 0.819 (0.802 offline; the difference is one receipt recovered by the API's constrained retry) |
+| vLLM fp16 on a Modal T4 (the API) | 0.21 receipts/s at 1 request in flight (p50 4.1 s); 2.40 at 32 (p50 11.2 s, p95 25.1 s); $0.062 per 1,000 receipts in GPU time at 32 in flight, $0.71 at 1 (GPU only); cold start 231 s; F1 on the 100 test receipts through the live API 0.819 (0.802 offline; the difference is one receipt recovered by the API's constrained retry) |
 | transformers fp16 on Hugging Face ZeroGPU (the [demo](https://huggingface.co/spaces/Aditibaheti/receipt-vlm-demo)) | the same outputs as vLLM on 20 of 20 test receipts; 10.8 s per receipt for a visitor (p50, including the wait for a GPU), model time 2.8 s |
 | llama.cpp GGUF on 4 CPU cores (Kaggle), CORD validation | F16 0.886 F1, 3.45 GB, 52 s per receipt; Q8_0 0.880 F1, 1.83 GB, 45 s per receipt; Q4_K_M 0.858 F1, 1.11 GB, 39 s per receipt (plus a 0.82 GB vision projector) |
 <!-- /generated:deployment -->
@@ -94,7 +115,11 @@ CI (`.github/workflows/ci.yml`) runs on every push: a **replay test** first (the
 - **The serving resolution cost more on test than on validation** (4.1 against 1.3 points). It was not changed afterwards: choosing it on test numbers would leak the test set.
 - **Small test sets.** 100 CORD test receipts give intervals several points wide; every number in this repository states its sample size.
 - **One dataset family.** Trained on CORD (Indonesian receipts); SROIE (Malaysian, scanned) was a second benchmark. A planned set of Indian receipts was cut for time.
-- **Plain LoRA beat QLoRA on validation** (+2.2 points) but lost 3.7 points at the serving resolution, so the released model is QLoRA.
+- **Validation did a lot of selection work.** Fine-tuned conditions lost 1.1 to 8.5 points from validation to test (the served configuration the most), the zero-shot JSON and OCR baselines 1.6 to 3.4 (zero-shot TOON gained 5.7). No model, prompt or threshold was chosen on test, but test receipts were used in the early data statistics (image sizes, field coverage) and in the deployment parity checks.
+- **Single seeds.** The resolution sweep and the ablations (plain LoRA, training at R4, data size) ran one seed each; their differences are often inside the seed spread of 2.4 points.
+- **Plain LoRA against QLoRA.** Plain LoRA beat QLoRA by 2.2 points on validation at the training resolution and was level at the serving resolution; it missed the pre-set release check (at most 2 points lost from training to serving resolution; it lost 3.7), so the released model is QLoRA.
+- **The data curve is confounded with training steps.** It was still rising at 800 receipts, but with epochs held fixed the smaller runs also had fewer optimiser steps.
+- **No hosted-model baseline.** The cost figures are GPU time only; a comparison with a hosted vision API on the same receipts was not run.
 
 ## Reproduce
 

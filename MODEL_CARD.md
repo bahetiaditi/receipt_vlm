@@ -71,7 +71,7 @@ CORD v2 test set, run once after every choice was made on validation. Field-leve
 | Qwen3-VL-4B zero-shot (B1) | 0.712 | 5.0 | 0.0 | 209 |
 | **Fine-tuned 2B, JSON (QLoRA; mean of 3 seeds, 0.852–0.876)** | **0.863** | 43.7 | 1.0 | 118 |
 | Fine-tuned 2B, TOON (seed 0) | 0.833 | 36.0 | 5.0 | 120 |
-| Served model (seed 1) at the serving resolution R4 | 0.802 | 39.0 | 1.0 | 127 |
+| Served model (seed 1) at the serving resolution R4 (about 388 visual tokens) | 0.802 | 39.0 | 1.0 | 127 |
 
 SROIE (second benchmark, 347 test receipts, four fields): fine-tuned 0.898 against 0.814 zero-shot, +8.4 [+7.0, +9.9] points.
 <!-- /generated:results -->
