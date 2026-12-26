@@ -46,13 +46,7 @@ N_PARITY, MAX_DIFF_POINTS = 20, 2.0
 GITHUB = "https://github.com/bahetiaditi/receipt_vlm"
 EXT = {"JPEG": ".jpg", "PNG": ".png"}
 VIDEO_LINE = "\nA recorded demo video is in the app's **Demo video** tab.\n"
-STALE = [
-    "src/**",
-    "configs/**",
-    "examples/**",
-    "results/**",
-    "demo.mp4",
-]  # replaced on every upload
+STALE = ["src/**", "configs/**", "examples/**", "results/**"]  # replaced on every upload
 BAD_STAGES = {"BUILD_ERROR", "RUNTIME_ERROR", "CONFIG_ERROR", "NO_APP_FILE"}
 
 
@@ -82,7 +76,7 @@ Code, evaluation and the full write-up: [{GITHUB.split("github.com/")[1]}]({GITH
 
 
 def build_space(root: Path, out: Path, records: dict, model_repo: str, revision: str,
-                video: Path | None = None) -> Path:  # fmt: skip
+                video: Path | None = None, video_on_space: bool = False) -> Path:  # fmt: skip
     """Everything the Space needs, in one folder (replaced on every run); ``video`` is
     the recorded demo as MP4 (scripts/make_demo_video.py), copied as demo.mp4."""
     from PIL import Image
@@ -110,7 +104,7 @@ def build_space(root: Path, out: Path, records: dict, model_repo: str, revision:
                                                indent=2) + "\n")  # fmt: skip
     if video:
         shutil.copy2(video, out / "demo.mp4")
-    (out / "README.md").write_text(readme(model_repo, about, video=bool(video)))
+    (out / "README.md").write_text(readme(model_repo, about, video=bool(video) or video_on_space))
     return out
 
 
@@ -123,11 +117,13 @@ def git_sha(root: Path) -> str:
 
 
 def deploy(api, space_id: str, folder: Path, message: str) -> None:
+    """Upload the folder. A demo.mp4 already on the Space stays unless a new one is sent
+    (a release from CI has no recording)."""
     api.create_repo(space_id, repo_type="space", space_sdk="gradio", space_hardware=HARDWARE,
                     private=False, exist_ok=True)  # fmt: skip
+    stale = STALE + (["demo.mp4"] if (folder / "demo.mp4").exists() else [])
     api.upload_folder(repo_id=space_id, repo_type="space", folder_path=str(folder),
-                      commit_message=message,
-                      delete_patterns=STALE)  # fmt: skip
+                      commit_message=message, delete_patterns=stale)  # fmt: skip
     rt = api.get_space_runtime(space_id)
     if rt.requested_hardware != HARDWARE and rt.hardware != HARDWARE:
         api.request_space_hardware(space_id, HARDWARE)
@@ -186,6 +182,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--space", help=f"USER/{SPACE_NAME} (default: your user name)")
     ap.add_argument("--skip-deploy", action="store_true", help="check the running Space only")
+    ap.add_argument(
+        "--deploy-only",
+        action="store_true",
+        help="build, upload and wait until running; no parity check (release CI)",
+    )
     ap.add_argument("--n", type=int, default=N_PARITY)
     ap.add_argument("--video", type=Path, help="demo MP4 (default: data/c27/demo.mp4 if there)")
     args = ap.parse_args(argv)
@@ -211,11 +212,16 @@ def main(argv: list[str] | None = None) -> int:
 
     if not args.skip_deploy:
         video = args.video or data / "c27" / "demo.mp4"
+        on_space = False
         if not video.exists():
-            print(f"no demo video at {video}: the Space gets no video tab")
             video = None
+            try:
+                on_space = api.file_exists(space_id, "demo.mp4", repo_type="space")
+            except Exception:  # a new Space, or no access: no video either way
+                on_space = False
+            print(f"no local demo video; the Space {'keeps its' if on_space else 'has no'} video")
         folder = build_space(root, data / "c27" / "space", records, model_repo, HUB_REVISION,
-                             video)  # fmt: skip
+                             video, on_space)  # fmt: skip
         n_files = sum(1 for p in folder.rglob("*") if p.is_file())
         print(f"Space folder: {folder} ({n_files} files)", flush=True)
         deploy(api, space_id, folder, f"C27 deploy from receipt_vlm {git_sha(root)}")
@@ -229,6 +235,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"logs: https://huggingface.co/spaces/{space_id}?logs=container")
         print("C27 SMOKE FAILED (Space not running)")
         return 1
+    if args.deploy_only:
+        print("C27 DEPLOY OK (no parity check)")
+        return 0
 
     from gradio_client import Client
     from PIL import Image

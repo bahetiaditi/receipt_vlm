@@ -1,0 +1,44 @@
+# Accuracy gate (C28), started by hand: Actions > Eval gate > Run workflow.
+# Scores the deployed model on the 50 golden receipts; fails if F1 is more than 1 point
+# below the last release in results/releases.json. Recording a release is done locally
+# (scripts/eval_gate.py --record VERSION), so this workflow never writes to the repo.
+name: Eval gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      space:
+        description: Hugging Face Space to test
+        default: Aditibaheti/receipt-vlm-demo
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}  # ZeroGPU gives signed-in callers a larger allowance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install
+        run: |
+          python -m pip install -r requirements.txt gradio_client==2.7.2
+          python -m pip install -e . --no-deps
+      - name: Gate
+        env:
+          SPACE: ${{ inputs.space }}
+        run: python scripts/eval_gate.py --space "$SPACE" --out gate.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-result
+          path: gate.json
+          if-no-files-found: ignore

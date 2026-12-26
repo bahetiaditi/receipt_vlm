@@ -1,0 +1,482 @@
+{
+ "n": 50,
+ "f1": 0.893,
+ "exact": 0.58,
+ "statuses": {
+  "accepted": 41,
+  "needs_review": 9
+ },
+ "rows": [
+  {
+   "id": "cord_validation_0000",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 12,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0003",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 11,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0005",
+   "status": "needs_review",
+   "reasons": [
+    "items_sum_to_subtotal"
+   ],
+   "tp": 6,
+   "fp": 2,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0009",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0012",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0017",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0018",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 12,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0025",
+   "status": "needs_review",
+   "reasons": [
+    "schema"
+   ],
+   "tp": 17,
+   "fp": 10,
+   "fn": 10,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0026",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 21,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0027",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 1,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0032",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0033",
+   "status": "needs_review",
+   "reasons": [
+    "cash_minus_total_is_change"
+   ],
+   "tp": 9,
+   "fp": 1,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0035",
+   "status": "needs_review",
+   "reasons": [
+    "items_sum_to_subtotal"
+   ],
+   "tp": 15,
+   "fp": 2,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0036",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 10,
+   "fp": 0,
+   "fn": 3,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0038",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 1,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0039",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 15,
+   "fp": 10,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0040",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 10,
+   "fp": 10,
+   "fn": 4,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0042",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 16,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0045",
+   "status": "needs_review",
+   "reasons": [
+    "items_sum_to_subtotal",
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 15,
+   "fp": 3,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0046",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0049",
+   "status": "needs_review",
+   "reasons": [
+    "has_total"
+   ],
+   "tp": 11,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0050",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0051",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 9,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0053",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 10,
+   "fp": 6,
+   "fn": 6,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0055",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 4,
+   "fp": 3,
+   "fn": 5,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0056",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 5,
+   "fp": 1,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0058",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 9,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0060",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 5,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0061",
+   "status": "needs_review",
+   "reasons": [
+    "cash_minus_total_is_change"
+   ],
+   "tp": 13,
+   "fp": 1,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0062",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 14,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0064",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0065",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 13,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0068",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0069",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 13,
+   "fp": 1,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0071",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 10,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0072",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 12,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0073",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 5,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0074",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0075",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 20,
+   "fp": 1,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0077",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 9,
+   "fp": 1,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0079",
+   "status": "needs_review",
+   "reasons": [
+    "items_sum_to_subtotal",
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 17,
+   "fp": 3,
+   "fn": 8,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0082",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 17,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0085",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0089",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 10,
+   "fp": 2,
+   "fn": 4,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0090",
+   "status": "needs_review",
+   "reasons": [
+    "schema",
+    "has_total"
+   ],
+   "tp": 4,
+   "fp": 4,
+   "fn": 3,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0092",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 12,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0095",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 12,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0096",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 3,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0097",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  },
+  {
+   "id": "cord_validation_0098",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 0,
+   "fn": 0,
+   "exact": true
+  }
+ ]
+}
