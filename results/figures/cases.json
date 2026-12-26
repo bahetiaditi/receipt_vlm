@@ -1,0 +1,34 @@
+{
+  "case1_clean.png": {
+    "id": "cord_test_0075",
+    "run": "f_json_s1_r4",
+    "codec": "json",
+    "f1_rescored": 1.0
+  },
+  "case2_toon_win.png": {
+    "id": "cord_test_0005",
+    "run": "f_toon_s0",
+    "codec": "toon",
+    "vs": "f_json_s0",
+    "vs_f1": 0.8571,
+    "f1": 1.0,
+    "n_toon_exact_wins": 3,
+    "n_json_exact_wins": 11,
+    "f1_rescored": 1.0
+  },
+  "case3_flagged_total.png": {
+    "id": "cord_test_0070",
+    "run": "f_json_s1_r4",
+    "codec": "json",
+    "reasons": [
+      "items_sum_to_subtotal"
+    ],
+    "f1_rescored": 0.5647
+  },
+  "case4_missed_error.png": {
+    "id": "cord_test_0099",
+    "run": "f_json_s1_r4",
+    "codec": "json",
+    "f1_rescored": 0.1493
+  }
+}

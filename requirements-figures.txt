@@ -1,0 +1,2 @@
+# Figures for the write-up (C29): python scripts/make_figures.py
+matplotlib==3.11.2
