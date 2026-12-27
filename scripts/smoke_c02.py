@@ -3,7 +3,7 @@
 Run on Kaggle through notebooks/kaggle_driver.ipynb. Without a GPU (e.g. the Mac)
 it runs the parts that need no model and says what it skipped.
 
-Paste back everything it prints. The JSON between the RESULT markers is saved to
+The JSON between the RESULT markers is saved to
 results/c02/env.json in the next commit.
 """
 

@@ -9,7 +9,7 @@ setup cell enabled. Steps:
 4. transformers fp16 on GPU 1 for a few of the same receipts: prompt-token parity with
    vLLM and a speed comparison. If vLLM could not start, this is the fallback path.
 Validation-split numbers here are for engineering checks only, not results.
-Paste back everything it prints, including the JSON between the RESULT markers.
+The JSON between the RESULT markers is the run's record.
 """
 
 from __future__ import annotations

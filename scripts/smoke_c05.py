@@ -7,7 +7,7 @@ Uses the cached CORD files and downloads only Qwen3-VL-2B's tokenizer.json (~11 
    only) and six TOON variants (3 delimiters x list/pad).
 3. The TOON variant used from now on is the one with the fewest tokens on the TRAIN
    split; validation and test numbers are printed for information only.
-Writes results/c05/format_stats.json. Paste back everything it prints.
+Writes results/c05/format_stats.json.
 """
 
 from __future__ import annotations

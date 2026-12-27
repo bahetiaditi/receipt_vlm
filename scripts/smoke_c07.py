@@ -10,7 +10,6 @@ TOON format). The JSON prompt with the higher validation F1 is frozen for B0-JSO
 Run via notebooks/kaggle_driver.ipynb with SMOKE = "smoke_c07.py" and NEED_VLLM = True.
 At the end it zips results/c07 to /kaggle/working/results_c07.zip: download that file
 from the notebook's Output panel and unzip it into the repo root before committing.
-Paste back everything it prints.
 """
 
 from __future__ import annotations

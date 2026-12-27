@@ -12,7 +12,7 @@
 
 1. Push the commit, then run `git rev-parse HEAD` locally and paste the SHA into the `SHA` cell.
 2. Set `SMOKE` to the commit's script (for example `smoke_c06.py`) `NEED_VLLM` (True from C6 on) and `NEED_OCR` (True when a commit runs PaddleOCR, e.g. C8).
-3. *Run All*. Paste back the output of the last two cells (tests and smoke).
+3. *Run All*. The last two cells show the tests and the smoke result.
 
 ## Why torch is not in the lock
 

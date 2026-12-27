@@ -6,7 +6,6 @@ Run from the repo root (needs internet, ~2.3 GB download the first time, no GPU)
 It writes two files that are committed with C3:
     splits/cord.json        frozen ids + fingerprints (first run writes; later runs verify)
     results/c03/eda.json    every number REFERENCE Section 4 will quote
-Paste back everything it prints.
 """
 
 from __future__ import annotations
