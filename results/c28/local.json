@@ -1,0 +1,100 @@
+{
+  "golden": {
+    "n": 50,
+    "replay_f1": 0.893,
+    "replay_statuses": {
+      "accepted": 41,
+      "needs_review": 9
+    }
+  },
+  "broken_rule": {
+    "differences": 48,
+    "statuses": {
+      "needs_review": 50
+    },
+    "first": [
+      "cord_validation_0000: status accepted -> needs_review, reasons [] -> ['has_total']",
+      "cord_validation_0003: status accepted -> needs_review, reasons [] -> ['has_total']",
+      "cord_validation_0005: reasons ['items_sum_to_subtotal'] -> ['has_total', 'items_sum_to_subtotal']",
+      "cord_validation_0009: status accepted -> needs_review, reasons [] -> ['has_total']",
+      "cord_validation_0012: status accepted -> needs_review, reasons [] -> ['has_total']"
+    ]
+  },
+  "release": {
+    "version": "v1.0.0",
+    "date": "2026-12-28T08:35:42+00:00",
+    "commit": "e288e59",
+    "model": "Aditibaheti/receipt-vlm-qwen3vl-2b@f_json_s1:dcadcc413ae033ed",
+    "endpoint": "space:Aditibaheti/receipt-vlm-demo",
+    "golden": {
+      "n": 50,
+      "f1": 0.8973,
+      "exact": 0.58,
+      "statuses": {
+        "accepted": 42,
+        "needs_review": 8
+      }
+    },
+    "gate": {
+      "passed": true,
+      "reason": "no earlier release",
+      "last": null,
+      "min_f1": null
+    }
+  },
+  "gates": {
+    "space": {
+      "f1": 0.8973,
+      "exact": 0.58,
+      "statuses": {
+        "accepted": 42,
+        "needs_review": 8
+      },
+      "verdict": {
+        "passed": true,
+        "reason": "no earlier release",
+        "last": null,
+        "min_f1": null
+      }
+    },
+    "vllm_c16_outputs": {
+      "f1": 0.893,
+      "exact": 0.58,
+      "statuses": {
+        "accepted": 41,
+        "needs_review": 9
+      },
+      "verdict": {
+        "passed": true,
+        "last": "v1.0.0",
+        "last_f1": 0.8973,
+        "min_f1": 0.8873,
+        "drop_points": 0.43,
+        "reason": "within the allowed drop"
+      }
+    },
+    "b0_zero_shot_outputs": {
+      "f1": 0.4987,
+      "exact": 0.0,
+      "statuses": {
+        "accepted": 36,
+        "needs_review": 14
+      },
+      "verdict": {
+        "passed": false,
+        "last": "v1.0.0",
+        "last_f1": 0.8973,
+        "min_f1": 0.8873,
+        "drop_points": 39.86,
+        "reason": "F1 39.86 points below v1.0.0 (allowed 1.0)"
+      }
+    }
+  },
+  "checks": {
+    "replay_ok": true,
+    "broken_rule_caught": true,
+    "space_gate_passed_and_recorded": true,
+    "vllm_outputs_pass": true,
+    "zero_shot_blocked": true
+  }
+}

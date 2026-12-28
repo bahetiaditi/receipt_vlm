@@ -151,8 +151,9 @@ def test_eval_gate_end_to_end(tmp_path, monkeypatch, capsys):
     calls = []
 
     class FakeClient:
-        def __init__(self, src, token=None, verbose=True):
+        def __init__(self, src, token=None, verbose=True, httpx_kwargs=None):
             assert token == "tok"
+            assert httpx_kwargs["timeout"].write >= 300  # big photos upload slowly
 
         def predict(self, f, api_name):
             rid = Path(f["path"] if isinstance(f, dict) else f).stem

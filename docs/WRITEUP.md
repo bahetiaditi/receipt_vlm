@@ -133,7 +133,9 @@ Plain LoRA on the fp16 base trained a better adapter at the training resolution 
 - **CI and releases:** a replay test of the served model's committed outputs on 50 golden receipts (a deliberately broken rule fails it), lint and tests on every push; version tags build the API image; an accuracy gate blocks a release more than 1 F1 point below the last.
 
 <!-- generated:release -->
-No release recorded yet: the accuracy gate (`scripts/eval_gate.py`) records each release in `results/releases.json`.
+| Release | Date | Golden-set F1 (50 CORD validation receipts) | Measured on |
+| --- | --- | --- | --- |
+| v1.0.0 | 2026-12-28 | 0.897 | space:Aditibaheti/receipt-vlm-demo |
 <!-- /generated:release -->
 
 ## 6. Changes from the plan

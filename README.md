@@ -103,7 +103,9 @@ The same pipeline runs in the public demo with the model in-process (transformer
 ## Releases
 
 <!-- generated:release -->
-No release recorded yet: the accuracy gate (`scripts/eval_gate.py`) records each release in `results/releases.json`.
+| Release | Date | Golden-set F1 (50 CORD validation receipts) | Measured on |
+| --- | --- | --- | --- |
+| v1.0.0 | 2026-12-28 | 0.897 | space:Aditibaheti/receipt-vlm-demo |
 <!-- /generated:release -->
 
 CI (`.github/workflows/ci.yml`) runs on every push: a **replay test** first (the served model's committed outputs on 50 golden receipts go through the decoder, the checks and the scorer and must match the committed result receipt by receipt), then lint and the test suite. A version tag builds the API image to GitHub Container Registry. The accuracy gate (`scripts/eval_gate.py`) blocks a release whose golden-set F1 is more than 1 point below the last one.

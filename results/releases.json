@@ -1,0 +1,26 @@
+{
+  "releases": [
+    {
+      "version": "v1.0.0",
+      "date": "2026-12-28T08:35:42+00:00",
+      "commit": "e288e59",
+      "model": "Aditibaheti/receipt-vlm-qwen3vl-2b@f_json_s1:dcadcc413ae033ed",
+      "endpoint": "space:Aditibaheti/receipt-vlm-demo",
+      "golden": {
+        "n": 50,
+        "f1": 0.8973,
+        "exact": 0.58,
+        "statuses": {
+          "accepted": 42,
+          "needs_review": 8
+        }
+      },
+      "gate": {
+        "passed": true,
+        "reason": "no earlier release",
+        "last": null,
+        "min_f1": null
+      }
+    }
+  ]
+}

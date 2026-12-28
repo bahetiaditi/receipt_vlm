@@ -1,0 +1,502 @@
+{
+ "target": "preds:/Users/aditibaheti/Documents/receipt_vlm/receipt_vlm/results/c07_1/preds_b0_json_v2_rescored.jsonl",
+ "model": null,
+ "verdict": {
+  "passed": false,
+  "last": "v1.0.0",
+  "last_f1": 0.8973,
+  "min_f1": 0.8873,
+  "drop_points": 39.86,
+  "reason": "F1 39.86 points below v1.0.0 (allowed 1.0)"
+ },
+ "n": 50,
+ "f1": 0.4987,
+ "exact": 0.0,
+ "statuses": {
+  "accepted": 36,
+  "needs_review": 14
+ },
+ "rows": [
+  {
+   "id": "cord_validation_0000",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 12,
+   "fp": 22,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0003",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 9,
+   "fp": 13,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0005",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0009",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 13,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0012",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0017",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 13,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0018",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 11,
+   "fp": 16,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0025",
+   "status": "needs_review",
+   "reasons": [
+    "subtotal_plus_charges_is_total",
+    "cash_minus_total_is_change"
+   ],
+   "tp": 25,
+   "fp": 37,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0026",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 21,
+   "fp": 26,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0027",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 12,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0032",
+   "status": "needs_review",
+   "reasons": [
+    "cash_minus_total_is_change"
+   ],
+   "tp": 6,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0033",
+   "status": "needs_review",
+   "reasons": [
+    "cash_minus_total_is_change"
+   ],
+   "tp": 10,
+   "fp": 17,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0035",
+   "status": "needs_review",
+   "reasons": [
+    "cash_minus_total_is_change"
+   ],
+   "tp": 16,
+   "fp": 28,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0036",
+   "status": "needs_review",
+   "reasons": [
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 10,
+   "fp": 21,
+   "fn": 3,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0038",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 3,
+   "fp": 18,
+   "fn": 4,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0039",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 16,
+   "fp": 32,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0040",
+   "status": "needs_review",
+   "reasons": [
+    "items_sum_to_subtotal"
+   ],
+   "tp": 10,
+   "fp": 39,
+   "fn": 4,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0042",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 16,
+   "fp": 18,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0045",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 15,
+   "fp": 25,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0046",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 13,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0049",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 10,
+   "fp": 18,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0050",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0051",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 19,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0053",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 9,
+   "fp": 37,
+   "fn": 7,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0055",
+   "status": "needs_review",
+   "reasons": [
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 8,
+   "fp": 18,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0056",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 5,
+   "fp": 14,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0058",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 16,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0060",
+   "status": "needs_review",
+   "reasons": [
+    "cash_minus_total_is_change"
+   ],
+   "tp": 5,
+   "fp": 9,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0061",
+   "status": "needs_review",
+   "reasons": [
+    "subtotal_plus_charges_is_total",
+    "cash_minus_total_is_change"
+   ],
+   "tp": 11,
+   "fp": 16,
+   "fn": 3,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0062",
+   "status": "needs_review",
+   "reasons": [
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 12,
+   "fp": 22,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0064",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0065",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 13,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0068",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 13,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0069",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 13,
+   "fp": 23,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0071",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 10,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0072",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 12,
+   "fp": 15,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0073",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 5,
+   "fp": 14,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0074",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 8,
+   "fp": 11,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0075",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 20,
+   "fp": 28,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0077",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 3,
+   "fp": 23,
+   "fn": 7,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0079",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 25,
+   "fp": 36,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0082",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 17,
+   "fp": 24,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0085",
+   "status": "needs_review",
+   "reasons": [
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 7,
+   "fp": 12,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0089",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 7,
+   "fp": 19,
+   "fn": 7,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0090",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 5,
+   "fp": 16,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0092",
+   "status": "needs_review",
+   "reasons": [
+    "items_sum_to_subtotal",
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 7,
+   "fp": 15,
+   "fn": 5,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0095",
+   "status": "needs_review",
+   "reasons": [
+    "subtotal_plus_charges_is_total"
+   ],
+   "tp": 11,
+   "fp": 16,
+   "fn": 1,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0096",
+   "status": "needs_review",
+   "reasons": [
+    "items_sum_to_subtotal"
+   ],
+   "tp": 7,
+   "fp": 15,
+   "fn": 2,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0097",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 13,
+   "fn": 0,
+   "exact": false
+  },
+  {
+   "id": "cord_validation_0098",
+   "status": "accepted",
+   "reasons": [],
+   "tp": 6,
+   "fp": 13,
+   "fn": 0,
+   "exact": false
+  }
+ ]
+}

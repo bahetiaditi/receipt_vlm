@@ -34,9 +34,18 @@ def slug(text: str) -> str:
 
 
 def ask_space(space: str, token: str | None):
+    import httpx
     from gradio_client import Client, handle_file
 
-    client = Client(space, token=token, verbose=False)
+    # gradio_client uploads the photo with httpx's default 5 s timeout; a full-size CORD
+    # photo (several MB) on a home connection takes longer (C28: WriteTimeout at
+    # cord_validation_0085). Allow 5 minutes per call.
+    client = Client(
+        space,
+        token=token,
+        verbose=False,
+        httpx_kwargs={"timeout": httpx.Timeout(300.0, connect=30.0)},
+    )
 
     def ask(photo: Path) -> dict:
         return client.predict(handle_file(str(photo)), api_name="/extract")[-1]
