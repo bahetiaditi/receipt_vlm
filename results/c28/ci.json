@@ -1,0 +1,29 @@
+{
+  "repo": "bahetiaditi/receipt_vlm",
+  "commit": "364d21f97f129b4f18870df719149b1a22f004d6",
+  "ci_main": {
+    "run": "https://github.com/bahetiaditi/receipt_vlm/actions/runs/52258216177",
+    "conclusion": "success"
+  },
+  "ci_broken_rule": {
+    "branch": "ci-demo-broken-rule",
+    "commit": "40bf305d55610ae0434b07227093793b42af21e1",
+    "run": "https://github.com/bahetiaditi/receipt_vlm/actions/runs/52258450453",
+    "conclusion": "failure",
+    "failed_steps": [
+      "Replay test"
+    ]
+  },
+  "release": {
+    "tag": "v1.0.0",
+    "run": "https://github.com/bahetiaditi/receipt_vlm/actions/runs/52258615254",
+    "conclusion": "success",
+    "failed_steps": [],
+    "image": "ghcr.io/bahetiaditi/receipt-vlm-api:v1.0.0"
+  },
+  "checks": {
+    "ci_passes_on_main": true,
+    "broken_rule_fails_ci_at_replay": true,
+    "release_image_pushed": true
+  }
+}
