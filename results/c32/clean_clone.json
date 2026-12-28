@@ -1,0 +1,59 @@
+{
+ "url": "https://github.com/bahetiaditi/receipt_vlm.git",
+ "commit": "15d8c55f18c38520be78bdd8b7add369af6fa9c0",
+ "python": "3.12.5",
+ "platform": "Darwin arm64",
+ "tests": {
+  "passed": 883,
+  "skipped": 23
+ },
+ "checks": {
+  "same_commit": true,
+  "install": true,
+  "tests": true,
+  "replay": true,
+  "docs": true
+ },
+ "log": [
+  {
+   "cmd": "git clone --depth 1 https://github.com/bahetiaditi/receipt_vlm.git <tmp>/repo",
+   "code": 0,
+   "seconds": 1.7
+  },
+  {
+   "cmd": "git rev-parse HEAD",
+   "code": 0,
+   "seconds": 0.0
+  },
+  {
+   "cmd": "-m venv <tmp>/venv",
+   "code": 0,
+   "seconds": 2.4
+  },
+  {
+   "cmd": "<tmp>/venv/bin/python -m pip install -q -r requirements.txt -r requirements-serve.txt",
+   "code": 0,
+   "seconds": 15.6
+  },
+  {
+   "cmd": "<tmp>/venv/bin/python -m pip install -q -e . --no-deps",
+   "code": 0,
+   "seconds": 2.6
+  },
+  {
+   "cmd": "<tmp>/venv/bin/python -m pytest -p no:cacheprovider",
+   "code": 0,
+   "seconds": 59.9
+  },
+  {
+   "cmd": "<tmp>/venv/bin/python scripts/ci_replay.py",
+   "code": 0,
+   "seconds": 0.9
+  },
+  {
+   "cmd": "<tmp>/venv/bin/python scripts/write_docs.py --check",
+   "code": 0,
+   "seconds": 0.4
+  }
+ ]
+}
