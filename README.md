@@ -134,6 +134,8 @@ python scripts/ci_replay.py           # the replay test
 python scripts/write_docs.py --check  # every table here matches results/
 ```
 
+`python scripts/smoke_c32.py clone` does the same from a fresh clone of GitHub in a new virtualenv; its last run is in `results/c32/clean_clone.json`.
+
 Training and evaluation ran on Kaggle T4s through `notebooks/kaggle_driver.ipynb` (`requirements-train.txt` is the GPU-side lock). Each commit has a `scripts/smoke_cNN.py` that exercised it against real data, models or services; `REFERENCE.md` is the full specification, the pre-registered rules and the build log. Deployment: `deploy/modal_app.py` (GPU), `space/` (the demo), `deploy/compose/` (Prometheus and Grafana), `loadtest/` (Locust).
 
 ## Repository

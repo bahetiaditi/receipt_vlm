@@ -1,5 +1,5 @@
 {
- "target": "preds:/Users/aditibaheti/Documents/receipt_vlm/receipt_vlm/results/c16/preds_f_json_free_r4.jsonl",
+ "target": "preds:results/c16/preds_f_json_free_r4.jsonl",
  "model": null,
  "verdict": {
   "passed": true,

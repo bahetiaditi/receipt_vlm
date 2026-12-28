@@ -30,7 +30,20 @@ EXT = {"JPEG": ".jpg", "PNG": ".png"}
 
 
 def slug(text: str) -> str:
+    # A saved-outputs file is named by its stem (gate_preds_f_json_free_r4.json), not by
+    # the tail of its absolute path.
+    if text.endswith(".jsonl"):
+        text = Path(text).stem
     return re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_")[-60:]
+
+
+def repo_relative(path: Path, root: Path) -> str:
+    """The path as written in result files: relative to the repository when inside it, so
+    committed results do not carry a local home directory."""
+    try:
+        return str(path.resolve().relative_to(root.resolve()))
+    except ValueError:
+        return str(path)
 
 
 def ask_space(space: str, token: str | None):
@@ -139,12 +152,12 @@ def main(argv: list[str] | None = None) -> int:
     data = cfg.resolve(cfg.paths.data_dir)
     labels = golden.load_golden(root / golden.GOLDEN_DIR)
     ids = sorted(labels)
-    name = args.space or args.url or str(args.preds)
+    name = args.space or args.url or repo_relative(args.preds, root)
     print(f"gate: {name} on {len(ids)} golden receipts", flush=True)
     model, stopped = None, None
     if args.preds:
         receipts = from_preds(args.preds, ids)
-        endpoint = f"preds:{args.preds}"
+        endpoint = f"preds:{name}"
     else:
         from rvlm.data import cord
 
